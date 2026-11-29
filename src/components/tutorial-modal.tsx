@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ListOrdered, PlayCircle } from "lucide-react";
+import { Home, ListOrdered, PlayCircle, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { GuidedTour } from "@/components/guided-tour";
+import { GuidedTour, homeSteps, profileSteps } from "@/components/guided-tour";
 
 /** Evento para abrir el tutorial desde cualquier botón de la página. */
 export const TUTORIAL_EVENT = "educalex:tutorial";
@@ -15,7 +15,7 @@ export const openTutorial = () => window.dispatchEvent(new Event(TUTORIAL_EVENT)
  */
 export function TutorialModal() {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"video" | "pasos">("video");
+  const [tab, setTab] = useState<"video" | "portada" | "perfiles" | "pasos">("video");
   const pathname = useRouterState({ select: s => s.location.pathname });
 
   useEffect(() => {
@@ -40,16 +40,20 @@ export function TutorialModal() {
 
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogContent className="tutorial-modal">
-      <DialogTitle className="tutorial-title">Cómo funciona EDUCALEX en 6 pasos</DialogTitle>
-      <DialogDescription className="tutorial-sub">Elige tu simulacro, haz tu compra y empieza tu preparación.</DialogDescription>
+      <DialogTitle className="tutorial-title">Cómo funciona EDUCALEX</DialogTitle>
+      <DialogDescription className="tutorial-sub">Mira el video o recorre con clics la portada, los perfiles y los pasos para empezar.</DialogDescription>
       <div className="tutorial-tabs" role="tablist" aria-label="Formato del tutorial">
         <button type="button" role="tab" aria-selected={tab === "video"} className={tab === "video" ? "active" : ""} onClick={() => setTab("video")}><PlayCircle aria-hidden="true" /> Video (1 min)</button>
-        <button type="button" role="tab" aria-selected={tab === "pasos"} className={tab === "pasos" ? "active" : ""} onClick={() => setTab("pasos")}><ListOrdered aria-hidden="true" /> Paso a paso</button>
+        <button type="button" role="tab" aria-selected={tab === "portada"} className={tab === "portada" ? "active" : ""} onClick={() => setTab("portada")}><Home aria-hidden="true" /> La portada</button>
+        <button type="button" role="tab" aria-selected={tab === "perfiles"} className={tab === "perfiles" ? "active" : ""} onClick={() => setTab("perfiles")}><Users aria-hidden="true" /> Los perfiles</button>
+        <button type="button" role="tab" aria-selected={tab === "pasos"} className={tab === "pasos" ? "active" : ""} onClick={() => setTab("pasos")}><ListOrdered aria-hidden="true" /> Cómo empezar</button>
       </div>
       <div role="tabpanel" className="tutorial-body">
         {tab === "video"
           ? <video className="tutorial-video" controls autoPlay playsInline preload="metadata" poster="/videos/educalex-como-usar.jpg" aria-label="Video: cómo usar EDUCALEX en 6 pasos"><source src="/videos/educalex-como-usar.mp4?v=3" type="video/mp4" /></video>
-          : <GuidedTour />}
+          : tab === "portada" ? <GuidedTour key="portada" steps={homeSteps} label="Recorrido por la portada" endLabel="Ir a la portada" />
+          : tab === "perfiles" ? <GuidedTour key="perfiles" steps={profileSteps} label="Recorrido por los perfiles" endLabel="Elegir mi perfil" />
+          : <GuidedTour key="pasos" />}
       </div>
     </DialogContent>
   </Dialog>;

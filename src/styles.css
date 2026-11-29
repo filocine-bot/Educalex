@@ -2393,3 +2393,6 @@ html { scroll-padding-top: 170px; }
 .qfig-bubble{position:relative;margin:.2rem 0 0;padding:.45rem .6rem;background:#fff;border:2px solid #102B50;border-radius:12px;font-size:.88rem;line-height:1.35;color:#102B50;font-weight:600}
 .qfig-line.side-left .qfig-bubble::before{content:"";position:absolute;left:-8px;top:10px;border:7px solid transparent;border-right-color:#102B50;border-left:0}
 .qfig-line.side-right .qfig-bubble::before{content:"";position:absolute;right:-8px;top:10px;border:7px solid transparent;border-left-color:#102B50;border-right:0}
+.tutorial-tabs{flex-wrap:wrap}
+.tutorial-tabs button{flex:1 1 9rem;padding:0 .5rem;font-size:.92rem}
+.guide-tour-title{margin:2rem 0 .75rem;font-size:1.35rem;font-weight:800;color:#102B50}
