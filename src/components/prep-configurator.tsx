@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
+import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, AREA_TESTS, blocksOf, examComponents, GROUP_LABEL } from "@/lib/exam-components";
 import { BlockQuiz } from "@/components/exam-board";
@@ -101,6 +102,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const hasAreas = AREA_TESTS[profile].length > 0;
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <>
+    <ProfileTour profile={profile} />
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>

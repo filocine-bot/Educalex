@@ -1,4 +1,5 @@
 import { HowItWorks } from "@/components/how-it-works";
+import { HomeTour } from "@/components/home-tour";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookMarked, Bot, ChartNoAxesCombined, CheckCircle2, ClipboardCheck, Compass, FileText, GraduationCap, Library, Mail, Play, Scale, Settings, ShieldCheck, Trophy, Users, Video } from "lucide-react";
 import { pageHead } from "@/lib/educalex-content";
@@ -50,6 +51,7 @@ function Index() {
         <p className="h2-kicker">EDUCALEX</p>
         <h1 id="h2-hero-title">Preparación para Concursos Docentes y Directivos en Colombia</h1>
         <p className="h2-hero-text">Simulacros, legislación educativa, competencias pedagógicas y formación especializada para ingresar, ascender y convertirte en coordinador o rector.</p>
+        <HomeTour />
       </div>
     </section>
 

@@ -2393,6 +2393,24 @@ html { scroll-padding-top: 170px; }
 .qfig-bubble{position:relative;margin:.2rem 0 0;padding:.45rem .6rem;background:#fff;border:2px solid #102B50;border-radius:12px;font-size:.88rem;line-height:1.35;color:#102B50;font-weight:600}
 .qfig-line.side-left .qfig-bubble::before{content:"";position:absolute;left:-8px;top:10px;border:7px solid transparent;border-right-color:#102B50;border-left:0}
 .qfig-line.side-right .qfig-bubble::before{content:"";position:absolute;right:-8px;top:10px;border:7px solid transparent;border-left-color:#102B50;border-right:0}
-.tutorial-tabs{flex-wrap:wrap}
-.tutorial-tabs button{flex:1 1 9rem;padding:0 .5rem;font-size:.92rem}
-.guide-tour-title{margin:2rem 0 .75rem;font-size:1.35rem;font-weight:800;color:#102B50}
+/* Recorrido con clics sobre la página (portada y perfiles) */
+.page-tour-btn{width:auto;justify-self:start;align-self:flex-start;display:inline-flex;align-items:center;gap:.45rem;margin-top:1rem;min-height:44px;padding:.5rem 1.1rem;border-radius:999px;border:2px solid #FFC928;background:transparent;color:#FFC928;font-weight:800;font-size:1rem;cursor:pointer}
+.page-tour-btn:hover{background:#FFC928;color:#102B50}
+.page-tour-btn svg{width:1.15rem;height:1.15rem}
+.page-tour-row{display:flex;justify-content:flex-end;margin:0 0 .5rem}
+.page-tour-row .page-tour-btn{margin-top:0;border-color:#102B50;color:#102B50;background:#fff}
+.page-tour-row .page-tour-btn:hover{background:#102B50;color:#fff}
+.tour-spot{position:relative;z-index:60;border-radius:14px;box-shadow:0 0 0 4px #FFC928,0 0 0 9999px rgba(10,25,50,.55);scroll-margin-top:150px;transition:box-shadow .2s}
+.page-tour-card{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;width:min(30rem,calc(100vw - 24px));max-height:46vh;overflow:auto;background:#fff;color:#102B50;border-radius:16px;padding:1rem 1.1rem;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);border:2px solid #FFC928}
+.page-tour-head{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;font-weight:700;color:#4b5b73}
+.page-tour-close{border:0;background:transparent;color:#102B50;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:-.6rem -.6rem -.6rem 0}
+.page-tour-card h2{margin:.2rem 0 .4rem;font-size:1.15rem;font-weight:800}
+.page-tour-body{font-size:.95rem;line-height:1.45;color:#1f2a3a}
+.page-tour-body p{margin:0 0 .4rem}
+.page-tour-body ul{margin:.2rem 0 .4rem;padding-left:1.1rem;list-style:disc}
+.page-tour-body li{margin:.15rem 0}
+.page-tour-nav{display:flex;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+.page-tour-nav button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.4rem .9rem;border-radius:10px;border:2px solid #d6e0ee;background:#fff;color:#102B50;font-weight:800;cursor:pointer}
+.page-tour-nav button:disabled{opacity:.45;cursor:default}
+.page-tour-nav button.next{background:#102B50;border-color:#102B50;color:#fff}
+.page-tour-nav svg{width:1rem;height:1rem}
