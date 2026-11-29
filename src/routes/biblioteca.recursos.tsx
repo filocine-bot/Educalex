@@ -5,4 +5,4 @@ import { LibraryCatalog } from "@/components/library-catalog";
 import { pages } from "@/lib/educalex-sitemap";
 
 const page = pages["/biblioteca/recursos"];
-export const Route = createFileRoute("/biblioteca/recursos")({ head: () => pageHead(page.title, page.description), component: () => <ModulePage path="/biblioteca/recursos"><LibraryCatalog shelf="/biblioteca/recursos" /></ModulePage> });
+export const Route = createFileRoute("/biblioteca/recursos")({ head: () => pageHead(page.title, page.description), component: () => <ModulePage path="/biblioteca/recursos" noticeAtEnd><LibraryCatalog shelf="/biblioteca/recursos" /></ModulePage> });

@@ -2414,3 +2414,12 @@ html { scroll-padding-top: 170px; }
 .page-tour-nav button:disabled{opacity:.45;cursor:default}
 .page-tour-nav button.next{background:#102B50;border-color:#102B50;color:#fff}
 .page-tour-nav svg{width:1rem;height:1rem}
+/* Biblioteca: el resumen de la norma se abre en la misma lista, a todo el ancho */
+.library-doc-grid > li { scroll-margin-top: 130px; }
+.library-doc-grid > li.is-open { grid-column: 1 / -1; }
+.library-doc-grid > li.is-open .library-doc-card { height: auto; border-color: var(--gold, #d97706); background: #fffbea; border-radius: 12px 12px 0 0; }
+.library-doc-chevron { margin-left: auto; width: 1.1rem !important; height: 1.1rem !important; color: var(--brand-blue, #102B50) !important; }
+.library-inline { display: grid; gap: 18px; padding: 18px; border: 1px solid var(--gold, #d97706); border-top: 0; border-radius: 0 0 12px 12px; background: #fff; font-size: 14px; line-height: 1.65; }
+.library-inline-head { display: flex; justify-content: space-between; align-items: center; }
+.library-inline-close { min-width: 44px; min-height: 44px; }
+@media (max-width: 640px) { .library-inline { padding: 12px; } }
