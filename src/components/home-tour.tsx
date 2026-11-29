@@ -1,4 +1,16 @@
 import { PageTour, firstVisible, type TourStep } from "@/components/page-tour";
+import { headerNavigation, institutionalLinks } from "@/lib/header-navigation";
+
+/** Abre el menú desplegable de la barra de arriba que tiene ese nombre (en el celular, el botón «Menú»). */
+const openMenu = (label: string) => () => {
+  const desktop = Array.from(document.querySelectorAll<HTMLElement>(".desktop-nav button")).find(b => b.textContent?.trim().startsWith(label) && b.getClientRects().length > 0);
+  const trigger = desktop ?? firstVisible(".mobile-menu-button") as HTMLElement | null;
+  if (!trigger || trigger.getAttribute("aria-expanded") === "true") return;
+  trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, pointerType: "mouse" }));
+};
+const openList = () => document.querySelector('[role="menu"][data-state="open"]');
+const itemsOf = (label: string) => headerNavigation.find(i => i.label === label)?.children?.map(c => c.label) ?? [];
+const join = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs.join("");
 
 const card = (n: number) => () => document.querySelector(`#perfiles .h2-prof:nth-child(${n})`);
 
@@ -6,8 +18,47 @@ const card = (n: number) => () => document.querySelector(`#perfiles .h2-prof:nth
 const steps: TourStep[] = [
   {
     title: "La barra de arriba",
-    body: <p>Aquí están las secciones de la página: <strong>Mi preparación</strong> (tu perfil), <strong>Simulacros</strong>, <strong>Normatividad</strong>, <strong>Formación</strong>, <strong>Planes</strong> y <strong>Más</strong>. A la derecha: <strong>Escríbenos</strong> por WhatsApp, el robot de <strong>EducatIA</strong>, <strong>Ingresar</strong> e <strong>Inicio</strong>. En el celular, todo está en <strong>Menú</strong>.</p>,
+    body: <p>Aquí están las pestañas de la página: <strong>Mi preparación</strong>, <strong>Simulacros</strong>, <strong>Normatividad</strong>, <strong>Formación</strong>, <strong>Planes</strong> y <strong>Más</strong>. A la derecha: <strong>Escríbenos</strong> por WhatsApp, el robot de <strong>EducatIA</strong>, <strong>Ingresar</strong> e <strong>Inicio</strong>. En el celular, todo está en <strong>Menú</strong>. Ahora abrimos cada pestaña.</p>,
     target: () => firstVisible(".institutional-bar .header-inner"),
+  },
+  {
+    title: "Pestaña «Mi preparación»",
+    body: <p>Lleva a la ruta de cada perfil: {join(itemsOf("Mi preparación"))}. En cada una están la prueba gratis, la estructura de la prueba y los temas que se evalúan.</p>,
+    before: openMenu("Mi preparación"),
+    target: openList,
+  },
+  {
+    title: "Pestaña «Simulacros»",
+    body: <p>El simulacro de cada perfil: {join(itemsOf("Simulacros"))}. Ahí están la prueba gratis, el simulacro por componentes en bloques de 10 preguntas y el simulacro con tiempo.</p>,
+    before: openMenu("Simulacros"),
+    target: openList,
+  },
+  {
+    title: "Pestaña «Normatividad»",
+    body: <ul>
+      <li><strong>Legislación educativa:</strong> leyes, decretos y resoluciones; al tocar una norma se abre su resumen en organizador gráfico, con descarga en PDF y enlace a la fuente oficial.</li>
+      <li><strong>Guías del MEN:</strong> guías y orientaciones del Ministerio de Educación.</li>
+      <li><strong>Bibliografía y recursos:</strong> políticas, lineamientos y documentos de consulta.</li>
+      <li><strong>Videos educativos:</strong> videos del Ministerio por tema, algunos en Lengua de Señas Colombiana.</li></ul>,
+    before: openMenu("Normatividad"),
+    target: openList,
+  },
+  {
+    title: "Pestaña «Formación»",
+    body: <p>Cursos de autoestudio gratis: {join(itemsOf("Formación"))}.</p>,
+    before: openMenu("Formación"),
+    target: openList,
+  },
+  {
+    title: "Pestaña «Planes»",
+    body: <p>Qué es gratis y qué incluye el acceso completo: docentes (ingreso o ascenso) $59.900 y directivos (rector o coordinador) $79.900, pago único.</p>,
+    target: () => Array.from(document.querySelectorAll(".desktop-nav a")).find(a => a.textContent?.trim() === "Planes" && a.getClientRects().length > 0) ?? firstVisible(".institutional-bar .header-inner"),
+  },
+  {
+    title: "Pestaña «Más»",
+    body: <p>{join(institutionalLinks.map(i => i.label))}. «¿Cómo funciona?» abre el video y los 6 pasos para empezar.</p>,
+    before: openMenu("Más"),
+    target: openList,
   },
   {
     title: "Buscar y la segunda barra",
