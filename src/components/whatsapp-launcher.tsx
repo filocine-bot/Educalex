@@ -23,8 +23,8 @@ export function WhatsappLauncher() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   if (path.startsWith("/admin")) return null;
   const href = whatsappHref(path);
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="whatsapp-launcher" aria-label="Escribir a Educalex por WhatsApp (se abre en una pestaña nueva)">
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="whatsapp-launcher" aria-label="Escribir a EDUCALEX por WhatsApp (se abre en una pestaña nueva)">
     <WhatsappIcon className="whatsapp-launcher-icon" />
-    <span>WhatsApp</span>
+    <span>WhatsApp EDUCALEX</span>
   </a>;
 }
