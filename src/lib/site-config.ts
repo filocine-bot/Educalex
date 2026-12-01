@@ -14,3 +14,12 @@ export const PRESENTATION_VIDEO_ID = "";
  * si la persona acepta las cookies de medición.
  */
 export const META_PIXEL_ID = "";
+
+/**
+ * Etiqueta de Google (Google Analytics 4 o Google Ads).
+ * Deja "" mientras no la vayas a usar: no se carga nada.
+ * Para activarla, pega aquí el identificador entre las comillas, por ejemplo "G-XXXXXXXXXX" (Analytics 4)
+ * o "AW-XXXXXXXXXX" (Google Ads).
+ * El código de la etiqueta está en src/components/google-tag.tsx.
+ */
+export const GOOGLE_TAG_ID = "";

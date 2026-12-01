@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { HomeLauncher } from "@/components/home-launcher";
 import { MetaPixel } from "@/components/meta-pixel";
+import { GoogleTag } from "@/components/google-tag";
 import { WhatsappLauncher } from "@/components/whatsapp-launcher";
 import { AccountProvider } from "@/components/account-session";
 import { PracticeSessionProvider } from "@/components/practice-session";
@@ -140,7 +141,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AccountProvider><SiteHeader />
       <PracticeSessionProvider><main><Outlet /></main></PracticeSessionProvider>
-      <SiteFooter /><HomeLauncher /><WhatsappLauncher /><EducatiaLauncher /><MetaPixel /></AccountProvider>
+      <SiteFooter /><HomeLauncher /><WhatsappLauncher /><EducatiaLauncher /><MetaPixel /><GoogleTag /></AccountProvider>
     </QueryClientProvider>
   );
 }
