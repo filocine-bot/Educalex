@@ -49,7 +49,7 @@ export const privacySections: LegalSection[] = [
     paragraphs: [
       "EDUCALEX no solicita datos sensibles (salud, origen racial o étnico, orientación política o sexual, convicciones religiosas, datos biométricos, entre otros). Te pedimos no incluirlos en tus consultas a EducatIA ni en ningún campo del sitio.",
       "La plataforma está dirigida a personas adultas: docentes, aspirantes y directivos. No está dirigida a niños, niñas ni adolescentes, y no deben registrarse menores de 18 años ni incluirse datos de estudiantes menores de edad en las consultas.",
-      "El sitio no usa cookies de publicidad ni herramientas de analítica de terceros. El navegador guarda tu sesión de forma local para que no tengas que ingresar en cada visita.",
+      "Cookies de medición: con tu autorización, EDUCALEX usa cookies de Google (Google Analytics y Google Ads) y de Meta (píxel de Facebook e Instagram) para saber cómo llegan las personas al sitio, qué páginas visitan y si se registran, escriben por WhatsApp o compran después de ver un anuncio. EDUCALEX no les envía tu nombre, tu correo ni tus datos de pago. Si las rechazas en el aviso de cookies, no se activan. Puedes cambiar tu decisión borrando las cookies del sitio en tu navegador. Además, el navegador guarda tu sesión de forma local para que no tengas que ingresar en cada visita.",
     ],
   },
   {
@@ -61,6 +61,7 @@ export const privacySections: LegalSection[] = [
       "Responder tus preguntas en EducatIA.",
       "Atender tus consultas, reclamos y solicitudes sobre tus datos.",
       "Elaborar estadísticas agregadas y anónimas de uso para mejorar la plataforma.",
+      "Medir, con tu autorización, el resultado de nuestras campañas publicitarias en Google y Meta para mejorar los anuncios.",
       "Enviarte comunicaciones necesarias sobre tu cuenta (por ejemplo, enlaces de acceso o confirmación de pagos). No enviamos publicidad sin tu autorización adicional.",
     ],
     closing: "No vendemos, alquilamos ni cedemos tus datos personales a terceros con fines comerciales.",
@@ -75,6 +76,9 @@ export const privacySections: LegalSection[] = [
       "Vercel: alojamiento y publicación del sitio. Infraestructura en Estados Unidos y otros países.",
       "Anthropic: modelo de inteligencia artificial que genera las respuestas de EducatIA. Estados Unidos. Solo recibe el texto de las consultas.",
       "YouTube (Google): reproductor de los videos oficiales de apoyo. Se usa el modo de privacidad mejorada y el video solo se carga cuando la persona pulsa «Reproducir»; desde ese momento aplican las políticas de privacidad de Google.",
+      "Google (Google Analytics y Google Ads): medición del uso del sitio y de los anuncios, solo si aceptas las cookies de medición. Estados Unidos.",
+      "Meta Platforms (Facebook e Instagram): medición de anuncios con su píxel, solo si aceptas las cookies de medición. Estados Unidos.",
+      "Wompi (Bancolombia): procesamiento de pagos. EDUCALEX no recibe ni guarda los datos de tu tarjeta o cuenta bancaria. Colombia.",
     ],
   },
   {

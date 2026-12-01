@@ -3,6 +3,9 @@ import { useRouterState } from "@tanstack/react-router";
 import { gtag, TAG_ID, tagEnabled, trackWhatsapp } from "@/lib/analytics";
 import { CONSENT_EVENT, CONSENT_KEY } from "@/components/meta-pixel";
 
+/** Dirección sin parámetros ni #fragmento: los enlaces de acceso por correo llevan claves de sesión que no deben salir del sitio. */
+const safeLocation = () => window.location.origin + window.location.pathname;
+
 /**
  * Etiqueta de Google (gtag.js) en todas las páginas, insertada en el <head>.
  * - No hace nada mientras GOOGLE_TAG_ID esté vacío.
@@ -22,7 +25,7 @@ export function GoogleTag() {
     const state = granted ? "granted" : "denied";
     gtag("consent", "default", { ad_storage: state, ad_user_data: state, ad_personalization: state, analytics_storage: state, wait_for_update: 500 });
     gtag("js", new Date());
-    gtag("config", TAG_ID, { send_page_view: false });
+    gtag("config", TAG_ID, { send_page_view: false, page_location: safeLocation() });
     const load = () => {
       if (document.getElementById("google-tag-script")) return;
       const s = document.createElement("script");
@@ -51,7 +54,7 @@ export function GoogleTag() {
   useEffect(() => {
     if (!tagEnabled() || lastPath.current === path) return;
     lastPath.current = path;
-    const t = setTimeout(() => gtag("event", "page_view", { page_path: path, page_location: window.location.href, page_title: document.title }), 0);
+    const t = setTimeout(() => { gtag("set", { page_location: safeLocation(), page_path: path }); gtag("event", "page_view", { page_path: path, page_location: safeLocation(), page_title: document.title }); }, 0);
     return () => clearTimeout(t);
   }, [path]);
 
