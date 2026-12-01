@@ -23,3 +23,10 @@ export const META_PIXEL_ID = "";
  * El código de la etiqueta está en src/components/google-tag.tsx.
  */
 export const GOOGLE_TAG_ID = "";
+
+/**
+ * Solo si usas una etiqueta de Google Ads (AW-…): pega aquí la «etiqueta de conversión»
+ * que Google Ads te da para cada acción (la parte que va después de la barra, en AW-123/abcDEF).
+ * Con una etiqueta de Analytics (G-…) déjalas vacías y marca los eventos como «eventos clave» en Analytics.
+ */
+export const GOOGLE_ADS_CONVERSION_LABELS = { registro: "", whatsapp: "" };

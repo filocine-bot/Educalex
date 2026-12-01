@@ -1,0 +1,49 @@
+import { GOOGLE_ADS_CONVERSION_LABELS, GOOGLE_TAG_ID } from "@/lib/site-config";
+
+/** Identificador de la etiqueta de Google (src/lib/site-config.ts). */
+export const TAG_ID = GOOGLE_TAG_ID.trim();
+export const tagEnabled = () => /^(G|AW)-[A-Z0-9]+$/i.test(TAG_ID);
+
+declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
+
+/** Cola de gtag: funciona aunque el script todavía no haya cargado (se procesa al llegar). */
+export function gtag(...args: unknown[]) {
+  if (typeof window === "undefined" || !tagEnabled()) return;
+  window.dataLayer = window.dataLayer || [];
+  if (!window.gtag) window.gtag = function () { (window.dataLayer as unknown[]).push(arguments); };
+  window.gtag(...args);
+}
+
+type Conversion = keyof typeof GOOGLE_ADS_CONVERSION_LABELS;
+function adsConversion(kind: Conversion, extra: Record<string, unknown> = {}) {
+  const label = GOOGLE_ADS_CONVERSION_LABELS[kind];
+  if (/^AW-/i.test(TAG_ID) && label) gtag("event", "conversion", { send_to: `${TAG_ID}/${label}`, ...extra });
+}
+
+/** Evento que se envía una sola vez por clave (en esta pestaña o, si persist, en este navegador). */
+function once(key: string, persist: boolean): boolean {
+  try {
+    const store = persist ? localStorage : sessionStorage;
+    if (store.getItem(key)) return false;
+    store.setItem(key, "1");
+  } catch { /* sin almacenamiento: se envía igual */ }
+  return true;
+}
+
+/** a) Registro: la persona creó su cuenta gratis. */
+export function trackSignUp() {
+  if (!tagEnabled() || !once("educalex-ga-registro", false)) return;
+  gtag("event", "sign_up", { method: "correo" });
+  adsConversion("registro");
+}
+
+let lastWhatsapp = 0;
+/** b) WhatsApp: clic en un botón o enlace de WhatsApp. «compartir» es enviar la página a otra persona: se mide, pero no cuenta como conversión. */
+export function trackWhatsapp(ubicacion: string, tipo: "contacto" | "compartir" = "contacto") {
+  if (!tagEnabled()) return;
+  const now = Date.now();
+  if (now - lastWhatsapp < 1000) return; // un clic = un evento
+  lastWhatsapp = now;
+  gtag("event", "whatsapp_click", { ubicacion, tipo });
+  if (tipo === "contacto") adsConversion("whatsapp");
+}

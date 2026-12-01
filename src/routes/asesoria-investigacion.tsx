@@ -1,3 +1,4 @@
+import { trackWhatsapp } from "@/lib/analytics";
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { BarChart3, BookOpenCheck, ClipboardList, FileSearch, Mail, MessageCircle, Mic, Target, type LucideIcon } from "lucide-react";
@@ -29,7 +30,7 @@ function Asesoria() {
   const [need, setNeed] = useState("Problema, pregunta y objetivos");
   const message = `Hola, Dra. Enadis. Soy ${name.trim() || "[tu nombre]"}. Quiero una asesoría en investigación.\nNivel: ${level}\nApoyo que necesito: ${need}\nTema o proyecto: ${topic.trim() || "[describe brevemente]"}`;
   const ready = name.trim().length > 1 && topic.trim().length > 5;
-  const send = (e: FormEvent) => { e.preventDefault(); if (ready) window.open(`https://wa.me/${digits}?text=${encodeURIComponent(message)}`, "_blank", "noopener"); };
+  const send = (e: FormEvent) => { e.preventDefault(); if (ready) { trackWhatsapp("asesoria_investigacion"); } if (ready) window.open(`https://wa.me/${digits}?text=${encodeURIComponent(message)}`, "_blank", "noopener"); };
 
   return <ModulePage path="/asesoria-investigacion" showItems={false} tight>
     <p className="adv-lead">La Dra. Enadis Ester Vargas Hernández, doctora en Ciencias de la Educación y especialista en Investigación Aplicada a la Educación, acompaña a estudiantes, docentes e instituciones en todas las etapas de un proyecto de investigación.</p>

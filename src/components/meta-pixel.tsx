@@ -34,9 +34,8 @@ export function MetaPixel() {
   useEffect(() => { if (PIXEL_ID && choice === "si") { loadPixel(PIXEL_ID); window.fbq?.("track", "PageView"); } }, [choice, path]);
   if ((!PIXEL_ID && !GOOGLE_ON) || choice !== null) return null;
   const decide = (v: "si" | "no") => { try { localStorage.setItem(KEY, v); } catch { /* sin almacenamiento */ } setChoice(v); window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: v })); };
-  const who = PIXEL_ID && GOOGLE_ON ? "de Google y Meta" : GOOGLE_ON ? "de Google" : "de Meta";
   return <div className="cookie-banner" role="dialog" aria-label="Preferencias de cookies">
-    <p>Usamos cookies de medición {who} para saber cómo llegan las personas a EDUCALEX y mejorar nuestros anuncios. Puedes aceptarlas o rechazarlas. <Link to="/privacidad">Política de privacidad</Link>.</p>
+    <p>Usamos cookies de medición de Meta y de Google para saber cómo llegan las personas a EDUCALEX y mejorar nuestros anuncios. Puedes aceptarlas o rechazarlas. <Link to="/privacidad">Política de privacidad</Link>.</p>
     <div><button type="button" onClick={() => decide("no")}>Rechazar</button><button type="button" className="is-accept" onClick={() => decide("si")}>Aceptar</button></div>
   </div>;
 }

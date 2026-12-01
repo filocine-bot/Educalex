@@ -1,3 +1,4 @@
+import { trackWhatsapp } from "@/lib/analytics";
 import { useState } from "react";
 import { Download, QrCode, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ export function ShareQr() {
   async function share() {
     const nav = typeof navigator !== "undefined" ? navigator : undefined;
     if (nav?.share) { try { await nav.share({ title: "EDUCALEX", text: TEXT, url: URL }); return; } catch { /* la persona canceló */ } }
+    trackWhatsapp("compartir_qr", "compartir");
     window.open(`https://wa.me/?text=${encodeURIComponent(`${TEXT} ${URL}`)}`, "_blank", "noopener");
   }
   async function copy() {

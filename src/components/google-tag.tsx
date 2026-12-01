@@ -1,21 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { GOOGLE_TAG_ID } from "@/lib/site-config";
+import { gtag, TAG_ID, tagEnabled, trackWhatsapp } from "@/lib/analytics";
 import { CONSENT_EVENT, CONSENT_KEY } from "@/components/meta-pixel";
-
-/** Identificador de la etiqueta: el de src/lib/site-config.ts (GOOGLE_TAG_ID). */
-export const TAG_ID = GOOGLE_TAG_ID.trim();
-export const tagEnabled = () => /^(G|AW)-[A-Z0-9]+$/i.test(TAG_ID);
-
-declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
-
-/** Cola de gtag: funciona aunque el script todavía no haya cargado (se procesa al llegar). */
-export function gtag(...args: unknown[]) {
-  if (typeof window === "undefined" || !tagEnabled()) return;
-  window.dataLayer = window.dataLayer || [];
-  if (!window.gtag) window.gtag = function () { (window.dataLayer as unknown[]).push(arguments); };
-  window.gtag(...args);
-}
 
 /**
  * Etiqueta de Google (gtag.js) en todas las páginas, insertada en el <head>.
@@ -23,6 +9,7 @@ export function gtag(...args: unknown[]) {
  * - Modo de consentimiento: arranca en «denegado» y pasa a «concedido» solo si la persona acepta las cookies de medición.
  * - El script se carga cuando la página ya terminó de cargar, para no hacerla más lenta en el celular.
  * - Envía una vista de página por cada cambio de ruta.
+ * - Mide los clics en cualquier enlace de WhatsApp del sitio (evento whatsapp_click).
  */
 export function GoogleTag() {
   const path = useRouterState({ select: s => s.location.pathname });
@@ -49,7 +36,16 @@ export function GoogleTag() {
       gtag("consent", "update", { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
     };
     window.addEventListener(CONSENT_EVENT, onConsent);
-    return () => window.removeEventListener(CONSENT_EVENT, onConsent);
+    // Cualquier enlace de WhatsApp del sitio (botón flotante, pie de página, contacto, portada…).
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      const href = a?.getAttribute("href") ?? "";
+      if (!/^https:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(href)) return;
+      const where = a?.closest("footer") ? "pie" : a?.classList.contains("whatsapp-launcher") ? "boton_flotante" : a?.closest("header") ? "encabezado" : window.location.pathname;
+      trackWhatsapp(where);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => { window.removeEventListener(CONSENT_EVENT, onConsent); document.removeEventListener("click", onClick, true); };
   }, []);
 
   useEffect(() => {
