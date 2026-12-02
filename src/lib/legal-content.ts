@@ -12,8 +12,8 @@ export const LEGAL_OWNER = {
   phone: "+57 301 874 7379",
 };
 
-export const LEGAL_VERSION = "2026-11-19";
-export const LEGAL_VERSION_LABEL = "19 de noviembre de 2026";
+export const LEGAL_VERSION = "2026-12-01";
+export const LEGAL_VERSION_LABEL = "1 de diciembre de 2026";
 
 export type LegalSection = { title: string; paragraphs?: string[]; items?: string[]; closing?: string };
 

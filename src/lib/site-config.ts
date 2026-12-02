@@ -22,7 +22,7 @@ export const META_PIXEL_ID = "";
  * o "AW-XXXXXXXXXX" (Google Ads).
  * El código de la etiqueta está en src/components/google-tag.tsx.
  */
-export const GOOGLE_TAG_ID = "";
+export const GOOGLE_TAG_ID = "AW-18607729826";
 
 /**
  * Solo si usas una etiqueta de Google Ads (AW-…): pega aquí la «etiqueta de conversión»
