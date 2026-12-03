@@ -1,4 +1,5 @@
 import { GOOGLE_ADS_CONVERSION_LABELS, GOOGLE_TAG_ID } from "@/lib/site-config";
+import { CONSENT_KEY } from "@/components/meta-pixel";
 
 /** Identificador de la etiqueta de Google (src/lib/site-config.ts). */
 export const TAG_ID = GOOGLE_TAG_ID.trim();
@@ -6,9 +7,14 @@ export const tagEnabled = () => /^(G|AW)-[A-Z0-9]+$/i.test(TAG_ID);
 
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
 
-/** Cola de gtag: funciona aunque el script todavía no haya cargado (se procesa al llegar). */
+/** ¿La persona aceptó las cookies de medición en el aviso? Sin «Aceptar», a Google no se envía nada. */
+export function consentGranted(): boolean {
+  try { return localStorage.getItem(CONSENT_KEY) === "si"; } catch { return false; }
+}
+
+/** Cola de gtag: funciona aunque el script todavía no haya cargado (se procesa al llegar). Solo con consentimiento. */
 export function gtag(...args: unknown[]) {
-  if (typeof window === "undefined" || !tagEnabled()) return;
+  if (typeof window === "undefined" || !tagEnabled() || !consentGranted()) return;
   window.dataLayer = window.dataLayer || [];
   if (!window.gtag) window.gtag = function () { (window.dataLayer as unknown[]).push(arguments); };
   window.gtag(...args);

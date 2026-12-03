@@ -29,4 +29,4 @@ export const GOOGLE_TAG_ID = "AW-18607729826";
  * que Google Ads te da para cada acción (la parte que va después de la barra, en AW-123/abcDEF).
  * Con una etiqueta de Analytics (G-…) déjalas vacías y marca los eventos como «eventos clave» en Analytics.
  */
-export const GOOGLE_ADS_CONVERSION_LABELS = { registro: "", whatsapp: "" };
+export const GOOGLE_ADS_CONVERSION_LABELS = { registro: "DAgwCOKVrsMdEKLZ7ahF", whatsapp: "LKTLCOiVrsMdEKLZ7ahF" };
