@@ -24,14 +24,20 @@ function loadPixel(id: string) {
   window.fbq = fbq; window._fbq = fbq;
   const s = document.createElement("script"); s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(s);
+  // Sin configuración automática: el píxel no lee botones ni datos de la página por su cuenta.
+  fbq("set", "autoConfig", false, id);
+  // Se inicia solo con el número del píxel: no se envía correo, nombre ni otro dato de la persona.
   fbq("init", id);
 }
+
+/** Los enlaces de acceso por correo llevan claves de sesión en la dirección: mientras estén ahí, no se envía la vista a Meta. */
+const urlHasSecrets = () => /access_token|refresh_token|[?&#]code=|token_hash/i.test(window.location.href);
 
 export function MetaPixel() {
   const path = useRouterState({ select: s => s.location.pathname });
   const [choice, setChoice] = useState<"si" | "no" | null | "pending">("pending");
   useEffect(() => { try { const v = localStorage.getItem(KEY); setChoice(v === "si" || v === "no" ? v : null); } catch { setChoice(null); } }, []);
-  useEffect(() => { if (PIXEL_ID && choice === "si") { loadPixel(PIXEL_ID); window.fbq?.("track", "PageView"); } }, [choice, path]);
+  useEffect(() => { if (PIXEL_ID && choice === "si" && !urlHasSecrets()) { loadPixel(PIXEL_ID); window.fbq?.("track", "PageView"); } }, [choice, path]);
   if ((!PIXEL_ID && !GOOGLE_ON) || choice !== null) return null;
   const decide = (v: "si" | "no") => { try { localStorage.setItem(KEY, v); } catch { /* sin almacenamiento */ } setChoice(v); window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: v })); };
   return <div className="cookie-banner" role="dialog" aria-label="Preferencias de cookies">
