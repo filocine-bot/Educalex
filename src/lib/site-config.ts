@@ -13,7 +13,7 @@ export const PRESENTATION_VIDEO_ID = "";
  * El código del píxel ya está preparado en src/components/meta-pixel.tsx y solo se carga
  * si la persona acepta las cookies de medición.
  */
-export const META_PIXEL_ID = "";
+export const META_PIXEL_ID = "1467692281567527";
 
 /**
  * Etiqueta de Google (Google Analytics 4 o Google Ads).
