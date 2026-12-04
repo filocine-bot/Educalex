@@ -26,6 +26,16 @@ function adsConversion(kind: Conversion, extra: Record<string, unknown> = {}) {
   if (/^AW-/i.test(TAG_ID) && label) gtag("event", "conversion", { send_to: `${TAG_ID}/${label}`, ...extra });
 }
 
+/**
+ * Evento estándar del píxel de Meta. Solo si la persona aceptó las cookies y el píxel ya está cargado
+ * (src/components/meta-pixel.tsx lo carga únicamente tras «Aceptar»). Se envía solo el nombre del evento:
+ * nunca correo, nombre ni otro dato de la persona.
+ */
+function metaTrack(event: "CompleteRegistration" | "Contact") {
+  if (typeof window === "undefined" || !consentGranted() || typeof window.fbq !== "function") return;
+  window.fbq("track", event);
+}
+
 /** Evento que se envía una sola vez por clave (en esta pestaña o, si persist, en este navegador). */
 function once(key: string, persist: boolean): boolean {
   try {
@@ -38,18 +48,18 @@ function once(key: string, persist: boolean): boolean {
 
 /** a) Registro: la persona creó su cuenta gratis. */
 export function trackSignUp() {
-  if (!tagEnabled() || !once("educalex-ga-registro", false)) return;
-  gtag("event", "sign_up", { method: "correo" });
-  adsConversion("registro");
+  if (!consentGranted() || !once("educalex-ga-registro", false)) return;
+  if (tagEnabled()) { gtag("event", "sign_up", { method: "correo" }); adsConversion("registro"); }
+  metaTrack("CompleteRegistration");
 }
 
 let lastWhatsapp = 0;
 /** b) WhatsApp: clic en un botón o enlace de WhatsApp. «compartir» es enviar la página a otra persona: se mide, pero no cuenta como conversión. */
 export function trackWhatsapp(ubicacion: string, tipo: "contacto" | "compartir" = "contacto") {
-  if (!tagEnabled()) return;
+  if (!consentGranted()) return;
   const now = Date.now();
   if (now - lastWhatsapp < 1000) return; // un clic = un evento
   lastWhatsapp = now;
-  gtag("event", "whatsapp_click", { ubicacion, tipo });
-  if (tipo === "contacto") adsConversion("whatsapp");
+  if (tagEnabled()) { gtag("event", "whatsapp_click", { ubicacion, tipo }); if (tipo === "contacto") adsConversion("whatsapp"); }
+  if (tipo === "contacto") metaTrack("Contact");
 }
