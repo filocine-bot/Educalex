@@ -90,6 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "EDUCALEX – Academia Inteligente de Educación" },
       { name: "description", content: "Preparación y formación docente en Colombia. Aprende. Avanza. Transforma." },
       { name: "author", content: "EDUCALEX" },
+      { name: "facebook-domain-verification", content: "s9a4wkxtkqej0absyoj1ydjfdjkw48" },
       { property: "og:title", content: "EDUCALEX – Academia Inteligente de Educación" },
       { property: "og:description", content: "Tu aliado en la preparación y formación docente en Colombia." },
       { property: "og:type", content: "website" },
