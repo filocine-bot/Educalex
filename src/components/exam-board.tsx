@@ -38,6 +38,20 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
   const begin = useServerFn(startBlockAttempt);
   const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setBest(readBest()); }, [view]);
+  // Enlace directo a una prueba: /simulacros/ingreso-docente#matematicas lleva a su tarjeta.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || !comps.some(c => c.id === id)) return;
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(`prueba-${id}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+      el.classList.add("is-target");
+      window.setTimeout(() => el.classList.remove("is-target"), 2600);
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [comps]);
   useEffect(() => { if (!user) return; load().then(r => { setAttempts(r.used); setUnlimited(r.unlimited); }).catch(() => {}); }, [user, load]);
   const go = (v: View) => { setErr(""); setView(v); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const keyOf = (b: Block) => `${profile}:${b.id}`;
@@ -100,7 +114,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
 function Tile({ c, locked, onOpen }: { c: ExamComponent; locked: boolean; onOpen: () => void }) {
   const Icon = ICONS[c.id] ?? BookOpen;
   const n = blocksOf(c).length;
-  return <button type="button" className={`exam-tile tone-${c.group}${locked ? " is-locked" : ""}`} onClick={onOpen}>
+  return <button type="button" id={`prueba-${c.id}`} className={`exam-tile tone-${c.group}${locked ? " is-locked" : ""}`} onClick={onOpen}>
     <Icon aria-hidden="true" /><strong>{c.title}</strong><small>{c.questions.length} preguntas · {n} {n === 1 ? "bloque" : "bloques"}</small>
     {locked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}
   </button>;

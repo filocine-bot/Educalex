@@ -2423,3 +2423,5 @@ html { scroll-padding-top: 170px; }
 .library-inline-head { display: flex; justify-content: space-between; align-items: center; }
 .library-inline-close { min-width: 44px; min-height: 44px; }
 @media (max-width: 640px) { .library-inline { padding: 12px; } }
+
+.exam-tile.is-target { outline: 4px solid #facc24; outline-offset: 3px; transition: outline-color .3s; }
