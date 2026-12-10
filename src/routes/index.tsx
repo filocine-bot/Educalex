@@ -20,10 +20,10 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 
 
 const programs = [
-  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar, incluir y convivencia", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ingreso-docente" },
-  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente, inclusión y carrera", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ascenso-reubicacion" },
-  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Lectura crítica, razonamiento y competencias blandas", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
-  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Lectura crítica, razonamiento y competencias blandas", "Gestión académica y gestión directiva-administrativa", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
+  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Componentes comunes y pedagógicos", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ingreso-docente" },
+  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica, evaluación e inclusión", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ascenso-reubicacion" },
+  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva, administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva-administrativa", "Inclusión, convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
 const ejes = [
@@ -52,18 +52,18 @@ function Index() {
     <section className="cm-hero" aria-labelledby="h2-hero-title">
       <img className="cm-hero-bg" src={heroFoto} alt="Docentes colombianos sonriendo frente a una institución educativa" width={1920} height={768} fetchPriority="high" />
       <div className="site-container cm-hero-inner">
-        <h1 id="h2-hero-title">¡Prepárate hoy para transformar tu futuro profesional!</h1>
-        <p className="cm-hero-text">Domina los casos pedagógicos, fortalece tus competencias y prepárate para los concursos docentes, ascenso, reubicación y cargos directivos en Colombia.</p>
+        <h1 id="h2-hero-title">¡Tu próxima oportunidad profesional comienza hoy!</h1>
+        <p className="cm-hero-text">Prepárate para los concursos docentes, ascenso, reubicación y cargos directivos con simulacros especializados y retroalimentación fundamentada en la normativa educativa colombiana.</p>
         <ul className="cm-hero-list">
-          <li><CheckCircle2 aria-hidden="true" /> Simulacros especializados por perfil</li>
-          <li><CheckCircle2 aria-hidden="true" /> Retroalimentación fundamentada en la normativa educativa</li>
+          <li><CheckCircle2 aria-hidden="true" /> Preparación especializada por perfil</li>
+          <li><CheckCircle2 aria-hidden="true" /> Casos pedagógicos contextualizados</li>
           <li><CheckCircle2 aria-hidden="true" /> Pago único, sin suscripciones</li>
-          <li><CheckCircle2 aria-hidden="true" /> Estudia a tu ritmo</li>
+          <li><CheckCircle2 aria-hidden="true" /> Retroalimentación normativa</li>
         </ul>
         <p className="cm-from">Desde <strong>{priceOf("ingreso-docente") ?? "$59.900"}</strong> COP</p>
         <div className="cm-hero-actions">
           <a href="#programas" className="h2-btn h2-btn-gold cm-btn-xl"><CreditCard aria-hidden="true" /> COMPRAR MI PREPARACIÓN</a>
-          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> PRUEBA GRATIS TUS CONOCIMIENTOS</a>
+          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> REALIZAR SIMULACRO GRATIS</a>
         </div>
         <p className="cm-hero-pay"><Lock aria-hidden="true" /> Pago seguro con Wompi · Nequi · PSE · Tarjetas</p>
         <div className="cm-hero-tour"><HomeTour /></div>
@@ -138,7 +138,7 @@ function Index() {
     <HowItWorks />
 
     <div className="cm-buybar" role="region" aria-label="Compra rápida">
-      <a href="#programas" className="cm-buybar-buy"><CreditCard aria-hidden="true" /> Comprar desde {priceOf("ingreso-docente") ?? "$59.900"}</a>
+      <a href="#programas" className="cm-buybar-buy"><CreditCard aria-hidden="true" /> Comprar ahora</a>
       <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="cm-buybar-wa" aria-label="Escribir por WhatsApp"><MessageCircle aria-hidden="true" /><span className="cm-wa-txt"> WhatsApp</span></a>
     </div>
 
