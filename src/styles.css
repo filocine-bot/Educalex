@@ -2713,3 +2713,51 @@ html{scroll-padding-top:96px}
 @media (max-width:620px){.mk-dl{grid-template-columns:1fr}.mk-bars li{grid-template-columns:100px 1fr 2.5rem}}
 .dx-cta-btns .cm-try{width:auto}
 .dx-src a{display:inline-flex;align-items:center;gap:.25rem}
+/* ===== Vitrina comercial (inicio) ===== */
+.cm-hero .cm-hero-h{margin:0;font-family:Poppins,system-ui,sans-serif;font-weight:800;font-size:clamp(1.7rem,3.8vw,2.7rem);line-height:1.1;color:#fff}
+.cm-vitrina{background:#EAF1F8;padding:1.1rem 0 1.2rem}
+.vt-title{margin:0;text-align:center;font-family:Poppins,system-ui,sans-serif;font-weight:800;color:#102B50;font-size:clamp(1.3rem,3vw,2rem);line-height:1.15}
+.vt-sub{margin:.3rem 0 .9rem;text-align:center;color:#4B5565;font-size:clamp(.9rem,1.6vw,1.05rem)}
+.vt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem}
+.vt-card{background:#fff;border-radius:16px;border-top:5px solid #102B50;box-shadow:0 4px 14px rgb(16 43 80 / .08);padding:.8rem;display:flex;flex-direction:column;gap:.4rem}
+.vt-green{border-top-color:#1F6F43}.vt-red{border-top-color:#9f2d2d}.vt-navy{border-top-color:#FFC928}
+.vt-top{display:flex;align-items:center;gap:.6rem}
+.vt-top img{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #FFC928}
+.vt-top h2{margin:0;font-family:Poppins,system-ui,sans-serif;font-size:1.02rem;line-height:1.2;color:#102B50}
+.vt-price{margin:.2rem 0 0;line-height:1}.vt-price strong{font-family:Poppins,system-ui,sans-serif;font-size:1.7rem;color:#102B50}.vt-price span{font-size:.8rem;color:#4B5565;font-weight:600}
+.vt-mode{margin:0;font-size:.8rem;font-weight:600;color:#1F6F43}
+.vt-benefit{margin:0;font-size:.82rem;color:#4B5565;line-height:1.35}
+.vt-buy{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:46px;border:0;border-radius:12px;background:#FFC928;color:#102B50;font-weight:800;font-size:.92rem;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 12px rgb(255 201 40 / .4);width:100%}
+.vt-buy:hover{filter:brightness(1.05)}.vt-buy:disabled{opacity:.7}.vt-buy svg{width:18px;height:18px}
+.vt-try{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:42px;border-radius:12px;border:2px solid #102B50;color:#102B50;background:#fff;font-weight:800;font-size:.85rem;text-decoration:none}
+.vt-try svg{width:15px;height:15px}
+.vt-more{text-align:center;font-size:.82rem;font-weight:600;color:#102B50;text-decoration:underline}
+.vt-trust{margin:.9rem 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.35rem;font-size:.9rem;font-weight:700;color:#102B50;text-align:center}
+.vt-trust svg{width:16px;height:16px;color:#1F6F43}
+.vt-help{margin:.35rem 0 0;text-align:center;font-size:.88rem;color:#4B5565}
+.vt-help a{display:inline-flex;align-items:center;gap:.25rem;font-weight:700;color:#1F6F43}.vt-help svg{width:16px;height:16px}
+@media (max-width:899px){.vt-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.vt-benefit{display:none}}
+@media (max-width:760px){
+  .cm-vitrina{padding:.8rem 0 1rem}
+  .cm-vitrina .site-container{width:calc(100% - 1.2rem)}
+  .vt-card{padding:.6rem;gap:.3rem;border-radius:14px}
+  .vt-top{flex-direction:column;align-items:center;text-align:center;gap:.35rem}
+  .vt-top img{width:56px;height:56px}
+  .vt-top h2{font-size:.86rem;min-height:2.4em}
+  .vt-price{text-align:center}.vt-price strong{font-size:1.35rem}
+  .vt-mode{text-align:center;font-size:.72rem}
+  .vt-buy{min-height:44px;font-size:.78rem;padding:0 .3rem;letter-spacing:0}
+  .vt-buy svg{display:none}
+  .vt-try{min-height:40px;font-size:.76rem}
+  .vt-more{font-size:.76rem}
+  .vt-trust{font-size:.8rem}
+  /* sin botones flotantes encima de la vitrina en la portada */
+  body:has(.cm-vitrina) .whatsapp-launcher,body:has(.cm-vitrina) .educatia-launcher{display:none!important}
+  .cm-hero .cm-hero-h{font-size:1.5rem}
+}
+@container site-navigation (max-width:1139px){
+  .hdr2 .header-inner{min-height:54px!important;padding-block:4px!important}
+  .hdr2 .header-buy,.hdr2 .header-home-link,.hdr2 .mobile-menu-button,.hdr2 .hdr2-search .site-search-btn{min-height:38px!important;height:38px}
+  .hdr2 .header-home-link,.hdr2 .hdr2-search .site-search-btn{width:38px!important}
+  .hdr2 .mobile-menu-button{width:40px!important}
+}

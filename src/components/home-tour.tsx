@@ -12,7 +12,7 @@ const openList = () => document.querySelector('[role="menu"][data-state="open"]'
 const itemsOf = (label: string) => headerNavigation.find(i => i.label === label)?.children?.map(c => c.label) ?? [];
 const join = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs.join("");
 
-const card = (n: number) => () => document.querySelector(`#perfiles .h2-prof:nth-child(${n})`);
+const card = (n: number) => () => document.querySelector(`#perfiles .vt-card:nth-child(${n})`);
 
 /** Recorrido de la portada: cada paso resalta una parte de la página principal. */
 const steps: TourStep[] = [
