@@ -10,6 +10,9 @@ import fotoRector from "@/assets/perfil-rector.webp";
 import robot from "@/assets/educalex-robot.webp";
 import { FounderSpotlight } from "@/components/founder-card";
 import { ShareQr } from "@/components/share-qr";
+import { BuyNowButton, priceOf } from "@/components/commercial-pay";
+import heroFoto from "@/assets/educalex-hero-docentes.webp";
+import { CreditCard, Landmark, Lock, Smartphone, MessageCircle } from "lucide-react";
 import { WHATSAPP_NUMBER } from "@/components/whatsapp-launcher";
 import { SOCIAL } from "@/lib/social";
 
@@ -17,10 +20,10 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 
 
 const programs = [
-  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", desc: "Para licenciados y profesionales que aspiran a ser docentes.", to: "/concursos/ingreso-docente", sim: "/simulacros/ingreso-docente" },
-  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación", desc: "Para docentes que buscan avanzar en su carrera.", to: "/concursos/ascenso-reubicacion", sim: "/simulacros/ascenso-reubicacion" },
-  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Concurso para coordinador", desc: "Liderazgo pedagógico, convivencia y gestión académica.", to: "/concursos/coordinador", sim: "/simulacros/coordinador" },
-  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector", desc: "Dirección, gestión institucional y liderazgo educativo.", to: "/concursos/rector", sim: "/simulacros/rector" },
+  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar, incluir y convivencia", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ingreso-docente" },
+  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente, inclusión y carrera", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ascenso-reubicacion" },
+  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Lectura crítica, razonamiento y competencias blandas", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Lectura crítica, razonamiento y competencias blandas", "Gestión académica y gestión directiva-administrativa", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
 const ejes = [
@@ -46,33 +49,86 @@ const topics = ["Ley 115 de 1994", "Decreto 1278", "Ley 1620 y convivencia", "PI
 
 function Index() {
   return <div className="home2">
-    <section className="h2-hero h2-hero-plain" aria-labelledby="h2-hero-title">
-      <div className="site-container h2-hero-inner">
-        <p className="h2-kicker">EDUCALEX</p>
-        <h1 id="h2-hero-title">Preparación para Concursos Docentes y Directivos en Colombia</h1>
-        <p className="h2-hero-text">Simulacros, legislación educativa, competencias pedagógicas y formación especializada para ingresar, ascender y convertirte en coordinador o rector.</p>
+    <section className="cm-hero" aria-labelledby="h2-hero-title">
+      <img className="cm-hero-bg" src={heroFoto} alt="" width={1920} height={768} fetchPriority="high" />
+      <div className="site-container cm-hero-inner">
+        <p className="cm-kicker">Concurso docente · Ascenso · Rector · Coordinador</p>
+        <h1 id="h2-hero-title">¡Tu próxima oportunidad profesional comienza hoy!</h1>
+        <p className="cm-hero-text">Prepárate para los concursos docentes, ascenso, reubicación y cargos directivos con simulacros, casos situacionales y retroalimentación fundamentada en la normativa educativa colombiana.</p>
+        <ul className="cm-hero-list">
+          <li><CheckCircle2 aria-hidden="true" /> Preparación especializada por perfil</li>
+          <li><CheckCircle2 aria-hidden="true" /> Simulacros con retroalimentación</li>
+          <li><CheckCircle2 aria-hidden="true" /> Pago único, sin suscripciones mensuales</li>
+          <li><CheckCircle2 aria-hidden="true" /> Estudia desde tu celular, tableta o computador</li>
+        </ul>
+        <div className="cm-hero-actions">
+          <a href="#programas" className="h2-btn h2-btn-gold cm-btn-xl"><CreditCard aria-hidden="true" /> COMPRAR MI PREPARACIÓN</a>
+          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> REALIZAR SIMULACRO GRATIS</a>
+        </div>
         <HomeTour />
+      </div>
+    </section>
+    <div className="cm-strip" role="note"><div className="site-container cm-strip-inner">
+      <span><strong>Programas desde {priceOf("ingreso-docente") ?? "$59.900"} COP</strong></span>
+      <span><Lock aria-hidden="true" /> Pago seguro con Wompi</span>
+      <span><Smartphone aria-hidden="true" /> Nequi, PSE y tarjetas</span>
+    </div></div>
+
+    <section id="perfiles" className="h2-profiles-band" aria-labelledby="h2-prof-title">
+      <span id="programas" className="cm-anchor" aria-hidden="true" />
+      <div className="site-container h2-section">
+        <h2 id="h2-prof-title">Programas y precios</h2>
+        <p className="cm-sub">Compra directo o prueba gratis primero. Tú decides.</p>
+        <div className="h2-profiles cm-programs">{programs.map(p => <article key={p.profile} className={`h2-prof h2-prof-${p.tone} cm-prog`}>
+          <div className="h2-prof-media"><span className="h2-prof-portrait"><img src={p.photo} alt={p.alt} width={320} height={320} loading="lazy" /></span><span className="h2-prof-badge" aria-hidden="true"><p.icon /></span></div>
+          <div className="h2-prof-body">
+            <h3>{p.name}</h3>
+            <p className="cm-pitch">{p.pitch}</p>
+            <ul className="cm-items">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
+            <p className="cm-price"><strong>{priceOf(p.profile)}</strong> <span>COP · un solo pago</span></p>
+            <div className="h2-prof-actions cm-actions">
+              <BuyNowButton profile={p.profile} className="h2-btn h2-btn-gold cm-buy" />
+              <Link to={p.to} search={{ empezar: 1 }} className="h2-btn cm-try"><Play aria-hidden="true" /> Probar gratis</Link>
+              <Link to={p.to} className="cm-more">Ver el programa completo</Link>
+            </div>
+            <p className="cm-terms">Pago único · Sin renovación automática · Pago seguro con Wompi</p>
+          </div>
+        </article>)}</div>
+      </div>
+    </section>
+
+    <section className="cm-pay" aria-labelledby="cm-pay-title">
+      <div className="site-container h2-section">
+        <h2 id="cm-pay-title">Invierte en tu futuro profesional con tranquilidad</h2>
+        <ul className="cm-methods" aria-label="Medios de pago habilitados">
+          <li><Lock aria-hidden="true" /> Wompi (Grupo Bancolombia)</li>
+          <li><Smartphone aria-hidden="true" /> Nequi</li>
+          <li><Landmark aria-hidden="true" /> PSE</li>
+          <li><CreditCard aria-hidden="true" /> Tarjetas débito y crédito</li>
+        </ul>
+        <ol className="cm-steps">
+          <li><span>1</span><strong>Selecciona tu programa</strong></li>
+          <li><span>2</span><strong>Realiza el pago seguro</strong></li>
+          <li><span>3</span><strong>Recibe la confirmación</strong></li>
+          <li><span>4</span><strong>Abre el enlace de tu correo y accede</strong></li>
+        </ol>
+        <div className="cm-faq">
+          <details><summary>¿Cuándo se activa mi acceso?</summary><p>Apenas se aprueba el pago. Te llega al correo un enlace que activa tu preparación, sin contraseña.</p></details>
+          <details><summary>¿El pago es único? ¿El acceso vence?</summary><p>Es un solo pago, sin suscripción ni renovación automática. Tu acceso no tiene fecha de vencimiento: queda asociado a tu cuenta mientras EDUCALEX preste el servicio.</p></details>
+          <details><summary>¿Cuántas veces puedo presentar cada bloque?</summary><p>Cada bloque pagado se puede presentar hasta 3 veces. Repasar tus errores no gasta intentos. Tu cuenta funciona en hasta 3 dispositivos.</p></details>
+          <details><summary>¿Y si el pago se aprueba y no me llega el acceso?</summary><p>Escríbenos por WhatsApp al 301 874 7379 o a educalexcolombia@gmail.com con la referencia del pago y lo resolvemos.</p></details>
+          <details><summary>¿Puedo retractarme de la compra?</summary><p>Sí, dentro de los 5 días hábiles siguientes al pago (Ley 1480 de 2011). Consulta los <Link to="/terminos">Términos y condiciones</Link>.</p></details>
+        </div>
+        <p className="cm-indep">EDUCALEX es una plataforma independiente de preparación educativa. No pertenece al MEN, a la CNSC ni al ICFES, y no garantiza la aprobación de concursos.</p>
       </div>
     </section>
 
     <HowItWorks />
 
-    <section id="perfiles" className="h2-profiles-band" aria-labelledby="h2-prof-title">
-      <div className="site-container h2-section">
-        <h2 id="h2-prof-title">¿Cuál es tu objetivo profesional?</h2>
-        <div className="h2-profiles">{programs.map(p => <article key={p.profile} className={`h2-prof h2-prof-${p.tone}`}>
-          <div className="h2-prof-media"><span className="h2-prof-portrait"><img src={p.photo} alt={p.alt} width={320} height={320} loading="lazy" /></span><span className="h2-prof-badge" aria-hidden="true"><p.icon /></span></div>
-          <div className="h2-prof-body">
-            <h3>{p.name}</h3>
-            <p>{p.desc}</p>
-            <div className="h2-prof-actions">
-              <Link to={p.to} search={{ empezar: 1 }} className="h2-btn h2-btn-gold h2-prof-start"><Play aria-hidden="true" /> Prueba gratis</Link>
-            </div>
-          </div>
-        </article>)}</div>
-        <p className="h2-note">¿Primera vez? <Link to="/guia-de-uso">Mira cómo funciona en 6 pasos</Link> · Compara precios en <Link to="/planes">Planes</Link>.</p>
-      </div>
-    </section>
+    <div className="cm-buybar" role="region" aria-label="Compra rápida">
+      <a href="#programas" className="cm-buybar-buy"><CreditCard aria-hidden="true" /> Comprar desde {priceOf("ingreso-docente") ?? "$59.900"}</a>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="cm-buybar-wa" aria-label="Escribir por WhatsApp"><MessageCircle aria-hidden="true" /> WhatsApp</a>
+    </div>
 
     <section className="site-container h2-section h2-ejes" aria-labelledby="h2-ejes-title">
       <h2 id="h2-ejes-title">Prepárate con conocimiento, estrategia y práctica</h2>

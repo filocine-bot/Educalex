@@ -1,0 +1,35 @@
+import { Link } from "@tanstack/react-router";
+import { CheckCircle2, CreditCard } from "lucide-react";
+import { useDirectPay } from "@/components/direct-pay";
+import { useMyPremium } from "@/components/premium-purchase";
+import { getProduct, purchasable } from "@/lib/payments";
+import type { SimulationProfile } from "@/lib/simulation-bank";
+
+/**
+ * Botón comercial «COMPRAR AHORA — $…» de la portada.
+ * Solo cambia el texto y el aspecto: llama a la MISMA función de pago existente (useDirectPay().pay) con el
+ * MISMO producto «completo-<perfil>» y la MISMA página de regreso que ProfilePayButton. No toca Wompi.
+ */
+const SIM_PATH = { "ingreso-docente": "/simulacros/ingreso-docente", "ascenso-reubicacion": "/simulacros/ascenso-reubicacion", rector: "/simulacros/rector", coordinador: "/simulacros/coordinador" } as const;
+export const copPrice = (n: number) => n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+
+export function BuyNowButton({ profile, className }: { profile: SimulationProfile; className?: string }) {
+  const { level } = useMyPremium();
+  const { pay, busy, error } = useDirectPay();
+  const id = `completo-${profile}`;
+  const product = getProduct(id);
+  if (level(profile) >= 3) return <Link to={SIM_PATH[profile]} className={className}>Ir a mi preparación <CheckCircle2 aria-hidden="true" /></Link>;
+  if (!product || !purchasable(product)) return null;
+  return <>
+    <button type="button" className={className} disabled={busy !== null} onClick={() => pay(id, SIM_PATH[profile])}>
+      <CreditCard aria-hidden="true" /> {busy ? "Abriendo Wompi…" : `COMPRAR AHORA — ${copPrice(product.priceCOP!)}`}
+    </button>
+    {error && <span role="alert" className="text-destructive">{error}</span>}
+  </>;
+}
+
+/** Precio real del producto (desde la configuración existente), para mostrarlo en las tarjetas. */
+export function priceOf(profile: SimulationProfile) {
+  const p = getProduct(`completo-${profile}`);
+  return p && purchasable(p) ? copPrice(p.priceCOP!) : null;
+}
