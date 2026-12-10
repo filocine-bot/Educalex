@@ -67,7 +67,7 @@ function Index() {
         <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, conoce el precio y comienza tu preparación.</p>
         <div className="vt-grid">{programs.map(p => <article key={p.profile} id={`prog-${p.profile}`} className={`vt-card vt-${p.tone}`}>
           <div className="vt-band"><p.icon aria-hidden="true" /><h3>{p.name}</h3></div>
-          <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} /></div>
+          <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
           <div className="vt-body">
             <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
             <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
@@ -82,6 +82,7 @@ function Index() {
           <span className="vt-tb vt-methods"><b>Tarjetas</b><b>Nequi</b><b>PSE</b></span>
           <span className="vt-tb"><ShieldCheck aria-hidden="true" /> Acceso inmediato: llega a tu correo</span>
           <span className="vt-tb"><CheckCircle2 aria-hidden="true" /> Tu acceso no vence</span>
+          <span className="vt-tb"><GraduationCap aria-hidden="true" /> Creado por la PhD Enadis Vargas, doctora en Ciencias de la Educación</span>
         </div>
         <div className="vt-free">
           <Gift aria-hidden="true" className="vt-gift" />
