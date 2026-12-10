@@ -50,50 +50,61 @@ const topics = ["Ley 115 de 1994", "Decreto 1278", "Ley 1620 y convivencia", "PI
 function Index() {
   return <div className="home2">
     <section className="cm-hero" aria-labelledby="h2-hero-title">
-      <img className="cm-hero-bg" src={heroFoto} alt="" width={1920} height={768} fetchPriority="high" />
+      <img className="cm-hero-bg" src={heroFoto} alt="Docentes colombianos sonriendo frente a una institución educativa" width={1920} height={768} fetchPriority="high" />
       <div className="site-container cm-hero-inner">
-        <p className="cm-kicker">Concurso docente · Ascenso · Rector · Coordinador</p>
-        <h1 id="h2-hero-title">¡Tu próxima oportunidad profesional comienza hoy!</h1>
-        <p className="cm-hero-text">Prepárate para los concursos docentes, ascenso, reubicación y cargos directivos con simulacros, casos situacionales y retroalimentación fundamentada en la normativa educativa colombiana.</p>
+        <h1 id="h2-hero-title">¡Prepárate hoy para transformar tu futuro profesional!</h1>
+        <p className="cm-hero-text">Domina los casos pedagógicos, fortalece tus competencias y prepárate para los concursos docentes, ascenso, reubicación y cargos directivos en Colombia.</p>
         <ul className="cm-hero-list">
-          <li><CheckCircle2 aria-hidden="true" /> Preparación especializada por perfil</li>
-          <li><CheckCircle2 aria-hidden="true" /> Simulacros con retroalimentación</li>
-          <li><CheckCircle2 aria-hidden="true" /> Pago único, sin suscripciones mensuales</li>
-          <li><CheckCircle2 aria-hidden="true" /> Estudia desde tu celular, tableta o computador</li>
+          <li><CheckCircle2 aria-hidden="true" /> Simulacros especializados por perfil</li>
+          <li><CheckCircle2 aria-hidden="true" /> Retroalimentación fundamentada en la normativa educativa</li>
+          <li><CheckCircle2 aria-hidden="true" /> Pago único, sin suscripciones</li>
+          <li><CheckCircle2 aria-hidden="true" /> Estudia a tu ritmo</li>
         </ul>
+        <p className="cm-from">Desde <strong>{priceOf("ingreso-docente") ?? "$59.900"}</strong> COP</p>
         <div className="cm-hero-actions">
           <a href="#programas" className="h2-btn h2-btn-gold cm-btn-xl"><CreditCard aria-hidden="true" /> COMPRAR MI PREPARACIÓN</a>
-          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> REALIZAR SIMULACRO GRATIS</a>
+          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> PRUEBA GRATIS TUS CONOCIMIENTOS</a>
         </div>
-        <HomeTour />
+        <p className="cm-hero-pay"><Lock aria-hidden="true" /> Pago seguro con Wompi · Nequi · PSE · Tarjetas</p>
+        <div className="cm-hero-tour"><HomeTour /></div>
       </div>
     </section>
-    <div className="cm-strip" role="note"><div className="site-container cm-strip-inner">
-      <span><strong>Programas desde {priceOf("ingreso-docente") ?? "$59.900"} COP</strong></span>
-      <span><Lock aria-hidden="true" /> Pago seguro con Wompi</span>
-      <span><Smartphone aria-hidden="true" /> Nequi, PSE y tarjetas</span>
-    </div></div>
 
     <section id="perfiles" className="h2-profiles-band" aria-labelledby="h2-prof-title">
       <span id="programas" className="cm-anchor" aria-hidden="true" />
       <div className="site-container h2-section">
         <h2 id="h2-prof-title">Programas y precios</h2>
         <p className="cm-sub">Compra directo o prueba gratis primero. Tú decides.</p>
-        <div className="h2-profiles cm-programs">{programs.map(p => <article key={p.profile} className={`h2-prof h2-prof-${p.tone} cm-prog`}>
+        <nav className="cm-picker" aria-label="Elige tu programa">{programs.map(p => <a key={p.profile} href={`#prog-${p.profile}`} className={`cm-pick cm-pick-${p.tone}`}><p.icon aria-hidden="true" /> {p.name}</a>)}</nav>
+        <div className="h2-profiles cm-programs">{programs.map(p => <article key={p.profile} id={`prog-${p.profile}`} className={`h2-prof h2-prof-${p.tone} cm-prog`}>
           <div className="h2-prof-media"><span className="h2-prof-portrait"><img src={p.photo} alt={p.alt} width={320} height={320} loading="lazy" /></span><span className="h2-prof-badge" aria-hidden="true"><p.icon /></span></div>
           <div className="h2-prof-body">
             <h3>{p.name}</h3>
             <p className="cm-pitch">{p.pitch}</p>
             <ul className="cm-items">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
-            <p className="cm-price"><strong>{priceOf(p.profile)}</strong> <span>COP · un solo pago</span></p>
+            <div className="cm-bottom"><p className="cm-price"><strong>{priceOf(p.profile)}</strong> <span>COP · un solo pago</span></p>
             <div className="h2-prof-actions cm-actions">
               <BuyNowButton profile={p.profile} className="h2-btn h2-btn-gold cm-buy" />
               <Link to={p.to} search={{ empezar: 1 }} className="h2-btn cm-try"><Play aria-hidden="true" /> Probar gratis</Link>
               <Link to={p.to} className="cm-more">Ver el programa completo</Link>
             </div>
-            <p className="cm-terms">Pago único · Sin renovación automática · Pago seguro con Wompi</p>
+            <p className="cm-terms">Pago único y seguro con Wompi · Sin renovación automática</p></div>
           </div>
         </article>)}</div>
+      </div>
+    </section>
+
+    <section className="cm-why" aria-labelledby="cm-why-title">
+      <div className="site-container h2-section">
+        <h2 id="cm-why-title">¿Por qué elegir EDUCALEX?</h2>
+        <ul className="cm-why-grid">
+          <li><Compass aria-hidden="true" /><strong>Casos situacionales contextualizados</strong><span>Situaciones escolares reales de distintas regiones de Colombia.</span></li>
+          <li><MessageCircle aria-hidden="true" /><strong>Retroalimentación pedagógica argumentada</strong><span>Cada respuesta explica por qué es correcta o no.</span></li>
+          <li><Scale aria-hidden="true" /><strong>Fundamentación normativa colombiana</strong><span>La norma que respalda cada respuesta, explicada en contexto.</span></li>
+          <li><Users aria-hidden="true" /><strong>Preparación especializada por perfil</strong><span>Ingreso, ascenso, rector y coordinador, cada uno con sus componentes.</span></li>
+          <li><ClipboardCheck aria-hidden="true" /><strong>Simulacros con tiempo</strong><span>40 preguntas cronometradas para practicar bajo presión.</span></li>
+          <li><CreditCard aria-hidden="true" /><strong>Pago único sin suscripciones</strong><span>Un solo pago y tu acceso no tiene fecha de vencimiento.</span></li>
+        </ul>
       </div>
     </section>
 
@@ -110,7 +121,7 @@ function Index() {
           <li><span>1</span><strong>Selecciona tu programa</strong></li>
           <li><span>2</span><strong>Realiza el pago seguro</strong></li>
           <li><span>3</span><strong>Recibe la confirmación</strong></li>
-          <li><span>4</span><strong>Abre el enlace de tu correo y accede</strong></li>
+          <li><span>4</span><strong>Accede a tu preparación</strong></li>
         </ol>
         <div className="cm-faq">
           <details><summary>¿Cuándo se activa mi acceso?</summary><p>Apenas se aprueba el pago. Te llega al correo un enlace que activa tu preparación, sin contraseña.</p></details>
@@ -119,6 +130,7 @@ function Index() {
           <details><summary>¿Y si el pago se aprueba y no me llega el acceso?</summary><p>Escríbenos por WhatsApp al 301 874 7379 o a educalexcolombia@gmail.com con la referencia del pago y lo resolvemos.</p></details>
           <details><summary>¿Puedo retractarme de la compra?</summary><p>Sí, dentro de los 5 días hábiles siguientes al pago (Ley 1480 de 2011). Consulta los <Link to="/terminos">Términos y condiciones</Link>.</p></details>
         </div>
+        <div className="cm-pay-cta"><a href="#programas" className="h2-btn h2-btn-gold cm-btn-xl"><CreditCard aria-hidden="true" /> SELECCIONA TU PROGRAMA Y COMPRA AHORA</a></div>
         <p className="cm-indep">EDUCALEX es una plataforma independiente de preparación educativa. No pertenece al MEN, a la CNSC ni al ICFES, y no garantiza la aprobación de concursos.</p>
       </div>
     </section>
@@ -127,7 +139,7 @@ function Index() {
 
     <div className="cm-buybar" role="region" aria-label="Compra rápida">
       <a href="#programas" className="cm-buybar-buy"><CreditCard aria-hidden="true" /> Comprar desde {priceOf("ingreso-docente") ?? "$59.900"}</a>
-      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="cm-buybar-wa" aria-label="Escribir por WhatsApp"><MessageCircle aria-hidden="true" /> WhatsApp</a>
+      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="cm-buybar-wa" aria-label="Escribir por WhatsApp"><MessageCircle aria-hidden="true" /><span className="cm-wa-txt"> WhatsApp</span></a>
     </div>
 
     <section className="site-container h2-section h2-ejes" aria-labelledby="h2-ejes-title">

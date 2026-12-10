@@ -39,11 +39,15 @@ export function FounderSpotlight() {
     <div className="site-container h2-founder-inner">
       <div className="h2-founder-photo">
         <img src={spotlightPhoto} width={900} height={1202} loading="lazy" alt="Dra. Enadis Ester Vargas Hernández, fundadora de EDUCALEX" />
+        <figure className="h2-founder-video">
+          <video controls preload="none" playsInline poster="/videos/enadis-mensaje.jpg" width={540} height={846} aria-label="Mensaje de la fundadora: por qué nació EDUCALEX"><source src="/videos/enadis-mensaje.mp4" type="video/mp4" /></video>
+          <figcaption>Mi mensaje para ti · 17 s</figcaption>
+        </figure>
       </div>
       <div className="h2-founder-body">
-        <p className="h2-eyebrow h2-eyebrow-gold">Conoce a la fundadora de Educalex</p>
-        <h2 id="h2-founder-title">Dra. Enadis Ester Vargas Hernández</h2>
-        <p className="h2-founder-role">Fundadora de EDUCALEX · Docente investigadora</p>
+        <p className="h2-eyebrow h2-eyebrow-gold">Conoce a la fundadora de EDUCALEX</p>
+        <h2 id="h2-founder-title">Una plataforma creada por docentes, para docentes.</h2>
+        <p className="h2-founder-role">PhD Enadis Ester Vargas Hernández · Doctora en Ciencias de la Educación · Fundadora de EDUCALEX</p>
         <p>Licenciada en Ciencias Sociales, especialista en Investigación Aplicada a la Educación y doctora en Ciencias de la Educación. Tiene más de 30 años de experiencia en primaria, secundaria y educación superior, en contextos urbanos y rurales de Colombia.</p>
         <p>Coordina proyectos de robótica y de Filocine, el cine como estrategia para enseñar filosofía. Es investigadora y asesora proyectos de investigación en diferentes áreas del conocimiento. EDUCALEX reúne esa experiencia de aula y de investigación para acompañar a quienes se preparan para la carrera docente y directiva.</p>
         <ul className="h2-founder-list">{highlights.map(h => <li key={h.text}><h.icon aria-hidden="true" />{h.text}</li>)}</ul>

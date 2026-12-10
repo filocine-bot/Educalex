@@ -16,8 +16,7 @@ export const headerNavigation: HeaderItem[] = [
   { label: 'Programas', to: '/concursos', children: profileLinks('concursos') },
   { label: 'Simulacro gratis', to: '/simulacros', children: profileLinks('simulacros') },
   { label: 'Planes y precios', to: '/planes' },
-  { label: 'Nosotros', to: '/nosotros' },
-  { label: 'Normatividad', to: '/biblioteca', compact: true, children: [
+  { label: 'Biblioteca normativa', to: '/biblioteca', compact: true, children: [
     { label: 'Legislación educativa', to: '/biblioteca/legislacion' },
     { label: 'Guías del MEN', to: '/biblioteca/guias-men' },
     { label: 'Bibliografía y recursos', to: '/biblioteca/recursos' },
@@ -38,7 +37,7 @@ export const headerNavigation: HeaderItem[] = [
 ];
 export const institutionalLinks: HeaderLink[] = [
   { label: '¿Cómo funciona?', to: '/guia-de-uso' },
-  { label: 'Nuestra Academia', to: '/nosotros' },
+  { label: 'Nuestra Academia (Nosotros)', to: '/nosotros' },
   { label: 'Asesoría en investigación', to: '/asesoria-investigacion' },
   { label: 'Preguntas frecuentes', to: '/preguntas-frecuentes' },
   { label: 'Contacto', to: '/contacto' },
