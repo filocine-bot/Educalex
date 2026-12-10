@@ -12,7 +12,7 @@ import { FounderSpotlight } from "@/components/founder-card";
 import { ShareQr } from "@/components/share-qr";
 import { BuyNowButton, priceOf } from "@/components/commercial-pay";
 import heroFoto from "@/assets/educalex-hero-docentes.webp";
-import { CreditCard, Landmark, Lock, Smartphone, MessageCircle } from "lucide-react";
+import { CreditCard, Gift, Landmark, Lock, Smartphone, MessageCircle } from "lucide-react";
 import { WHATSAPP_NUMBER } from "@/components/whatsapp-launcher";
 import { SOCIAL } from "@/lib/social";
 
@@ -20,10 +20,10 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 
 
 const programs = [
-  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Componentes comunes y pedagógicos", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ingreso-docente" },
-  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica, evaluación e inclusión", "5 pruebas por área disciplinar", "Simulacro con tiempo de 40 preguntas"], to: "/concursos/ascenso-reubicacion" },
-  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva, administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
-  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva-administrativa", "Inclusión, convivencia y mediación"], to: "/concursos/coordinador" },
+  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "5 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
+  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "5 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
+  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
 const ejes = [
@@ -49,46 +49,49 @@ const topics = ["Ley 115 de 1994", "Decreto 1278", "Ley 1620 y convivencia", "PI
 
 function Index() {
   return <div className="home2">
+    <section className="vb-banner" aria-labelledby="vb-title">
+      <img className="vb-photo" src={heroFoto} alt="Docentes colombianos frente a una institución educativa" width={1920} height={768} fetchPriority="high" />
+      <div className="site-container vb-inner">
+        <h1 id="vb-title"><span>Prepárate con</span> <strong>EDUCA<em>LEX</em></strong></h1>
+        <p className="vb-brush">Conquista tu meta profesional</p>
+        <p className="vb-text">Programas de formación y simulacros para docentes, coordinadores y rectores de Colombia.</p>
+        <div className="vb-tour"><HomeTour /></div>
+      </div>
+      <svg className="vb-swoosh" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C 420 20, 900 20, 1440 0 L1440 80 Z" fill="#102B50" /><path d="M0 70 C 420 12, 900 10, 1440 -8" stroke="#FFC928" strokeWidth="10" fill="none" /></svg>
+    </section>
+
     <section id="perfiles" className="cm-vitrina" aria-labelledby="vt-title">
       <span id="programas" className="cm-anchor" aria-hidden="true" />
       <div className="site-container">
-        <h1 id="vt-title" className="vt-title">¡Prepárate para alcanzar tu próxima meta profesional!</h1>
-        <p className="vt-sub">Selecciona tu perfil, conoce el precio y comienza tu preparación.</p>
+        <h2 id="vt-title" className="vt-title"><span aria-hidden="true" className="vt-line" />Programas y precios<span aria-hidden="true" className="vt-line" /></h2>
+        <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, conoce el precio y comienza tu preparación.</p>
         <div className="vt-grid">{programs.map(p => <article key={p.profile} id={`prog-${p.profile}`} className={`vt-card vt-${p.tone}`}>
-          <div className="vt-top"><img src={p.photo} alt={p.alt} width={320} height={320} /><h2>{p.name}</h2></div>
-          <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
-          <p className="vt-mode">Pago único · sin suscripción</p>
-          <p className="vt-benefit">{p.items.join(" · ")}</p>
-          <BuyNowButton profile={p.profile} label="COMPRAR AHORA" showPrice={false} className="vt-buy" />
-          <Link to={p.to} search={{ empezar: 1 }} className="vt-try"><Play aria-hidden="true" /> PROBAR GRATIS</Link>
-          <Link to={p.to} className="vt-more">Ver qué incluye</Link>
+          <div className="vt-band"><p.icon aria-hidden="true" /><h3>{p.name}</h3></div>
+          <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} /></div>
+          <div className="vt-body">
+            <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
+            <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
+            <p className="vt-mode">Un solo pago · sin suscripción</p>
+            <BuyNowButton profile={p.profile} label="Comprar ahora" showPrice={false} className="vt-buy" />
+            <Link to={p.to} search={{ empezar: 1 }} className="vt-try"><Play aria-hidden="true" /> PROBAR GRATIS</Link>
+            <Link to={p.to} className="vt-more">Ver qué incluye</Link>
+          </div>
         </article>)}</div>
-        <p className="vt-trust"><Lock aria-hidden="true" /> Pago seguro con Wompi · Nequi · PSE · Tarjetas · El acceso llega a tu correo</p>
+        <div className="vt-trustbar">
+          <span className="vt-tb"><ShieldCheck aria-hidden="true" /> Pago seguro con <b>Wompi</b> <small>Bancolombia</small></span>
+          <span className="vt-tb vt-methods"><b>Tarjetas</b><b>Nequi</b><b>PSE</b></span>
+          <span className="vt-tb"><ShieldCheck aria-hidden="true" /> Acceso inmediato: llega a tu correo</span>
+          <span className="vt-tb"><CheckCircle2 aria-hidden="true" /> Tu acceso no vence</span>
+        </div>
+        <div className="vt-free">
+          <Gift aria-hidden="true" className="vt-gift" />
+          <p className="vt-free-title">¿Quieres probar primero?<br /><strong>Accede a la prueba gratuita</strong></p>
+          <ul><li><CheckCircle2 aria-hidden="true" /> 10 preguntas tipo concurso</li><li><CheckCircle2 aria-hidden="true" /> Explicación y norma en cada respuesta</li><li><CheckCircle2 aria-hidden="true" /> Tu resultado y temas por reforzar, sin crear cuenta</li></ul>
+          <Link to="/simulacros" className="vt-free-btn">Probar gratis <ArrowRight aria-hidden="true" /></Link>
+        </div>
         <p className="vt-help">¿Dudas antes de comprar? <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Asesoría por WhatsApp</a></p>
       </div>
     </section>
-
-    <section className="cm-hero" aria-labelledby="h2-hero-title">
-      <img className="cm-hero-bg" src={heroFoto} alt="Docentes colombianos sonriendo frente a una institución educativa" width={1920} height={768} fetchPriority="high" />
-      <div className="site-container cm-hero-inner">
-        <h2 id="h2-hero-title" className="cm-hero-h">¡Tu próxima oportunidad profesional comienza hoy!</h2>
-        <p className="cm-hero-text">Prepárate para los concursos docentes, ascenso, reubicación y cargos directivos con simulacros especializados y retroalimentación fundamentada en la normativa educativa colombiana.</p>
-        <ul className="cm-hero-list">
-          <li><CheckCircle2 aria-hidden="true" /> Preparación especializada por perfil</li>
-          <li><CheckCircle2 aria-hidden="true" /> Casos pedagógicos contextualizados</li>
-          <li><CheckCircle2 aria-hidden="true" /> Pago único, sin suscripciones</li>
-          <li><CheckCircle2 aria-hidden="true" /> Retroalimentación normativa</li>
-        </ul>
-        <p className="cm-from">Desde <strong>{priceOf("ingreso-docente") ?? "$59.900"}</strong> COP</p>
-        <div className="cm-hero-actions">
-          <a href="#programas" className="h2-btn h2-btn-gold cm-btn-xl"><CreditCard aria-hidden="true" /> COMPRAR MI PREPARACIÓN</a>
-          <a href="#programas" className="h2-btn cm-btn-outline cm-btn-xl"><Play aria-hidden="true" /> REALIZAR SIMULACRO GRATIS</a>
-        </div>
-        <p className="cm-hero-pay"><Lock aria-hidden="true" /> Pago seguro con Wompi · Nequi · PSE · Tarjetas</p>
-        <div className="cm-hero-tour"><HomeTour /></div>
-      </div>
-    </section>
-
 
     <section className="cm-why" aria-labelledby="cm-why-title">
       <div className="site-container h2-section">
