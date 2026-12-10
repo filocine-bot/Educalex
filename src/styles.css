@@ -2425,3 +2425,25 @@ html { scroll-padding-top: 170px; }
 @media (max-width: 640px) { .library-inline { padding: 12px; } }
 
 .exam-tile.is-target { outline: 4px solid #facc24; outline-offset: 3px; transition: outline-color .3s; }
+
+/* Pago visible en cada perfil (recuadro superior + barra fija en el celular) */
+.prof-toppay{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#fffbea;border:2px solid #FFC928;border-radius:14px;padding:.75rem 1rem;margin:.6rem 0 .9rem}
+.prof-toppay p{display:grid;gap:.15rem;margin:0}
+.prof-toppay strong{color:#102B50;font-size:1.02rem}
+.prof-toppay span{font-size:.85rem;color:#3b4658}
+.prof-toppay .h2-btn{min-height:46px}
+.prof-stickypay{display:none}
+@media (max-width:760px){
+  .prof-toppay{padding:.6rem .7rem;gap:.5rem}
+  .prof-toppay span{font-size:.8rem}
+  .prof-toppay .h2-btn{width:100%;justify-content:center;min-height:46px}
+  .prof-stickypay{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .8rem calc(.55rem + env(safe-area-inset-bottom));background:#102B50;border-top:3px solid #FFC928;box-shadow:0 -4px 16px rgb(0 0 0 / .2);transform:translateY(110%);transition:transform .25s ease}
+  .prof-stickypay.is-on{transform:none}
+  .prof-stickypay>span{display:grid;line-height:1.15;color:#fff}
+  .prof-stickypay strong{font-size:.92rem}
+  .prof-stickypay small{font-size:.75rem;color:#EAF1F8}
+  .prof-stickypay .h2-btn{min-height:44px;white-space:nowrap}
+  body:has(.prof-stickypay.is-on) .whatsapp-launcher{bottom:5rem!important}
+  body:has(.prof-stickypay.is-on) .educatia-launcher{bottom:8.1rem!important}
+}
+@media (prefers-reduced-motion:reduce){.prof-stickypay{transition:none}}

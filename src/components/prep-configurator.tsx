@@ -1,5 +1,5 @@
 import { Fold } from "@/components/fold";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
@@ -103,6 +103,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <>
     <ProfileTour profile={profile} />
+    <ProfileTopPay profile={profile} />
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
@@ -121,6 +122,37 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
         <Link to="/formacion/dilemas-educativos" className="trial-ex"><span><Compass aria-hidden="true" /></span><strong>Dilemas educativos</strong><small>{dilemmas.length} casos: decide y mira las consecuencias de cada opción.</small></Link>
       </div>
     </section></Fold>
+  </>;
+}
+
+/**
+ * Pago visible desde el primer pantallazo del perfil: un recuadro arriba de las pestañas y, en el celular,
+ * una barra fija abajo cuando ese recuadro sale de la vista. Usa el mismo ProfilePayButton (mismo producto,
+ * mismo Wompi y misma vuelta al simulacro); no cambia nada del cobro. Si la persona ya pagó, no aparece.
+ */
+function ProfileTopPay({ profile }: { profile: SimulationProfile }) {
+  const { level } = useMyPremium();
+  const ref = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  const product = getProduct(`completo-${profile}`);
+  const owned = level(profile) >= 3;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { if (e) setAway(!e.isIntersecting && e.boundingClientRect.top < 0); });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [owned]);
+  if (owned || !product) return null;
+  return <>
+    <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
+      <p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo.</span></p>
+      <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
+    </div>
+    <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>
+      <span><strong>Preparación completa</strong><small>Pago único</small></span>
+      <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
+    </div>
   </>;
 }
 
