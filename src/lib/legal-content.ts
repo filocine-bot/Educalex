@@ -72,7 +72,7 @@ export const privacySections: LegalSection[] = [
       "Para funcionar, EDUCALEX usa proveedores tecnológicos que actúan como encargados del tratamiento, bajo sus condiciones contractuales de protección de datos. Algunos operan fuera de Colombia, por lo que los datos pueden ser transmitidos a otros países:",
     ],
     items: [
-      "Supabase: base de datos y autenticación de cuentas. Servidores en São Paulo, Brasil.",
+      "Supabase: base de datos y autenticación de cuentas. Servidores en São Paulo, Brasil. También guarda la medición propia y anónima de EDUCALEX: páginas vistas, origen de la visita (por ejemplo, un enlace de campaña), tipo de dispositivo y clics en botones, sin cookies, sin correo, sin nombre y sin dirección IP.",
       "Vercel: alojamiento y publicación del sitio. Infraestructura en Estados Unidos y otros países.",
       "Anthropic: modelo de inteligencia artificial que genera las respuestas de EducatIA. Estados Unidos. Solo recibe el texto de las consultas.",
       "YouTube (Google): reproductor de los videos oficiales de apoyo. Se usa el modo de privacidad mejorada y el video solo se carga cuando la persona pulsa «Reproducir»; desde ese momento aplican las políticas de privacidad de Google.",

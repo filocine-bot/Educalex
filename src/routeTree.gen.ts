@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CertificadoRouteImport } from './routes/certificado'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as CursosRouteImport } from './routes/cursos'
+import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as DocenteIaRouteImport } from './routes/docente-ia'
 import { Route as EducatiaRouteImport } from './routes/educatia'
 import { Route as GuiaDeUsoRouteImport } from './routes/guia-de-uso'
@@ -82,6 +83,7 @@ import { Route as AuthenticatedAdminCertificadosRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminContenidosRouteImport } from './routes/_authenticated/admin.contenidos'
 import { Route as AuthenticatedAdminCursosRouteImport } from './routes/_authenticated/admin.cursos'
 import { Route as AuthenticatedAdminEstadisticasRouteImport } from './routes/_authenticated/admin.estadisticas'
+import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
 import { Route as AuthenticatedAdminPreguntasRouteImport } from './routes/_authenticated/admin.preguntas'
 import { Route as AuthenticatedAdminSimulacrosRouteImport } from './routes/_authenticated/admin.simulacros'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
@@ -125,6 +127,11 @@ const ContactoRoute = ContactoRouteImport.update({
 const CursosRoute = CursosRouteImport.update({
   id: '/cursos',
   path: '/cursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiarioRoute = DiarioRouteImport.update({
+  id: '/diario',
+  path: '/diario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocenteIaRoute = DocenteIaRouteImport.update({
@@ -475,6 +482,12 @@ const AuthenticatedAdminEstadisticasRoute =
     path: '/estadisticas',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminMarketingRoute =
+  AuthenticatedAdminMarketingRouteImport.update({
+    id: '/marketing',
+    path: '/marketing',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPreguntasRoute =
   AuthenticatedAdminPreguntasRouteImport.update({
     id: '/preguntas',
@@ -512,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/certificado': typeof CertificadoRoute
   '/contacto': typeof ContactoRoute
   '/cursos': typeof CursosRoute
+  '/diario': typeof DiarioRoute
   '/docente-ia': typeof DocenteIaRoute
   '/educatia': typeof EducatiaRoute
   '/guia-de-uso': typeof GuiaDeUsoRoute
@@ -576,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/admin/contenidos': typeof AuthenticatedAdminContenidosRoute
   '/admin/cursos': typeof AuthenticatedAdminCursosRoute
   '/admin/estadisticas': typeof AuthenticatedAdminEstadisticasRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/preguntas': typeof AuthenticatedAdminPreguntasRoute
   '/admin/simulacros': typeof AuthenticatedAdminSimulacrosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -591,6 +606,7 @@ export interface FileRoutesByTo {
   '/certificado': typeof CertificadoRoute
   '/contacto': typeof ContactoRoute
   '/cursos': typeof CursosRoute
+  '/diario': typeof DiarioRoute
   '/docente-ia': typeof DocenteIaRoute
   '/educatia': typeof EducatiaRoute
   '/guia-de-uso': typeof GuiaDeUsoRoute
@@ -654,6 +670,7 @@ export interface FileRoutesByTo {
   '/admin/contenidos': typeof AuthenticatedAdminContenidosRoute
   '/admin/cursos': typeof AuthenticatedAdminCursosRoute
   '/admin/estadisticas': typeof AuthenticatedAdminEstadisticasRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/preguntas': typeof AuthenticatedAdminPreguntasRoute
   '/admin/simulacros': typeof AuthenticatedAdminSimulacrosRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -671,6 +688,7 @@ export interface FileRoutesById {
   '/certificado': typeof CertificadoRoute
   '/contacto': typeof ContactoRoute
   '/cursos': typeof CursosRoute
+  '/diario': typeof DiarioRoute
   '/docente-ia': typeof DocenteIaRoute
   '/educatia': typeof EducatiaRoute
   '/guia-de-uso': typeof GuiaDeUsoRoute
@@ -735,6 +753,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/contenidos': typeof AuthenticatedAdminContenidosRoute
   '/_authenticated/admin/cursos': typeof AuthenticatedAdminCursosRoute
   '/_authenticated/admin/estadisticas': typeof AuthenticatedAdminEstadisticasRoute
+  '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/_authenticated/admin/preguntas': typeof AuthenticatedAdminPreguntasRoute
   '/_authenticated/admin/simulacros': typeof AuthenticatedAdminSimulacrosRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
@@ -752,6 +771,7 @@ export interface FileRouteTypes {
     | '/certificado'
     | '/contacto'
     | '/cursos'
+    | '/diario'
     | '/docente-ia'
     | '/educatia'
     | '/guia-de-uso'
@@ -816,6 +836,7 @@ export interface FileRouteTypes {
     | '/admin/contenidos'
     | '/admin/cursos'
     | '/admin/estadisticas'
+    | '/admin/marketing'
     | '/admin/preguntas'
     | '/admin/simulacros'
     | '/admin/usuarios'
@@ -831,6 +852,7 @@ export interface FileRouteTypes {
     | '/certificado'
     | '/contacto'
     | '/cursos'
+    | '/diario'
     | '/docente-ia'
     | '/educatia'
     | '/guia-de-uso'
@@ -894,6 +916,7 @@ export interface FileRouteTypes {
     | '/admin/contenidos'
     | '/admin/cursos'
     | '/admin/estadisticas'
+    | '/admin/marketing'
     | '/admin/preguntas'
     | '/admin/simulacros'
     | '/admin/usuarios'
@@ -910,6 +933,7 @@ export interface FileRouteTypes {
     | '/certificado'
     | '/contacto'
     | '/cursos'
+    | '/diario'
     | '/docente-ia'
     | '/educatia'
     | '/guia-de-uso'
@@ -974,6 +998,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/contenidos'
     | '/_authenticated/admin/cursos'
     | '/_authenticated/admin/estadisticas'
+    | '/_authenticated/admin/marketing'
     | '/_authenticated/admin/preguntas'
     | '/_authenticated/admin/simulacros'
     | '/_authenticated/admin/usuarios'
@@ -991,6 +1016,7 @@ export interface RootRouteChildren {
   CertificadoRoute: typeof CertificadoRoute
   ContactoRoute: typeof ContactoRoute
   CursosRoute: typeof CursosRoute
+  DiarioRoute: typeof DiarioRoute
   DocenteIaRoute: typeof DocenteIaRoute
   EducatiaRoute: typeof EducatiaRoute
   GuiaDeUsoRoute: typeof GuiaDeUsoRoute
@@ -1102,6 +1128,13 @@ declare module '@tanstack/react-router' {
       path: '/cursos'
       fullPath: '/cursos'
       preLoaderRoute: typeof CursosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diario': {
+      id: '/diario'
+      path: '/diario'
+      fullPath: '/diario'
+      preLoaderRoute: typeof DiarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docente-ia': {
@@ -1559,6 +1592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEstadisticasRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/marketing': {
+      id: '/_authenticated/admin/marketing'
+      path: '/marketing'
+      fullPath: '/admin/marketing'
+      preLoaderRoute: typeof AuthenticatedAdminMarketingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/preguntas': {
       id: '/_authenticated/admin/preguntas'
       path: '/preguntas'
@@ -1603,6 +1643,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContenidosRoute: typeof AuthenticatedAdminContenidosRoute
   AuthenticatedAdminCursosRoute: typeof AuthenticatedAdminCursosRoute
   AuthenticatedAdminEstadisticasRoute: typeof AuthenticatedAdminEstadisticasRoute
+  AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
   AuthenticatedAdminPreguntasRoute: typeof AuthenticatedAdminPreguntasRoute
   AuthenticatedAdminSimulacrosRoute: typeof AuthenticatedAdminSimulacrosRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
@@ -1615,6 +1656,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContenidosRoute: AuthenticatedAdminContenidosRoute,
   AuthenticatedAdminCursosRoute: AuthenticatedAdminCursosRoute,
   AuthenticatedAdminEstadisticasRoute: AuthenticatedAdminEstadisticasRoute,
+  AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
   AuthenticatedAdminPreguntasRoute: AuthenticatedAdminPreguntasRoute,
   AuthenticatedAdminSimulacrosRoute: AuthenticatedAdminSimulacrosRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
@@ -1658,6 +1700,7 @@ const rootRouteChildren: RootRouteChildren = {
   CertificadoRoute: CertificadoRoute,
   ContactoRoute: ContactoRoute,
   CursosRoute: CursosRoute,
+  DiarioRoute: DiarioRoute,
   DocenteIaRoute: DocenteIaRoute,
   EducatiaRoute: EducatiaRoute,
   GuiaDeUsoRoute: GuiaDeUsoRoute,

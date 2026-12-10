@@ -13,7 +13,7 @@ import type { SimulationProfile } from "@/lib/simulation-bank";
 const SIM_PATH = { "ingreso-docente": "/simulacros/ingreso-docente", "ascenso-reubicacion": "/simulacros/ascenso-reubicacion", rector: "/simulacros/rector", coordinador: "/simulacros/coordinador" } as const;
 export const copPrice = (n: number) => n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
-export function BuyNowButton({ profile, className }: { profile: SimulationProfile; className?: string }) {
+export function BuyNowButton({ profile, className, label = "COMPRAR AHORA" }: { profile: SimulationProfile; className?: string; label?: string }) {
   const { level } = useMyPremium();
   const { pay, busy, error } = useDirectPay();
   const id = `completo-${profile}`;
@@ -22,7 +22,7 @@ export function BuyNowButton({ profile, className }: { profile: SimulationProfil
   if (!product || !purchasable(product)) return null;
   return <>
     <button type="button" className={className} disabled={busy !== null} onClick={() => pay(id, SIM_PATH[profile])}>
-      <CreditCard aria-hidden="true" /> {busy ? "Abriendo Wompi…" : `COMPRAR AHORA — ${copPrice(product.priceCOP!)}`}
+      <CreditCard aria-hidden="true" /> {busy ? "Abriendo Wompi…" : `${label} — ${copPrice(product.priceCOP!)}`}
     </button>
     {error && <span role="alert" className="text-destructive">{error}</span>}
   </>;

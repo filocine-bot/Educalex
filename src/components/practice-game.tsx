@@ -13,6 +13,8 @@ import { applyOutcome, describeBadge, emptyProfile, errorMap, isLevelPlayable, l
 import { useGameProgress } from "@/lib/game-progress";
 import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
 import { PaySidebar } from "@/components/direct-pay";
+import { TrialOffer } from "@/components/trial-offer";
+import { trackMk } from "@/lib/marketing-track";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -38,6 +40,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   useEffect(() => { if (chosen !== null) feedbackRef.current?.focus(); }, [chosen]);
 
   async function start(level: GameLevel, review = false, questions = level.questions) {
+    if (trialOnly && !review) trackMk("simulacro_inicio", profile as never);
     if (level.premium && !review && PREMIUM_LOCKED && !attemptsQ.unlimited) {
       const left = remainingAttempts(attemptsQ.used, bank, level.number);
       if (left <= 0) return;
@@ -73,6 +76,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const { progress: updated, newBadges } = applyOutcome(bank, mine, { level: r.level.number, answers: r.answers, pointsEarned: r.points, bestStreak: r.bestStreak });
     save({ ...progress, [bank]: updated });
     setSummary({ run: r, newBadges, passed: ok });
+    if (trialOnly) trackMk("simulacro_fin", profile as never);
   }
 
   // Desde «Prueba gratis» (enlace con ?empezar=1) se abre de inmediato el nivel Básico.
@@ -168,7 +172,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         {!trialOnly && nextLevel && nextPlayable?.playable && !r.review && summary.passed && <Button variant="navy" onClick={() => void start(nextLevel)}>Ir al nivel {nextLevel.name}</Button>}
         {!trialOnly && <Button variant="ghost" onClick={() => setSummary(null)}>Volver a los niveles</Button>}
       </div>
-      {trialOnly && !r.review && PREMIUM_LOCKED && myLevel < 3 && <p className="trial-next-hint">¡Ya conoces tu punto de partida! Abajo ves las competencias que se habilitan al pasar al siguiente nivel.</p>}
+      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
     </section>;
   }
 

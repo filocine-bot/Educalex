@@ -80,9 +80,10 @@ function Index() {
           <div className="h2-prof-media"><span className="h2-prof-portrait"><img src={p.photo} alt={p.alt} width={320} height={320} loading="lazy" /></span><span className="h2-prof-badge" aria-hidden="true"><p.icon /></span></div>
           <div className="h2-prof-body">
             <h3>{p.name}</h3>
+            <p className="cm-price cm-price-top"><strong>{priceOf(p.profile)}</strong> <span>COP · un solo pago</span></p>
             <p className="cm-pitch">{p.pitch}</p>
             <ul className="cm-items">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
-            <div className="cm-bottom"><p className="cm-price"><strong>{priceOf(p.profile)}</strong> <span>COP · un solo pago</span></p>
+            <div className="cm-bottom">
             <div className="h2-prof-actions cm-actions">
               <BuyNowButton profile={p.profile} className="h2-btn h2-btn-gold cm-buy" />
               <Link to={p.to} search={{ empezar: 1 }} className="h2-btn cm-try"><Play aria-hidden="true" /> Probar gratis</Link>

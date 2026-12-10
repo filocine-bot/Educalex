@@ -16,6 +16,7 @@ export const headerNavigation: HeaderItem[] = [
   { label: 'Programas', to: '/concursos', children: profileLinks('concursos') },
   { label: 'Simulacro gratis', to: '/simulacros', children: profileLinks('simulacros') },
   { label: 'Planes y precios', to: '/planes' },
+  { label: 'Diario EDUCALEX', to: '/diario' },
   { label: 'Biblioteca normativa', to: '/biblioteca', compact: true, children: [
     { label: 'Legislación educativa', to: '/biblioteca/legislacion' },
     { label: 'Guías del MEN', to: '/biblioteca/guias-men' },

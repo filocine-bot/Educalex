@@ -1,6 +1,7 @@
 import { SiteSearch } from "@/components/site-search";
 import { Link, useRouterState } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { installMkClickListener, programFromPath, trackMk } from '@/lib/marketing-track';
 import { useQuery } from '@tanstack/react-query';
 import { Menu, ChevronDown, UserRound, LogOut, Home } from 'lucide-react';
 import { useAccount } from './account-session';
@@ -41,6 +42,8 @@ export function SiteHeader() {
   const mySims = simulacrosFor(profile);
   const navItems = headerNavigation.map(item => item.to === '/simulacros' && item.children ? { ...item, children: item.children.filter(c => mySims.some(m => c.to === `/simulacros/${m}`)) } : item);
   const [busy, setBusy] = useState(false);
+  useEffect(() => installMkClickListener(), []);
+  useEffect(() => { if (pathname.startsWith('/admin')) return; trackMk('visita'); const p = programFromPath(pathname); if (p && /^\/(concursos|simulacros)\//.test(pathname)) { trackMk('programa', p); void import('@/lib/analytics').then(a => a.trackViewProgram(p)).catch(() => {}); } }, [pathname]);
   const [message, setMessage] = useState('');
   const active = (path: string) => path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
   async function signOut() {

@@ -1,3 +1,4 @@
+import { trackMk } from "@/lib/marketing-track";
 import { GOOGLE_ADS_CONVERSION_LABELS, GOOGLE_TAG_ID } from "@/lib/site-config";
 import { CONSENT_KEY } from "@/components/meta-pixel";
 
@@ -31,7 +32,7 @@ function adsConversion(kind: Conversion, extra: Record<string, unknown> = {}) {
  * (src/components/meta-pixel.tsx lo carga únicamente tras «Aceptar»). Se envía solo el nombre del evento:
  * nunca correo, nombre ni otro dato de la persona.
  */
-function metaTrack(event: "CompleteRegistration" | "Contact") {
+function metaTrack(event: "CompleteRegistration" | "Contact" | "InitiateCheckout" | "ViewContent") {
   if (typeof window === "undefined" || !consentGranted() || typeof window.fbq !== "function") return;
   window.fbq("track", event);
 }
@@ -48,6 +49,7 @@ function once(key: string, persist: boolean): boolean {
 
 /** a) Registro: la persona creó su cuenta gratis. */
 export function trackSignUp() {
+  trackMk("registro");
   if (!consentGranted() || !once("educalex-ga-registro", false)) return;
   if (tagEnabled()) { gtag("event", "sign_up", { method: "correo" }); adsConversion("registro"); }
   metaTrack("CompleteRegistration");
@@ -62,4 +64,18 @@ export function trackWhatsapp(ubicacion: string, tipo: "contacto" | "compartir" 
   lastWhatsapp = now;
   if (tagEnabled()) { gtag("event", "whatsapp_click", { ubicacion, tipo }); if (tipo === "contacto") adsConversion("whatsapp"); }
   if (tipo === "contacto") metaTrack("Contact");
+}
+
+/** c) Clic en un botón de compra (antes de abrir Wompi). No es una compra: se mide como inicio de pago. */
+export function trackBeginCheckout(program: string | null) {
+  if (!consentGranted()) return;
+  if (tagEnabled()) gtag("event", "begin_checkout", { currency: "COP", items: program ? [{ item_id: `completo-${program}` }] : [] });
+  metaTrack("InitiateCheckout");
+}
+
+/** d) Consulta de un programa (página de perfil o simulacro). */
+export function trackViewProgram(program: string) {
+  if (!consentGranted() || !once(`educalex-ver-${program}`, false)) return;
+  if (tagEnabled()) gtag("event", "view_item", { items: [{ item_id: `completo-${program}` }] });
+  metaTrack("ViewContent");
 }
