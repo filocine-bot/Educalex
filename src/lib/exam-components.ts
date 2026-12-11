@@ -10,6 +10,8 @@ import { ingresoSociales } from "@/lib/bank-v3/areas/ingreso-sociales";
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
 import { ingresoNaturales } from "@/lib/bank-v3/areas/ingreso-naturales";
 import { ingresoIngles } from "@/lib/bank-v3/areas/ingreso-ingles";
+import { ingresoEducacionFisica } from "@/lib/bank-v3/areas/ingreso-educacion-fisica";
+import { ascensoEducacionFisica } from "@/lib/bank-v3/areas/ascenso-educacion-fisica";
 import { ascensoMatematicas } from "@/lib/bank-v3/areas/ascenso-matematicas";
 import { ascensoLengua } from "@/lib/bank-v3/areas/ascenso-lengua";
 import { ascensoSociales } from "@/lib/bank-v3/areas/ascenso-sociales";
@@ -88,6 +90,7 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Biología, química, física, ciencia-tecnología-sociedad, educación ambiental y didáctica de las ciencias.", questions: byLevel(ingresoNaturales), basis: "competencias de Ciencias Naturales del ICFES, Lineamientos (1998) y Estándares del MEN (2006)" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Competencia lingüística, pragmática y sociolingüística, y didáctica del inglés. Preguntas en inglés.", questions: byLevel(ingresoIngles), basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006) y Lineamientos de Idiomas Extranjeros (1999)" },
     { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Historia, geografía, Constitución, economía, diversidad, paz y problemáticas actuales.", questions: byLevel(ingresoSociales), basis: "competencias de Sociales y Ciudadanas del ICFES, Estándares del MEN (2006) y Lineamientos de Ciencias Sociales (2026)" },
+    { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ingresoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
   ],
   "ascenso-reubicacion": [
     { id: "matematicas", group: "areas", title: "Matemáticas", what: "Casos de enseñanza de las matemáticas: contexto, planeación, praxis y ambiente de aula.", questions: byLevel(ascensoMatematicas), basis: "criterios de la prueba pedagógica para docente de aula (Resolución MEN 018987 de 2025, art. 10) aplicados a la enseñanza de las matemáticas" },
@@ -95,6 +98,7 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Casos de enseñanza de las ciencias: indagación, modelos, laboratorio y educación ambiental.", questions: byLevel(ascensoNaturales), basis: "criterios de la prueba pedagógica para docente de aula (Resolución MEN 018987 de 2025, art. 10) aplicados a la enseñanza de las ciencias naturales" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Casos de enseñanza del inglés: comprensión, interacción oral, escritura y evaluación.", questions: byLevel(ascensoIngles), basis: "criterios de la prueba pedagógica para docente de aula (Resolución MEN 018987 de 2025, art. 10) aplicados a la enseñanza del inglés" },
     { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Casos de enseñanza de la historia, la geografía y la formación ciudadana.", questions: byLevel(ascensoSociales), basis: "criterios de la prueba pedagógica para docente de aula (Resolución MEN 018987 de 2025, art. 10) aplicados a la enseñanza de las ciencias sociales" },
+    { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ascensoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
   ],
   coordinador: [],
   rector: [],
