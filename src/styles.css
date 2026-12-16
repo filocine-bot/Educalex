@@ -2840,3 +2840,6 @@ html{scroll-padding-top:96px}
   .vb-banner h1 strong{font-size:2rem!important}
   .vt-mode{white-space:nowrap;font-size:.66rem!important}
 }
+
+/* Prueba gratis arriba de los bloques en /simulacros/<perfil> */
+.exam-free{margin:0 0 28px}

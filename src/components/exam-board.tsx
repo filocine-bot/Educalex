@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, FlaskConical, Languages, Globe2, Calculator, Check
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
 import { useMyPremium } from "@/components/premium-purchase";
+import { PracticeGame } from "@/components/practice-game";
 import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-engine";
@@ -72,6 +73,8 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}
     {view.kind === "board" && <>
+      {/* Sin la preparación completa, la página abre con la prueba gratis (antes solo mostraba bloques cerrados). */}
+      {!unlocked && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>}
       <div className="exam-board-head">
         <h2>Prepárate por componentes de la prueba</h2>
         <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques de 10 preguntas.</p>
