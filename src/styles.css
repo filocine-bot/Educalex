@@ -2866,13 +2866,21 @@ body:has(.whatsapp-launcher) main { padding-bottom: 5.5rem; }
 .trial-save-note a{text-decoration:underline;font-weight:600;color:#102B50}
 .trial-recover{display:block;margin-top:.3rem;font-size:.82rem;font-weight:600;color:#102B50;text-decoration:underline}
 @media (max-width:640px){.exam-board .trial-paybar .trial-recover{display:block}}
-/* Franja «Crear cuenta gratis» para quien aún no tiene cuenta (dic. 2026): no quita ningún botón del encabezado. */
+/* Franja para quien llega por primera vez (dic. 2026): 1) Probar gratis 2) Crear cuenta. «Comprar» sigue arriba. */
 .guest-bar{background:#0b1f3d;border-top:1px solid rgb(255 255 255 / .12)}
-.guest-bar-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .8rem;padding:.4rem 0;color:#fff;font-size:.9rem}
-.header-register{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:#FFC928;color:#102B50!important;font-weight:800;white-space:nowrap;text-decoration:none}
-.header-register:hover{filter:brightness(1.05)}
-.header-register:focus-visible,.guest-login:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.guest-bar-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .7rem;padding:.4rem 0;color:#fff;font-size:.9rem}
+.guest-try{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:#FFC928;color:#102B50!important;font-weight:800;white-space:nowrap;text-decoration:none}
+.header-register{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:2px solid #FFC928;background:#fff;color:#102B50!important;font-weight:800;white-space:nowrap;text-decoration:none}
+.guest-try:hover,.header-register:hover{filter:brightness(1.05)}
+.guest-try:focus-visible,.header-register:focus-visible,.guest-login:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .guest-login{color:#FFC928!important;font-weight:700;text-decoration:underline;white-space:nowrap}
-@media (max-width:420px){.guest-bar-inner>span{display:none}.guest-bar-inner{font-size:.85rem}}
+.guest-bar .gb-short{display:none}
+@media (max-width:480px){.guest-bar .gb-ask,.guest-bar .gb-long{display:none}.guest-bar .gb-short{display:inline}.guest-bar-inner{gap:.45rem;font-size:.85rem}.guest-try,.header-register{padding:0 12px;min-height:36px}}
 .menu-register{font-weight:800;color:#102B50}
 .auth-switch{font-size:.95rem}
+.signup-next{border:1px solid #d6e0ee;border-radius:14px;padding:1rem;background:#f6f9fd}
+.signup-next p{margin:0 0 .6rem;font-weight:600;color:#102B50}
+.signup-next div{display:flex;flex-wrap:wrap;gap:.5rem}
+.signup-next a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:800;text-decoration:none}
+.signup-next .sn-try{background:#fff;border:2px solid #FFC928;color:#102B50}
+.signup-next .sn-buy{background:#FFC928;color:#102B50}
