@@ -2,14 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Flag, Send, Timer, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
-import { simulationBank, type SimulationProfile } from "@/lib/simulation-bank";
-import { durationOptions, remainingSeconds, type PracticeResult } from "@/lib/simulation-scoring";
+import { useServerFn } from "@tanstack/react-start";
+import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
+import { durationOptions, remainingSeconds, type PracticeResult } from "@/lib/scoring-rules";
+import { publicBank } from "@/lib/public-bank-data";
+import { getTimedExam } from "@/lib/paid-questions.functions";
 import { usePracticeSession } from "@/components/practice-session";
 import { practiceProvenance } from "@/lib/competition-references";
 import { ResultDetail } from "@/components/practice-results";
 
 export function PracticeExam({ profile }: { profile: SimulationProfile }) {
-  const bank = simulationBank[profile];
+  // Las 40 preguntas se piden al servidor al comenzar; aquí solo hay el título y el número de preguntas.
+  const meta = publicBank.timed[profile]!;
+  const fetchExam = useServerFn(getTimedExam);
+  const [bank, setBank] = useState<{ title: string; questions: PracticeQuestion[] }>({ title: meta.title, questions: [] });
+  const [loading, setLoading] = useState(false);
+  const [loadErr, setLoadErr] = useState("");
   const { addResult } = usePracticeSession();
   const [phase, setPhase] = useState<"ready" | "active" | "done">("ready");
   const [minutes, setMinutes] = useState(15);
@@ -65,11 +73,18 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [phase]);
 
-  const start = () => {
+  const start = async () => {
+    let qs = bank.questions;
+    if (!qs.length) {
+      setLoading(true); setLoadErr("");
+      try { const r = await fetchExam({ data: { profile } }); setBank(r); qs = r.questions; }
+      catch (e) { setLoadErr((e as Error).message || "No se pudo abrir el simulacro. Revisa tu conexión e inténtalo de nuevo."); return; }
+      finally { setLoading(false); }
+    }
     const now = Date.now();
     submitted.current = false;
     hasFocusedQuestion.current = false;
-    setAnswers(bank.questions.map(() => null));
+    setAnswers(qs.map(() => null));
     setMarked([]);
     setIndex(0);
     setResult(null);
@@ -79,12 +94,12 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
   };
   const answered = answers.filter(answer => answer !== null).length;
   const question = bank.questions[index];
-  if (phase === "done" && result) return <ResultDetail result={result} onRepeat={() => { setPhase("ready"); setResult(null); }} />;
+  if (phase === "done" && result) return <ResultDetail result={result} questions={bank.questions} title={bank.title} onRepeat={() => { setPhase("ready"); setResult(null); }} />;
   if (phase === "ready") return <section className="practice-setup" aria-label="Preparar práctica">
-    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{bank.title}: {bank.questions.length} situaciones pedagógicas</h2>
+    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{meta.title}: {meta.count} situaciones pedagógicas</h2>
     <ul className="practice-instructions"><li>Una respuesta por pregunta, con opciones A–D. Cada acierto suma un punto, sin penalización por error.</li><li>Puedes cambiar tus respuestas y marcar preguntas para revisar antes de entregar.</li><li>La calificación y las explicaciones aparecen únicamente después de entregar. Al agotarse el tiempo se entregan las respuestas registradas.</li><li>No es una prueba oficial CNSC/ICFES ni reproduce su formato, requisitos o claves.</li><li>El intento en curso se pierde al salir de esta página; si ingresas, las entregas se guardan en tu cuenta. Sin cuenta, son temporales y se pierden al recargar.</li></ul>
     <label className="practice-duration">Tiempo de práctica<select value={minutes} onChange={event => setMinutes(Number(event.target.value))}>{durationOptions.map(duration => <option key={duration} value={duration}>{duration === 0 ? "Sin límite" : `${duration} minutos`}</option>)}</select></label>
-    <Button size="lg" onClick={start}><Play /> Comenzar práctica</Button>
+    <Button size="lg" disabled={loading} onClick={() => void start()}><Play /> {loading ? "Abriendo el simulacro…" : "Comenzar práctica"}</Button>{loadErr && <p role="alert" className="exam-err">{loadErr}</p>}
   </section>;
   if (!question) return null;
   return <section className="practice-exam" aria-label="Simulacro en curso">

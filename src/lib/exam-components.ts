@@ -1,4 +1,7 @@
+// SOLO SERVIDOR Y PRUEBAS: arma los componentes con todas las preguntas. El navegador usa exam-outline.
 import { levelsFor } from "@/lib/game-engine";
+import type { ExamComponent } from "@/lib/exam-labels";
+export * from "@/lib/exam-labels";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
 import { rectorPropias2026 } from "@/lib/bank-v3/rector-propias-2026";
 import { rectorBanco2026 } from "@/lib/bank-v3/rector-banco-2026";
@@ -18,19 +21,10 @@ import { ascensoSociales } from "@/lib/bank-v3/areas/ascenso-sociales";
 import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 
-export type ComponentId = string;
-export type ExamComponent = { id: ComponentId; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; questions: PracticeQuestion[]; basis?: string };
-export type Block = { id: string; label: string; from: number; to: number; questions: PracticeQuestion[] };
 
 const all = (bank: Parameters<typeof levelsFor>[0]) => levelsFor(bank).flatMap(l => l.questions);
 const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
-export const GROUP_LABEL: Record<SimulationProfile, { comunes: string; propio: string; intro: string }> = {
-  "ingreso-docente": { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y conocimientos disciplinares y competencias pedagógicas del docente." },
-  coordinador: { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas (funciones del cargo de coordinador)", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y funciones del coordinador." },
-  rector: { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas (funciones del cargo de rector)", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y funciones del rector." },
-  "ascenso-reubicacion": { comunes: "", propio: "Prueba pedagógica escrita", intro: "Evaluación para ascenso y reubicación (MEN, Decreto Ley 1278): prueba pedagógica escrita sobre tu práctica." },
-};
 
 /** Componentes de la prueba por cargo (Anexo Técnico 2026, numeral 2.1; ascenso: Resolución MEN 018987 de 2025). */
 export function examComponents(profile: SimulationProfile): ExamComponent[] {
@@ -73,14 +67,6 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   return [...(profile === "ascenso-reubicacion" ? [] : comunes), ...propio[profile], ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
 }
 
-/** Bloques de 10 preguntas, de menor a mayor dificultad; un resto menor de 5 se suma al último bloque. */
-export function blocksOf(c: ExamComponent): Block[] {
-  const out: Block[] = [];
-  for (let i = 0; i < c.questions.length; i += 10) out.push({ id: `${c.id}-${out.length + 1}`, label: `Bloque ${out.length + 1}`, from: i + 1, to: Math.min(i + 10, c.questions.length), questions: c.questions.slice(i, i + 10) });
-  const last = out[out.length - 1], prev = out[out.length - 2];
-  if (last && prev && last.questions.length < 5) { prev.questions.push(...last.questions); prev.to = last.to; out.pop(); }
-  return out;
-}
 
 /** Pruebas por área disciplinar (30 preguntas cada una). Se agregan las áreas a medida que se terminan y revisan. */
 export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
@@ -103,4 +89,3 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   coordinador: [],
   rector: [],
 };
-export const AREA_GROUP_LABEL = "Pruebas por área disciplinar";

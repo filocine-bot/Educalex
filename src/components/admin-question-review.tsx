@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, ClipboardCopy, Flag, Search } from "lucide-react";
-import { questionsFor, LEVEL_NAMES, type GameBankKey } from "@/lib/game-engine";
+import { useServerFn } from "@tanstack/react-start";
+import { LEVEL_NAMES, type GameBankKey } from "@/lib/game-rules";
+import { getAdminQuestions } from "@/lib/paid-questions.functions";
 import { competencyGuides } from "@/lib/competency-guide";
 import { CERT_BANK_NAMES } from "@/lib/certificate";
-import type { PracticeQuestion } from "@/lib/simulation-bank";
+import type { PracticeQuestion } from "@/lib/simulation-types";
 
 const BANKS: { key: GameBankKey; label: string }[] = [
   { key: "ingreso-docente", label: "Ingreso docente" },
@@ -28,6 +30,12 @@ export function AdminQuestionReview() {
   const [review, setReview] = useState<Review>({});
   const [copied, setCopied] = useState(false);
   useEffect(() => setReview(load()), []);
+  // El banco completo se pide al servidor, que verifica que la cuenta sea de administradora.
+  const fetchAll = useServerFn(getAdminQuestions);
+  const [banks, setBanks] = useState<Partial<Record<GameBankKey, PracticeQuestion[]>> | null>(null);
+  const [loadErr, setLoadErr] = useState("");
+  useEffect(() => { fetchAll().then(setBanks).catch((e: Error) => setLoadErr(e.message || "No se pudo cargar el banco.")); }, [fetchAll]);
+  const questionsFor = (k: GameBankKey): PracticeQuestion[] => banks?.[k] ?? [];
   const save = (next: Review) => { setReview(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ } };
 
   const all = bank === "todos" ? BANKS.flatMap(b => questionsFor(b.key)) : questionsFor(bank);
@@ -47,6 +55,7 @@ export function AdminQuestionReview() {
     try { await navigator.clipboard.writeText(text || "No hay preguntas marcadas para ajustar."); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* sin portapapeles */ }
   }
 
+  if (!banks) return <p role="status">{loadErr || "Cargando el banco de preguntas…"}</p>;
   return <div className="aqr">
     <p className="aqr-intro">Revisa cada pregunta y márcala como <strong>Aprobada</strong> o <strong>Ajustar</strong> con tu corrección. Las marcas se guardan en este navegador. Cuando termines, usa <strong>Copiar ajustes</strong> y pégalos en el chat para aplicarlos en la página.</p>
 

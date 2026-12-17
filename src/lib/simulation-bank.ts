@@ -6,33 +6,8 @@ import { ascensoReubicacionV3 } from "@/lib/bank-v3/ascenso-reubicacion";
 import { rectorV3 } from "@/lib/bank-v3/rector";
 import { coordinadorV3 } from "@/lib/bank-v3/coordinador";
 
-export type SimulationProfile = "ingreso-docente" | "ascenso-reubicacion" | "rector" | "coordinador";
-/** Tabla o gráfico que acompaña la situación (preguntas de interpretación y representación). */
-export type QuestionFigure =
-  | { kind: "table"; caption: string; head: string[]; rows: string[][] }
-  | { kind: "line"; caption: string; xLabel: string; yLabel: string; points: [number, number][]; yMax: number; yStep: number }
-  | { kind: "pie"; caption: string; slices: [string, number][] }
-  | { kind: "plan"; caption: string; w: number; h: number; unit: string; label: string }
-  | { kind: "sign"; caption: string; tone: "notice" | "warning" | "info" | "ad" | "museum"; heading: string; body: string[]; footer?: string }
-  | { kind: "comic"; caption: string; panels: { scene?: string; speech: { who: string; says: string; side: "left" | "right" }[] }[] };
-export type PracticeQuestion = {
-  id: string;
-  figure?: QuestionFigure;
-  /** Nivel de complejidad: 1 identificar · 2 aplicar · 3 analizar · 4 evaluar y decidir. */
-  level?: 1 | 2 | 3 | 4;
-  competency: string;
-  /** Situación o caso (estructura tipo ICFES): se muestra antes de la tarea. */
-  context?: string;
-  /** Tarea de evaluación: lo que se pide resolver. */
-  prompt: string;
-  options: [string, string, string, string];
-  correct: number;
-  explanation: string;
-  reference: string;
-  documentId: string;
-  course: PagePath;
-};
-export type PracticeBank = { title: string; questions: PracticeQuestion[] };
+export type { SimulationProfile, QuestionFigure, PracticeQuestion, PracticeBank } from "@/lib/simulation-types";
+import type { SimulationProfile, PracticeQuestion, PracticeBank } from "@/lib/simulation-types";
 
 // Original EDUCALEX situations. Conceptual references are not official question sources.
 const baseBank: Record<SimulationProfile, PracticeBank> = {
@@ -293,9 +268,7 @@ const v3Banks: Partial<Record<SimulationProfile, PracticeQuestion[]>> = {
 
 // Banco anterior: 8 situaciones originales + 12 + 20 de las ampliaciones verificadas (40 por perfil).
 // practice-v3 (19 nov 2026): bancos tipo ICFES por niveles. Las entregas v2 se interpretan con el banco anterior (legacyBankV2).
-export const PRACTICE_EXAM_VERSION = "practice-v3" as const;
-export type PracticeExamVersion = "practice-v1" | "practice-v2" | "practice-v3";
-export const PRACTICE_QUESTION_COUNT = 40;
+export { PRACTICE_EXAM_VERSION, PRACTICE_QUESTION_COUNT, type PracticeExamVersion } from "@/lib/simulation-types";
 /** Banco anterior (practice-v2): mismo orden y opciones con que se guardaron las entregas previas al 19 nov 2026. */
 export const legacyBankV2: Record<SimulationProfile, PracticeBank> = Object.fromEntries(
   (Object.keys(baseBank) as SimulationProfile[]).map(profile => [

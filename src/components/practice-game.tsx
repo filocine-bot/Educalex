@@ -3,16 +3,14 @@ import { getPaidAttempts, startPaidAttempt } from "@/lib/paid-attempts.functions
 import { MAX_PAID_ATTEMPTS, remainingAttempts, type PaidAttempts } from "@/lib/paid-attempts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Award, BookOpen, Play, Brain, ListChecks, CheckCircle2, Flame, Lock, Medal, RotateCcw, Star, Trophy, XCircle } from "lucide-react";
-import { CompetencyGuide } from "@/components/competency-guide";
-import { PsychoPractice } from "@/components/psycho-practice";
+import { Award, BookOpen, Play, CheckCircle2, Flame, Lock, Medal, RotateCcw, Star, Trophy, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
+import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
-import { applyOutcome, describeBadge, emptyProfile, errorMap, isLevelPlayable, levelsFor, PASS_RATIO, type GameBankKey, pointsFor, PREMIUM_LOCKED, type GameLevel } from "@/lib/game-engine";
+import { describeBadge, emptyProfile, errorMap, isLevelPlayable, PASS_RATIO, type GameBankKey, pointsFor, PREMIUM_LOCKED, type GameLevel } from "@/lib/game-rules";
+import { applyOutcomePublic, trialOf } from "@/lib/public-bank-data";
 import { useGameProgress } from "@/lib/game-progress";
 import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
-import { PaySidebar } from "@/components/direct-pay";
 import { TrialOffer } from "@/components/trial-offer";
 import { trackMk } from "@/lib/marketing-track";
 
@@ -34,7 +32,8 @@ function writeTrial(bank: string, v: SavedTrial | null) {
 }
 
 export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: GameBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
-  const allLevels = useMemo(() => levelsFor(bank), [bank]);
+  // Solo las preguntas gratis (nivel Básico) llegan al navegador; los niveles pagados se muestran sin preguntas.
+  const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? t.basic : [] })); }, [bank]);
   const levels = trialOnly ? allLevels.filter(l => l.number === 1) : allLevels;
   const { progress, save, ready, signedIn } = useGameProgress();
   const premium = useMyPremium();
@@ -91,7 +90,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const ok = right / r.answers.length >= PASS_RATIO;
     if (r.review) { setSummary({ run: r, newBadges: [], passed: ok }); return; }
     if (trialOnly) writeTrial(bank, null);
-    const { progress: updated, newBadges } = applyOutcome(bank, mine, { level: r.level.number, answers: r.answers, pointsEarned: r.points, bestStreak: r.bestStreak });
+    const { progress: updated, newBadges } = applyOutcomePublic(bank, mine, { level: r.level.number, answers: r.answers, pointsEarned: r.points, bestStreak: r.bestStreak });
     save({ ...progress, [bank]: updated });
     setSummary({ run: r, newBadges, passed: ok });
     if (trialOnly) trackMk("simulacro_fin", profile as never);
@@ -255,24 +254,6 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
       <ul>{mine.badges.map(id => { const b = describeBadge(id); return <li key={id} title={b.description}><Award aria-hidden="true" /> {b.title}</li>; })}</ul>
     </div>}
   </section></>;
-}
-
-/** Selector entre el modo juego y el simulacro completo cronometrado. */
-export function SimulationModes({ profile, children }: { profile: SimulationProfile; children: React.ReactNode }) {
-  const premiumSim = useMyPremium();
-  const timedLocked = PREMIUM_LOCKED && premiumSim.level(profile) < 3;
-  const [mode, setMode] = useState<"juego" | "nucleo" | "simulacro" | "psico" | "competencias">("juego");
-  const tabsRef = useRef<HTMLDivElement>(null);
-  return <div className="sim-layout"><div className="sim-main">
-    <div ref={tabsRef} className="game-modes" role="tablist" aria-label="Forma de practicar">
-      <button type="button" role="tab" aria-selected={mode === "juego"} className={mode === "juego" ? "active" : ""} onClick={() => setMode("juego")}><Trophy aria-hidden="true" /> Modo juego por niveles</button>
-      <button type="button" role="tab" aria-selected={mode === "nucleo"} className={mode === "nucleo" ? "active" : ""} onClick={() => setMode("nucleo")}><BookOpen aria-hidden="true" /> Núcleo común</button>
-      <button type="button" role="tab" aria-selected={mode === "simulacro"} className={mode === "simulacro" ? "active" : ""} onClick={() => setMode("simulacro")}>{timedLocked && <Lock aria-hidden="true" />} Simulacro completo con tiempo</button>
-      <button type="button" role="tab" aria-selected={mode === "psico"} className={mode === "psico" ? "active" : ""} onClick={() => setMode("psico")}><Brain aria-hidden="true" /> Psicotécnica</button>
-      <button type="button" role="tab" aria-selected={mode === "competencias"} className={mode === "competencias" ? "active" : ""} onClick={() => setMode("competencias")}><ListChecks aria-hidden="true" /> Competencias evaluadas</button>
-    </div>
-    <div role="tabpanel">{mode === "juego" ? <PracticeGame key="perfil" profile={profile} /> : mode === "nucleo" ? <><p className="game-hint nucleo-hint">Núcleo común para todos los cargos: lectura crítica, razonamiento cuantitativo, competencias blandas y pedagógicas (40 preguntas, 3 niveles).</p><PracticeGame key="nucleo" profile={profile} bank="nucleo-comun" /></> : mode === "competencias" ? <CompetencyGuide profile={profile} onPractice={t => { setMode(t); requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); }} /> : mode === "psico" ? <PsychoPractice /> : timedLocked ? <div className="game-launch timed-locked"><p><Lock aria-hidden="true" /> <strong>El simulacro completo con tiempo (40 preguntas) está incluido en la preparación completa.</strong></p><p>Gratis tienes el nivel Básico de 10 preguntas en «Modo juego por niveles».</p><BuyLevelButton profile={profile} level={3} owned={premiumSim.owned} returnPath={`/simulacros/${profile}`} /></div> : children}</div>
-  </div><PaySidebar profile={profile} /></div>;
 }
 
 /** Intentos de los niveles pagados, contados en el servidor. */

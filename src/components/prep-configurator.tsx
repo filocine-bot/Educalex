@@ -6,7 +6,8 @@ import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
-import { AREA_GROUP_LABEL, AREA_TESTS, blocksOf, examComponents, GROUP_LABEL } from "@/lib/exam-components";
+import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { areaOutlineOf, outlineOf, publicBank } from "@/lib/public-bank-data";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
 import { dilemmas } from "@/lib/dilemmas";
@@ -99,7 +100,7 @@ export function FreeTools({ profile }: { profile: SimulationProfile }) {
 /** Página de perfil: pestañas «Prueba gratis» y «Estructura de la prueba»; al final, las competencias con candado y el pago. */
 export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const [tab, setTab] = useState<"prueba" | "estructura" | "areas">("prueba");
-  const hasAreas = AREA_TESTS[profile].length > 0;
+  const hasAreas = areaOutlineOf(profile).length > 0;
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <>
     <ProfileTour profile={profile} />
@@ -162,7 +163,7 @@ const TILE_ICON: Record<string, LucideIcon> = { matematicas: Calculator, sociale
 function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
   const { level } = useMyPremium();
   const owned = level(profile) >= 3;
-  const comps = examComponents(profile);
+  const comps = outlineOf(profile);
   const labels = GROUP_LABEL[profile];
   const groups = [
     { label: labels.comunes, items: comps.filter(c => c.group === "comunes") },
@@ -180,7 +181,7 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
     <p>{owned ? "Elige un componente y practica en bloques de 10 preguntas." : "Organizadas como la prueba, en bloques de 10 preguntas. Se habilitan cuando pagas."}</p>
     {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
-      <div className="exam-grid">{g.items.map(c => { const n = blocksOf(c).length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.questions.length} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
+      <div className="exam-grid">{g.items.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
     </div>)}
     <h3 className="exam-group">Prueba completa</h3>
     <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas, como el examen", "timed")}</div>
@@ -192,23 +193,25 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
 
 /** Pruebas por área: una pestaña por área lista; al pulsarla se abre el primer bloque (gratis). Los demás bloques van con la preparación completa. */
 function AreaTests({ profile }: { profile: SimulationProfile }) {
-  const areas = AREA_TESTS[profile];
+  // Solo el bloque 1 de cada área (gratis) llega al navegador.
+  const areas = areaOutlineOf(profile);
   const [sel, setSel] = useState(areas[0]!.id);
   const [round, setRound] = useState(0);
   const [review, setReview] = useState<PracticeQuestion[] | null>(null);
   const { level } = useMyPremium();
   const owned = level(profile) >= 3;
   const area = areas.find(a => a.id === sel) ?? areas[0]!;
-  const blocks = blocksOf(area);
-  const rest = area.questions.length - blocks[0]!.questions.length;
+  const blocks = area.blocks;
+  const free = publicBank.areaFree[profile]?.[area.id] ?? [];
+  const rest = area.count - free.length;
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
     </div>
-    <p className="area-note"><strong>{area.title}:</strong> {area.questions.length} preguntas en {blocks.length} bloques. El bloque 1 es gratis. Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
-    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · Bloque 1 (gratis)`} questions={review ?? blocks[0]!.questions} review={!!review}
+    <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. El bloque 1 es gratis. Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
+    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · Bloque 1 (gratis)`} questions={review ?? free} review={!!review}
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />
     {rest > 0 && <div className="area-more">
       <Lock aria-hidden="true" /><p><strong>{rest} preguntas más de {area.title}</strong><span>{owned ? "Están en tu simulacro, en «Pruebas por área disciplinar»." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>

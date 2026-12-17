@@ -1,16 +1,32 @@
 import { Link } from "@tanstack/react-router";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { bankForVersion, simulationBank } from "@/lib/simulation-bank";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import type { PracticeQuestion } from "@/lib/simulation-types";
+import { publicBank } from "@/lib/public-bank-data";
+import { getResultBank } from "@/lib/paid-questions.functions";
 import { getLibraryDoc, getPage } from "@/lib/educalex-sitemap";
-import { resultScore, type PracticeResult } from "@/lib/simulation-scoring";
+import { scorePractice, type PracticeResult } from "@/lib/scoring-rules";
 import { usePracticeSession } from "@/components/practice-session";
 
-export function ResultDetail({ result, onRepeat }: { result: PracticeResult; onRepeat?: () => void }) {
+/** Detalle de una entrega. Las preguntas pagadas llegan del servidor (o del simulacro recién presentado). */
+export function ResultDetail({ result, onRepeat, questions, title }: { result: PracticeResult; onRepeat?: () => void; questions?: PracticeQuestion[]; title?: string }) {
+  const fetchBank = useServerFn(getResultBank);
+  const [loaded, setLoaded] = useState<{ title: string; questions: PracticeQuestion[] } | null>(questions?.length ? { title: title ?? publicBank.timed[result.profile]?.title ?? "", questions } : null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    if (loaded) return;
+    fetchBank({ data: { profile: result.profile, ...(result.version ? { version: result.version } : {}) } }).then(setLoaded).catch((e: Error) => setErr(e.message || "No se pudo cargar el detalle."));
+  }, [loaded, fetchBank, result.profile, result.version]);
+  if (!loaded) return <section className="practice-results" aria-label="Resultado de práctica"><p role="status">{err || "Cargando el detalle de la práctica…"}</p></section>;
+  return <ResultView result={result} bank={loaded} onRepeat={onRepeat} />;
+}
+
+function ResultView({ result, bank, onRepeat }: { result: PracticeResult; bank: { title: string; questions: PracticeQuestion[] }; onRepeat?: (() => void) | undefined }) {
   const { saveMessage } = usePracticeSession();
-  const bank = bankForVersion(result.profile, result.version);
   const legacy = result.version === "practice-v1" || result.version === "practice-v2";
-  const score = resultScore(result);
+  const score = scorePractice(bank.questions, result.answers);
   const courses = [...new Set(bank.questions.map(q => q.course))];
   return <section className="practice-results" aria-label="Resultado de práctica">
     <div className="practice-result-heading"><div><p className="course-kicker">PRÁCTICA ORIGINAL · {bank.title.toUpperCase()}</p><h2 tabIndex={-1} data-result-heading>Resultado de la práctica</h2></div>{onRepeat && <Button variant="outline" onClick={onRepeat}><RotateCcw /> Repetir práctica</Button>}</div>
@@ -38,6 +54,6 @@ export function ResultDetail({ result, onRepeat }: { result: PracticeResult; onR
 export function SessionResults() {
   const { results, clearResults } = usePracticeSession();
   return <div className="practice-results"><div className="practice-result-heading"><h2>Resultados de esta sesión</h2>{results.length > 0 && <Button variant="outline" onClick={clearResults}><Trash2 /> Borrar resultados</Button>}</div>
-    {results.length === 0 ? <p>No hay entregas en esta sesión. <Link to="/simulacros" className="text-brand-blue underline">Elegir una práctica</Link></p> : results.map((result, i) => <details key={results.length - i} className="practice-session-result" open={i === 0}><summary>{simulationBank[result.profile].title} · {resultScore(result).correct}/8 · entrega {results.length - i}</summary><ResultDetail result={result} /></details>)}
+    {results.length === 0 ? <p>No hay entregas en esta sesión. <Link to="/simulacros" className="text-brand-blue underline">Elegir una práctica</Link></p> : results.map((result, i) => <details key={results.length - i} className="practice-session-result" open={i === 0}><summary>{publicBank.timed[result.profile]?.title} · {result.answers.filter(a => a !== null).length} respondidas · entrega {results.length - i}</summary><ResultDetail result={result} /></details>)}
   </div>;
 }

@@ -1,0 +1,67 @@
+// Entrega de preguntas PAGADAS desde el servidor.
+// El navegador nunca recibe el banco completo: pide cada bloque o simulacro y el servidor
+// solo lo entrega si la persona tiene la preparación completa de ese perfil (o es administradora).
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { MAX_LEVEL, unlockedLevel } from "@/lib/payments";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const PROFILE = z.enum(["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador"]);
+const NO_ACCESS = "Este contenido requiere la preparación completa. Si ya pagaste, ingresa con el correo que usaste en Wompi.";
+
+async function isAdmin(supabase: SupabaseClient, userId: string) {
+  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  return data === true;
+}
+
+async function canOpen(supabase: SupabaseClient, userId: string, profile: z.infer<typeof PROFILE>) {
+  if (await isAdmin(supabase, userId)) return true;
+  const { data } = await supabase.from("premium_access").select("product").eq("user_id", userId);
+  return unlockedLevel((data ?? []).map(a => a.product as string), profile) >= MAX_LEVEL;
+}
+
+/** Un bloque de 10 preguntas de un componente del simulacro. */
+export const getPaidBlock = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ profile: PROFILE, component: z.string().max(40), block: z.number().int().min(0).max(30) }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
+    const { examComponents, blocksOf } = await import("@/lib/exam-components");
+    const comp = examComponents(data.profile).find(c => c.id === data.component);
+    const block = comp ? blocksOf(comp)[data.block] : undefined;
+    if (!block) throw new Error("Ese bloque no existe.");
+    return { questions: block.questions };
+  });
+
+/** Simulacro completo con tiempo (40 preguntas). */
+export const getTimedExam = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ profile: PROFILE }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
+    const { simulationBank } = await import("@/lib/simulation-bank");
+    const b = simulationBank[data.profile];
+    return { title: b.title, questions: b.questions };
+  });
+
+/** Preguntas de una entrega anterior del simulacro con tiempo, para revisar el detalle. */
+export const getResultBank = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ profile: PROFILE, version: z.string().max(20).optional() }).parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
+    const { bankForVersion } = await import("@/lib/simulation-bank");
+    const b = bankForVersion(data.profile, data.version);
+    return { title: b.title, questions: b.questions };
+  });
+
+/** Revisión de preguntas: solo administradoras. */
+export const getAdminQuestions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if (!(await isAdmin(context.supabase as unknown as SupabaseClient, context.userId))) throw new Error("Solo para administradoras.");
+    const { questionsFor } = await import("@/lib/game-engine");
+    const keys = ["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador", "nucleo-comun"] as const;
+    return Object.fromEntries(keys.map(k => [k, questionsFor(k)])) as Record<(typeof keys)[number], ReturnType<typeof questionsFor>>;
+  });

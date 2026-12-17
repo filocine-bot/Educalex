@@ -1,5 +1,5 @@
-import type { GameBankKey, ProfileProgress } from "@/lib/game-engine";
-import { LEVEL_NAMES } from "@/lib/game-engine";
+import type { GameBankKey, ProfileProgress } from "@/lib/game-rules";
+import { LEVEL_NAMES } from "@/lib/game-rules";
 
 export const CERT_BANK_NAMES: Record<GameBankKey, string> = {
   "ingreso-docente": "Ingreso a la carrera docente",

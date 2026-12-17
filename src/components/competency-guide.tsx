@@ -1,7 +1,8 @@
 import type React from "react";
 import { ArrowRight, CheckCircle2, CircleDashed, Clock3, Info } from "lucide-react";
 import { competencyGuides } from "@/lib/competency-guide";
-import { simulationBank, type SimulationProfile } from "@/lib/simulation-bank";
+import type { SimulationProfile } from "@/lib/simulation-types";
+import { publicBank } from "@/lib/public-bank-data";
 
 const STATUS = {
   cubierta: { label: "Practicas aquí", icon: CheckCircle2 },
@@ -20,7 +21,7 @@ function targetFor(name: string): { tab?: PracticeTab; label: string } {
 
 export function CompetencyGuide({ profile, onPractice }: { profile: SimulationProfile; onPractice?: (tab: PracticeTab) => void }) {
   const guide = competencyGuides[profile];
-  const counts = Object.entries(simulationBank[profile].questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
+  const counts = publicBank.competencyCounts[profile] ?? [];
   return <section className="competency-guide" aria-labelledby="competency-title">
     <h2 id="competency-title">Competencias que se evalúan</h2>
     <p className="competency-process">{guide.process}</p>

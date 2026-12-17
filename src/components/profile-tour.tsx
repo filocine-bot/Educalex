@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { PageTour, openFold, type TourStep } from "@/components/page-tour";
-import { AREA_GROUP_LABEL, AREA_TESTS, examComponents, GROUP_LABEL } from "@/lib/exam-components";
+import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { areaOutlineOf, outlineOf } from "@/lib/public-bank-data";
 import { pages, type AcademicModule } from "@/lib/educalex-sitemap";
 import type { SimulationProfile } from "@/lib/simulation-bank";
 
@@ -21,12 +22,12 @@ const panel = () => document.querySelector("#perfil-tabs + [role=tabpanel]");
 /** Recorrido de la página de un perfil: pestañas, temas de la prueba y secciones de estudio. */
 export function ProfileTour({ profile }: { profile: SimulationProfile }) {
   const steps = useMemo<TourStep[]>(() => {
-    const comps = examComponents(profile);
+    const comps = outlineOf(profile);
     const labels = GROUP_LABEL[profile];
-    const areas = AREA_TESTS[profile];
+    const areas = areaOutlineOf(profile);
     const page = pages[`/concursos/${profile}`] as { academicModules?: AcademicModule[] } | undefined;
     const modules = page?.academicModules ?? [];
-    const list = (items: { title: string; questions: unknown[] }[]) => items.map(c => `${c.title} (${c.questions.length})`).join(", ");
+    const list = (items: { title: string; count: number }[]) => items.map(c => `${c.title} (${c.count})`).join(", ");
     const comunes = comps.filter(c => c.group === "comunes");
     const propio = comps.filter(c => c.group === "pedagogicas");
     const s: TourStep[] = [

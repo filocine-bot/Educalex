@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/educalex-content";
 import { pages } from "@/lib/educalex-sitemap";
 import { checkCertificate } from "@/lib/certificate.functions";
 import { CERT_BANK_NAMES } from "@/lib/certificate";
-import { LEVEL_NAMES } from "@/lib/game-engine";
+import { LEVEL_NAMES } from "@/lib/game-rules";
 
 const page = pages["/verificar"];
 export const Route = createFileRoute("/verificar")({

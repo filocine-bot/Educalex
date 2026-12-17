@@ -8,13 +8,15 @@ import { useMyPremium } from "@/components/premium-purchase";
 import { PracticeGame } from "@/components/practice-game";
 import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
-import { errorMap, PREMIUM_LOCKED } from "@/lib/game-engine";
-import { AREA_GROUP_LABEL, blocksOf, examComponents, GROUP_LABEL, type Block, type ExamComponent } from "@/lib/exam-components";
+import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
+import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { outlineOf, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
+import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { PROFILE_LABEL } from "@/lib/payments";
 import { QuestionFigureView } from "@/components/question-figure";
-import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
+import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const ICONS: Record<string, LucideIcon> = { matematicas: Calculator, sociales: Globe2, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, lectura: BookOpen, cuantitativo: Calculator, blandas: Users, ensenar: GraduationCap, evaluar: PenLine, incluir: HeartHandshake, convivencia: Scale, academica: GraduationCap, acompanamiento: HeartHandshake, directiva: Users, administrativa: Calculator, practica: GraduationCap, reflexion: PenLine, carrera: Scale };
@@ -22,18 +24,21 @@ const BEST_KEY = "educalex-mejor-bloque";
 const readBest = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(BEST_KEY) ?? "{}") as Record<string, number>; } catch { return {}; } };
 const saveBest = (k: string, v: number) => { try { const b = readBest(); if ((b[k] ?? -1) < v) { b[k] = v; localStorage.setItem(BEST_KEY, JSON.stringify(b)); } } catch { /* sin almacenamiento */ } };
 
-type View = { kind: "board" } | { kind: "component"; c: ExamComponent } | { kind: "quiz"; c: ExamComponent; b: Block; review?: PracticeQuestion[] } | { kind: "timed" };
+type View = { kind: "board" } | { kind: "component"; c: OutlineComponent } | { kind: "quiz"; c: OutlineComponent; b: OutlineBlock; questions: PracticeQuestion[]; review?: PracticeQuestion[] } | { kind: "timed" };
 
 /** Preparación completa organizada como la prueba: componentes comunes y pedagógicos, en bloques de 10 preguntas. */
 export function ExamBoard({ profile, timed }: { profile: SimulationProfile; timed: ReactNode }) {
-  const comps = useMemo(() => examComponents(profile), [profile]);
+  const comps = useMemo(() => outlineOf(profile), [profile]);
   const premium = useMyPremium();
   const { user } = useAccount();
-  const unlocked = !PREMIUM_LOCKED || premium.level(profile) >= 3;
+  // Las preguntas pagadas se piden al servidor, que vuelve a comprobar el acceso.
+  const [unlimited, setUnlimited] = useState(false);
+  const unlocked = !PREMIUM_LOCKED || premium.level(profile) >= 3 || unlimited;
+  const [loadingBlock, setLoadingBlock] = useState("");
+  const fetchBlock = useServerFn(getPaidBlock);
   const [view, setView] = useState<View>({ kind: "board" });
   const [best, setBest] = useState<Record<string, number>>({});
   const [attempts, setAttempts] = useState<PaidAttempts>({});
-  const [unlimited, setUnlimited] = useState(false);
   const [err, setErr] = useState("");
   const load = useServerFn(getPaidAttempts);
   const begin = useServerFn(startBlockAttempt);
@@ -55,17 +60,22 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
   }, [comps]);
   useEffect(() => { if (!user) return; load().then(r => { setAttempts(r.used); setUnlimited(r.unlimited); }).catch(() => {}); }, [user, load]);
   const go = (v: View) => { setErr(""); setView(v); requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })); };
-  const keyOf = (b: Block) => `${profile}:${b.id}`;
-  const used = (b: Block) => attempts[keyOf(b)] ?? 0;
+  const keyOf = (b: OutlineBlock) => `${profile}:${b.id}`;
+  const used = (b: OutlineBlock) => attempts[keyOf(b)] ?? 0;
 
-  async function startBlock(c: ExamComponent, b: Block) {
+  async function startBlock(c: OutlineComponent, b: OutlineBlock) {
     if (!unlimited && used(b) >= MAX_PAID_ATTEMPTS) return;
     if (!unlimited && !window.confirm(`Vas a iniciar ${c.title} · ${b.label}. Cada bloque se puede presentar ${MAX_PAID_ATTEMPTS} veces; este será tu intento ${used(b) + 1} de ${MAX_PAID_ATTEMPTS}. ¿Empezar?`)) return;
     if (!unlimited) {
       try { const r = await begin({ data: { key: keyOf(b) } }); setAttempts(r.used); setUnlimited(r.unlimited); }
       catch (e) { setErr((e as Error).message || "No se pudo iniciar el bloque."); return; }
     }
-    go({ kind: "quiz", c, b });
+    setLoadingBlock(b.id);
+    try {
+      const r = await fetchBlock({ data: { profile, component: c.id, block: c.blocks.findIndex(x => x.id === b.id) } });
+      go({ kind: "quiz", c, b, questions: r.questions });
+    } catch (e) { setErr((e as Error).message || "No se pudo abrir el bloque. Revisa tu conexión e inténtalo de nuevo."); }
+    finally { setLoadingBlock(""); }
   }
 
   const payBox = <div className="trial-paybar"><p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
@@ -96,29 +106,29 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
 
     {view.kind === "component" && <section aria-labelledby="comp-title">
       <h2 id="comp-title" className="exam-comp-title">{view.c.title}</h2>
-      <p className="exam-comp-what">{view.c.what} {view.c.questions.length} preguntas, de menor a mayor dificultad.</p>
-      {!unlocked ? payBox : <ol className="exam-blocks">{blocksOf(view.c).map(b => { const k = keyOf(b); const left = MAX_PAID_ATTEMPTS - used(b); const done = !unlimited && left <= 0; return <li key={b.id}>
-        <div><strong>{b.label}</strong><small>Preguntas {b.from} a {b.to}{best[k] !== undefined && <> · mejor resultado {best[k]}/{b.questions.length}</>}{!unlimited && <> · intentos {used(b)} de {MAX_PAID_ATTEMPTS}</>}</small></div>
-        {done ? <span className="game-lock"><Lock aria-hidden="true" /> Sin intentos</span> : <Button variant="navy" onClick={() => void startBlock(view.c, b)}>{best[k] !== undefined ? "Repetir" : "Empezar"}</Button>}
+      <p className="exam-comp-what">{view.c.what} {view.c.count} preguntas, de menor a mayor dificultad.</p>
+      {!unlocked ? payBox : <ol className="exam-blocks">{view.c.blocks.map(b => { const k = keyOf(b); const left = MAX_PAID_ATTEMPTS - used(b); const done = !unlimited && left <= 0; return <li key={b.id}>
+        <div><strong>{b.label}</strong><small>Preguntas {b.from} a {b.to}{best[k] !== undefined && <> · mejor resultado {best[k]}/{b.count}</>}{!unlimited && <> · intentos {used(b)} de {MAX_PAID_ATTEMPTS}</>}</small></div>
+        {done ? <span className="game-lock"><Lock aria-hidden="true" /> Sin intentos</span> : <Button variant="navy" disabled={loadingBlock !== ""} onClick={() => void startBlock(view.c, b)}>{loadingBlock === b.id ? "Abriendo…" : best[k] !== undefined ? "Repetir" : "Empezar"}</Button>}
       </li>; })}</ol>}
     </section>}
 
-    {view.kind === "quiz" && <BlockQuiz key={`${view.b.id}-${view.review ? "r" : "n"}`} title={`${view.c.title} · ${view.b.label}`} questions={view.review ?? view.b.questions} review={!!view.review}
+    {view.kind === "quiz" && <BlockQuiz key={`${view.b.id}-${view.review ? "r" : "n"}`} title={`${view.c.title} · ${view.b.label}`} questions={view.review ?? view.questions} review={!!view.review}
       onFinish={right => { if (!view.review) saveBest(keyOf(view.b), right); }}
-      onReview={wrong => go({ kind: "quiz", c: view.c, b: view.b, review: wrong })}
+      onReview={wrong => go({ kind: "quiz", c: view.c, b: view.b, questions: view.questions, review: wrong })}
       onRepeat={!unlimited && used(view.b) >= MAX_PAID_ATTEMPTS ? undefined : () => void startBlock(view.c, view.b)}
-      onNext={(() => { const bl = blocksOf(view.c); const i = bl.findIndex(x => x.id === view.b.id); const n = bl[i + 1]; return n ? () => void startBlock(view.c, n) : undefined; })()}
+      onNext={(() => { const bl = view.c.blocks; const i = bl.findIndex(x => x.id === view.b.id); const n = bl[i + 1]; return n ? () => void startBlock(view.c, n) : undefined; })()}
       onExit={() => go({ kind: "component", c: view.c })} />}
 
     {view.kind === "timed" && (unlocked ? timed : payBox)}
   </div>;
 }
 
-function Tile({ c, locked, onOpen }: { c: ExamComponent; locked: boolean; onOpen: () => void }) {
+function Tile({ c, locked, onOpen }: { c: OutlineComponent; locked: boolean; onOpen: () => void }) {
   const Icon = ICONS[c.id] ?? BookOpen;
-  const n = blocksOf(c).length;
+  const n = c.blocks.length;
   return <button type="button" id={`prueba-${c.id}`} className={`exam-tile tone-${c.group}${locked ? " is-locked" : ""}`} onClick={onOpen}>
-    <Icon aria-hidden="true" /><strong>{c.title}</strong><small>{c.questions.length} preguntas · {n} {n === 1 ? "bloque" : "bloques"}</small>
+    <Icon aria-hidden="true" /><strong>{c.title}</strong><small>{c.count} preguntas · {n} {n === 1 ? "bloque" : "bloques"}</small>
     {locked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}
   </button>;
 }

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "bun scripts/generate-sitemap.ts && vite build",
+    "build": "bun scripts/generate-sitemap.ts && bun scripts/generate-public-bank.ts && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",

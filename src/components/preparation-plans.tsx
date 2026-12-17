@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { CheckCircle2, Crown, Play, Star, Users } from 'lucide-react';
 import { openTutorial } from '@/components/tutorial-modal';
 import { Button } from '@/components/ui/button';
-import { PREMIUM_LOCKED } from '@/lib/game-engine';
+import { PREMIUM_LOCKED } from '@/lib/game-rules';
 import { LAUNCH_BUYERS, PRICES } from '@/lib/payments';
 import { PlanPayButton } from '@/components/direct-pay';
 

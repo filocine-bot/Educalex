@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 import { useAccount } from "@/components/account-session";
-import { mergeProgress, type GameProgress } from "@/lib/game-engine";
+import { mergeProgress, type GameProgress } from "@/lib/game-rules";
 
 const KEY = "educalex-juego-v1";
 
