@@ -104,7 +104,6 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <>
     <ProfileTour profile={profile} />
-    <ProfileTopPay profile={profile} />
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
@@ -115,6 +114,8 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
         ? <section className="trial-game" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>
         : <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={() => show("prueba")}><Play aria-hidden="true" /> Iniciar prueba gratis</button></>}
     </div>
+    {/* Primero se prueba gratis; después la invitación a la preparación completa (orden del embudo, dic. 2026). */}
+    <ProfileTopPay profile={profile} />
     <CompetencyLocks profile={profile} />
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
       <h2 id="trial-ex-title">Ejemplos de práctica</h2>
