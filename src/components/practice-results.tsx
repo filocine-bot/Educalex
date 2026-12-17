@@ -40,11 +40,12 @@ function ResultView({ result, bank, onRepeat }: { result: PracticeResult; bank: 
       const answer = result.answers[i];
       const hit = answer === q.correct;
       const doc = getLibraryDoc(q.documentId);
-      return <article key={q.id} className="practice-review-item"><p className="course-kicker">PREGUNTA {i + 1} · {q.competency.toUpperCase()}</p><h4>{q.prompt}</h4><p className={hit ? "text-brand-blue font-semibold" : "text-destructive font-semibold"}>{hit ? "Correcta" : answer == null ? "Sin responder" : "Incorrecta"}</p>
+      // Cada pregunta se abre al tocarla: el resultado completo de 40 preguntas no queda como una página interminable.
+      return <details key={q.id} className="practice-review-item"><summary><span className={`prv-badge ${hit ? "ok" : answer == null ? "none" : "bad"}`}>{hit ? "Correcta" : answer == null ? "Sin responder" : "Incorrecta"}</span><p className="course-kicker">PREGUNTA {i + 1} · {q.competency.toUpperCase()}</p><h4>{q.prompt}</h4></summary>
         <ol className="practice-review-options">{q.options.map((option, index) => <li key={option}><strong>{"ABCD"[index]}.</strong> {option}{answer === index && <em>Tu respuesta</em>}{q.correct === index && <em>Respuesta correcta</em>}</li>)}</ol>
         <p><strong>Explicación formativa: </strong>{q.explanation}</p><p className="text-muted-foreground"><strong>Referencia conceptual: </strong>{q.reference}</p>
         <div className="practice-links"><Link to="/biblioteca">Consultar biblioteca</Link>{doc?.fuenteConsultada && doc.fuenteUrl && <a href={doc.fuenteUrl} target="_blank" rel="noopener noreferrer">{doc.title} · fuente institucional</a>}<Link to={q.course}>{getPage(q.course)?.title}{q.course === "/formacion/guia-34-pmi" ? " · contenido disponible" : " · curso en preparación"}</Link></div>
-      </article>;
+      </details>;
     })}</div>
     <p className="text-muted-foreground">Las referencias orientan el estudio conceptual; no son claves oficiales ni certifican vigencia. Revisa los documentos y sus modificaciones en la biblioteca.</p>
     <div className="practice-links">{courses.map(course => <Link key={course} to={course}>{getPage(course)?.title}</Link>)}<Link to="/mis-resultados">Ver mi historial (requiere cuenta)</Link><Link to="/simulacros">Otros perfiles</Link></div>

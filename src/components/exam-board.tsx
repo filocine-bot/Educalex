@@ -139,6 +139,9 @@ export function BlockQuiz({ title, questions, review, onFinish, onReview, onRepe
   const [chosen, setChosen] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Ans[]>([]);
   const [done, setDone] = useState(false);
+  // Al elegir una opción, la explicación se trae a la vista (en celular quedaba debajo, fuera de la pantalla).
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (chosen !== null) feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chosen]);
   const q = questions[i]!;
   function pick(o: number) { if (chosen !== null) return; setChosen(o); setAnswers(a => [...a, { q, chosen: o, ok: o === q.correct }]); }
   function next() { if (i + 1 < questions.length) { setI(i + 1); setChosen(null); return; } setDone(true); onFinish(answers.filter(a => a.ok).length); }
@@ -167,7 +170,7 @@ export function BlockQuiz({ title, questions, review, onFinish, onReview, onRepe
     {q.figure && <QuestionFigureView f={q.figure} />}
     <h2 id="bq-q" className="game-prompt">{q.prompt}</h2>
     <div className="game-options">{q.options.map((t, k) => { const st = chosen === null ? "" : k === q.correct ? "is-correct" : k === chosen ? "is-wrong" : "is-dim"; return <button key={k} type="button" className={`game-option ${st}`} onClick={() => pick(k)} disabled={chosen !== null}><span className="game-letter" aria-hidden="true">{LETTERS[k]}</span><span>{t}</span>{chosen !== null && k === q.correct && <CheckCircle2 aria-label="Respuesta correcta" />}{chosen !== null && k === chosen && k !== q.correct && <XCircle aria-label="Tu respuesta, incorrecta" />}</button>; })}</div>
-    {chosen !== null && <div role="status" className={`game-feedback ${isRight ? "ok" : "bad"}`}>
+    {chosen !== null && <div ref={feedbackRef} role="status" className={`game-feedback ${isRight ? "ok" : "bad"}`}>
       <h3>{isRight ? <><CheckCircle2 aria-hidden="true" /> ¡Correcto!</> : <><XCircle aria-hidden="true" /> No es correcta</>}</h3>
       {!isRight && <p><strong>La respuesta correcta es {LETTERS[q.correct]}:</strong> {q.options[q.correct]}</p>}
       <p><strong>Por qué:</strong> {q.explanation}</p>
