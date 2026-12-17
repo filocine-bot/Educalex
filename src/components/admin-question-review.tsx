@@ -33,14 +33,20 @@ export function AdminQuestionReview() {
   // El banco completo se pide al servidor, que verifica que la cuenta sea de administradora.
   const fetchAll = useServerFn(getAdminQuestions);
   const [banks, setBanks] = useState<Partial<Record<GameBankKey, PracticeQuestion[]>> | null>(null);
+  const [components, setComponents] = useState<Record<string, { id: string; title: string; ids: string[] }[]>>({});
+  const [comp, setComp] = useState("");
   const [loadErr, setLoadErr] = useState("");
-  useEffect(() => { fetchAll().then(setBanks).catch((e: Error) => setLoadErr(e.message || "No se pudo cargar el banco.")); }, [fetchAll]);
+  useEffect(() => { fetchAll().then(r => { setBanks(r.banks as Partial<Record<GameBankKey, PracticeQuestion[]>>); setComponents(r.components); }).catch((e: Error) => setLoadErr(e.message || "No se pudo cargar el banco.")); }, [fetchAll]);
   const questionsFor = (k: GameBankKey): PracticeQuestion[] => banks?.[k] ?? [];
   const save = (next: Review) => { setReview(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* sin almacenamiento */ } };
 
   const all = bank === "todos" ? BANKS.flatMap(b => questionsFor(b.key)) : questionsFor(bank);
   const comps = useMemo(() => { const m: Record<string, number> = {}; all.forEach(x => { m[x.competency] = (m[x.competency] ?? 0) + 1; }); return m; }, [all]);
+  const compList = bank !== "todos" ? components[bank] ?? [] : [];
+  const compIds = comp ? new Set(compList.find(c => c.id === comp)?.ids ?? []) : null;
+  const compOf = (id: string) => compList.filter(c => c.ids.includes(id)).map(c => c.title).join(", ");
   const shown = all.filter(x => (!level || x.level === level)
+    && (!compIds || compIds.has(x.id))
     && (!onlyPending || review[x.id]?.status !== "ok")
     && (!q.trim() || `${x.context ?? ""} ${x.prompt} ${x.options.join(" ")} ${x.reference}`.toLowerCase().includes(q.trim().toLowerCase())));
   const done = all.filter(x => review[x.id]?.status === "ok").length;
@@ -59,7 +65,7 @@ export function AdminQuestionReview() {
   return <div className="aqr">
     <p className="aqr-intro">Revisa cada pregunta y márcala como <strong>Aprobada</strong> o <strong>Ajustar</strong> con tu corrección. Las marcas se guardan en este navegador. Cuando termines, usa <strong>Copiar ajustes</strong> y pégalos en el chat para aplicarlos en la página.</p>
 
-    <div className="aqr-tabs" role="tablist" aria-label="Perfil"><button role="tab" aria-selected={bank === "todos"} onClick={() => { setBank("todos"); setLevel(0); }}>Todos los perfiles</button>{BANKS.map(b => <button key={b.key} role="tab" aria-selected={bank === b.key} onClick={() => { setBank(b.key); setLevel(0); }}>{b.label}</button>)}</div>
+    <div className="aqr-tabs" role="tablist" aria-label="Perfil"><button role="tab" aria-selected={bank === "todos"} onClick={() => { setBank("todos"); setLevel(0); setComp(""); }}>Todos los perfiles</button>{BANKS.map(b => <button key={b.key} role="tab" aria-selected={bank === b.key} onClick={() => { setBank(b.key); setLevel(0); setComp(""); }}>{b.label}</button>)}</div>
 
     <section className="aqr-structure" aria-label="Estructura del perfil">
       <h2>{bank === "todos" ? "Todos los perfiles" : CERT_BANK_NAMES[bank]}</h2>
@@ -76,6 +82,7 @@ export function AdminQuestionReview() {
     <div className="aqr-filters">
       <div role="group" aria-label="Nivel">{[0, 1, 2, 3, 4].map(n => <button key={n} aria-pressed={level === n} onClick={() => setLevel(n)}>{n ? LEVEL_NAMES[n - 1] : "Todos"}</button>)}</div>
       <label className="aqr-search"><Search aria-hidden="true" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar en preguntas y normas" aria-label="Buscar" /></label>
+      {compList.length > 0 && <label className="aqr-comp">Componente <select value={comp} onChange={e => setComp(e.target.value)}><option value="">Todos ({all.length})</option>{compList.map(c => <option key={c.id} value={c.id}>{c.title} ({c.ids.length})</option>)}</select></label>}
       <label className="aqr-check"><input type="checkbox" checked={onlyPending} onChange={e => setOnlyPending(e.target.checked)} /> Solo sin aprobar</label>
       <button className="aqr-copy" onClick={copyFlagged}><ClipboardCopy aria-hidden="true" /> {copied ? "¡Copiado!" : `Copiar ajustes (${flagged.length})`}</button>
     </div>
@@ -83,7 +90,7 @@ export function AdminQuestionReview() {
     <ol className="aqr-list">{shown.map(x => {
       const r = review[x.id];
       return <li key={x.id} className={`aqr-item ${r?.status === "ok" ? "is-ok" : r?.status === "ajustar" ? "is-fix" : ""}`}>
-        <p className="aqr-meta">{bank === "todos" && `${BANKS.find(b => questionsFor(b.key).some(y => y.id === x.id))?.label ?? ""} · `}{x.id} · Nivel {LEVEL_NAMES[(x.level ?? 1) - 1]} · {x.competency}</p>
+        <p className="aqr-meta">{bank === "todos" && `${BANKS.find(b => questionsFor(b.key).some(y => y.id === x.id))?.label ?? ""} · `}{x.id} · Nivel {LEVEL_NAMES[(x.level ?? 1) - 1]} · {x.competency}{compOf(x.id) && <> · <strong>{compOf(x.id)}</strong></>}</p>
         {x.context && <p className="aqr-context">{x.context}</p>}
         <p className="aqr-prompt">{x.prompt}</p>
         <ul className="aqr-options">{x.options.map((o, i) => <li key={i} className={i === x.correct ? "is-correct" : ""}><strong>{L[i]})</strong> {o}{i === x.correct && " ✓"}</li>)}</ul>

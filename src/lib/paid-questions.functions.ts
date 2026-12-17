@@ -56,12 +56,24 @@ export const getResultBank = createServerFn({ method: "POST" })
     return { title: b.title, questions: b.questions };
   });
 
-/** Revisión de preguntas: solo administradoras. */
+/** Revisión de preguntas: solo administradoras. Trae cada perfil completo (modo juego + todos los componentes del simulacro). */
 export const getAdminQuestions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if (!(await isAdmin(context.supabase as unknown as SupabaseClient, context.userId))) throw new Error("Solo para administradoras.");
     const { questionsFor } = await import("@/lib/game-engine");
-    const keys = ["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador", "nucleo-comun"] as const;
-    return Object.fromEntries(keys.map(k => [k, questionsFor(k)])) as Record<(typeof keys)[number], ReturnType<typeof questionsFor>>;
+    const { examComponents } = await import("@/lib/exam-components");
+    type Q = ReturnType<typeof questionsFor>[number];
+    const profiles = ["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador"] as const;
+    const banks: Record<string, Q[]> = { "nucleo-comun": questionsFor("nucleo-comun") };
+    const components: Record<string, { id: string; title: string; ids: string[] }[]> = {};
+    for (const p of profiles) {
+      const comps = examComponents(p);
+      const seen = new Map<string, Q>();
+      for (const q of questionsFor(p)) seen.set(q.id, q);
+      for (const c of comps) for (const q of c.questions) if (!seen.has(q.id)) seen.set(q.id, q);
+      banks[p] = [...seen.values()];
+      components[p] = comps.map(c => ({ id: c.id, title: c.title, ids: c.questions.map(q => q.id) }));
+    }
+    return { banks, components };
   });
