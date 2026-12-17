@@ -40,7 +40,10 @@ export function SiteHeader() {
   const profile = resolveEducationalProfile(query.data?.profile?.preparation_path);
   const groups = profile ? profileGroups(profile) : [];
   const mySims = simulacrosFor(profile);
-  const navItems = headerNavigation.map(item => item.to === '/simulacros' && item.children ? { ...item, children: item.children.filter(c => mySims.some(m => c.to === `/simulacros/${m}`)) } : item);
+  // «Mi cuenta» solo para quien ya ingresó; quien no tiene cuenta ve «Crear cuenta gratis» e «Ingresar».
+  const navItems = headerNavigation.filter(item => user || item.to !== '/mi-cuenta').map(item => item.to === '/simulacros' && item.children ? { ...item, children: item.children.filter(c => mySims.some(m => c.to === `/simulacros/${m}`)) } : item);
+  const fromProfile = /^\/(?:concursos|simulacros)\/(ingreso-docente|ascenso-reubicacion|coordinador|rector)/.exec(pathname)?.[1];
+  const registerSearch = fromProfile ? { perfil: fromProfile } : {};
   const [busy, setBusy] = useState(false);
   useEffect(() => installMkClickListener(), []);
   useEffect(() => { if (pathname.startsWith('/admin')) return; trackMk('visita'); const p = programFromPath(pathname); if (p && /^\/(concursos|simulacros)\//.test(pathname)) { trackMk('programa', p); void import('@/lib/analytics').then(a => a.trackViewProgram(p)).catch(() => {}); } }, [pathname]);
@@ -52,7 +55,7 @@ export function SiteHeader() {
     catch { setMessage('No se pudo cerrar la sesión. Intenta de nuevo.'); }
     finally { setBusy(false); }
   }
-  const sessionItems = <>{user ? <><MenuLink item={{ label: 'Mi cuenta', to: '/mi-cuenta' }} />{isAdmin && <MenuLink item={{ label: 'Administración', to: '/admin' }} />}{!isArtifact && <DropdownMenuItem className="min-h-11" disabled={busy} onSelect={() => void signOut()}><LogOut aria-hidden="true" />Salir</DropdownMenuItem>}</> : <><MenuLink item={{ label: 'Ingresar', to: '/ingresar' }} /><MenuLink item={{ label: 'Registrarse', to: '/registro' }} /></>}</>;
+  const sessionItems = <>{user ? <><MenuLink item={{ label: 'Mi cuenta', to: '/mi-cuenta' }} />{isAdmin && <MenuLink item={{ label: 'Administración', to: '/admin' }} />}{!isArtifact && <DropdownMenuItem className="min-h-11" disabled={busy} onSelect={() => void signOut()}><LogOut aria-hidden="true" />Salir</DropdownMenuItem>}</> : <><DropdownMenuItem asChild className="min-h-11 menu-register"><Link to="/registro" search={registerSearch}>Crear cuenta gratis</Link></DropdownMenuItem><MenuLink item={{ label: 'Ingresar (ya tengo cuenta)', to: '/ingresar' }} /></>}</>;
   return <header className={`site-header profile-header hdr2${user ? " is-user" : " is-guest"}`}>
     <div className="institutional-bar"><div className="site-container header-inner">
       <Link className="header-brand" to="/" aria-label="EDUCALEX, inicio"><img src={logo} className="brand-logo" width={480} height={104} alt="EDUCALEX – Academia Inteligente de Educación" /></Link>
@@ -63,8 +66,9 @@ export function SiteHeader() {
       <div className="header-actions">{user ? <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button variant="hero" aria-label="Opciones de Mi cuenta"><UserRound aria-hidden="true" /><span>Mi cuenta</span><ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content"><DropdownMenuLabel className="max-w-60 break-words">{query.data?.profile?.display_name || 'Mi cuenta'}</DropdownMenuLabel>{sessionItems}</DropdownMenuContent></DropdownMenu> : <Button asChild variant="ghost" className="header-login"><Link to="/ingresar">Ingresar</Link></Button>}</div>
       {!user && <div className="hdr2-search"><SiteSearch /></div>}<HeaderQuick /><a href="/#programas" className="header-buy">Comprar<span className="hb-more">ahora</span></a>
       <Link className="nav-item header-home-link" to="/" activeOptions={{ exact: true }}><Home aria-hidden="true" className="header-home-icon" />Inicio</Link>
-      <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button className="mobile-menu-button" variant="heroOutline" aria-label="Abrir menú general"><Menu aria-hidden="true" /><span>Menú</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content mobile-header-menu"><DropdownMenuLabel>EDUCALEX</DropdownMenuLabel>{navItems.map(item => <MenuSection key={item.to} item={item} />)}{institutionalLinks.map(item => <MenuLink key={item.to} item={item} />)}<DropdownMenuSeparator />{sessionItems}</DropdownMenuContent></DropdownMenu>
+      <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button className="mobile-menu-button" variant="heroOutline" aria-label="Abrir menú general"><Menu aria-hidden="true" /><span>Menú</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content mobile-header-menu"><DropdownMenuLabel>EDUCALEX</DropdownMenuLabel>{!user && <>{sessionItems}<DropdownMenuSeparator /></>}{navItems.map(item => <MenuSection key={item.to} item={item} />)}{institutionalLinks.map(item => <MenuLink key={item.to} item={item} />)}{user && <><DropdownMenuSeparator />{sessionItems}</>}</DropdownMenuContent></DropdownMenu>
     </div></div>
+    {!user && <div className="guest-bar"><div className="site-container guest-bar-inner"><span>¿Primera vez en EDUCALEX?</span><Link to="/registro" search={registerSearch} className="header-register">Crear cuenta gratis</Link><Link to="/ingresar" className="guest-login">Ya tengo cuenta</Link></div></div>}
     <div className="profile-bar"><div className="site-container profile-bar-inner">
       <div className="profile-bar-start">{user ? <ProfileSelector /> : <span className="preparation-label">Aprende. Avanza. Transforma.</span>}<SiteSearch /></div>
       <nav className="profile-desktop-nav" aria-label="Navegación de preparación">{user ? <><Link className="nav-item" to="/mi-panel">Mi panel</Link>{groups.map(group => <NavGroup key={group.label} group={group} />)}<Link className="nav-item" to="/mi-progreso">Mi progreso</Link></> : <>{institutionalLinks.map(item => <Link key={item.to} className="nav-item" to={item.to}>{item.label}</Link>)}</>}</nav>

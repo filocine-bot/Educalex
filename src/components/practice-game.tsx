@@ -143,7 +143,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
       <div className="game-progress" role="progressbar" aria-label="Avance del nivel" aria-valuemin={0} aria-valuemax={run.questions.length} aria-valuenow={run.answers.length}>
         <span style={{ width: `${(run.answers.length / run.questions.length) * 100}%` }} />
       </div>
-      {trialOnly && !signedIn && !run.review && <p className="trial-save-note">Tu avance se guarda en este navegador. <Link to="/registro">Crea una cuenta</Link> para guardar tu progreso en cualquier dispositivo.</p>}
+      {trialOnly && !signedIn && !run.review && <p className="trial-save-note">Tu avance se guarda en este navegador. <Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> para guardar tu progreso en cualquier dispositivo.</p>}
       <span className="course-kicker">{q.competency}</span>
       {q.context && <p className="question-context"><strong>Situación:</strong> {q.context}</p>}
       <h2 id="game-question" ref={questionRef} tabIndex={-1} className="game-prompt">{q.prompt}</h2>
@@ -214,14 +214,14 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     <h2 id="trial-start-title">Prueba gratis · {basicLevel.questions.length} preguntas</h2>
     <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" onClick={() => void start(basicLevel)}><Play aria-hidden="true" /> Iniciar prueba gratis</button>
-    {!signedIn && <small><Link to="/registro">Crea una cuenta</Link> si quieres guardar tu progreso.</small>}
+    {!signedIn && <small><Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> si quieres guardar tu progreso.</small>}
   </section>;
 
   // ---- Mapa de niveles ----
   return <>{intro}<section className="game game-map" aria-labelledby="game-levels-title">
     <div className="game-intro">
       <div className="game-intro-row"><h2 id="game-levels-title">Elige tu nivel</h2><p className="game-stats"><span><Star aria-hidden="true" /> {mine.points} puntos</span><span><Flame aria-hidden="true" /> Mejor racha {mine.bestStreak}</span><span><Medal aria-hidden="true" /> {mine.badges.length} insignias</span></p></div>
-      <p className="game-hint">{trialOnly ? "Explicación y norma después de cada respuesta. Al final verás tu resultado y tu mapa de errores." : `Explicación inmediata en cada respuesta. Supera un nivel con ${Math.round(PASS_RATIO * 100)} % para desbloquear el siguiente.`}{!signedIn && <> <Link to="/registro">Crea una cuenta</Link> para guardar tu progreso.</>}</p>
+      <p className="game-hint">{trialOnly ? "Explicación y norma después de cada respuesta. Al final verás tu resultado y tu mapa de errores." : `Explicación inmediata en cada respuesta. Supera un nivel con ${Math.round(PASS_RATIO * 100)} % para desbloquear el siguiente.`}{!signedIn && <> <Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> para guardar tu progreso.</>}</p>
       {PREMIUM_LOCKED && myLevel > 1 && <p className="game-launch">{myLevel >= 3 ? "Tienes el simulacro completo de este perfil." : "Tienes parte del simulacro de este perfil; con el acceso completo se abren las demás preguntas."} ¡Gracias por apoyar EDUCALEX!</p>}
       {attemptsQ.error && <p role="alert" className="game-launch">{attemptsQ.error}</p>}
       {!PREMIUM_LOCKED && <p className="game-launch">Lanzamiento: todos los niveles están abiertos gratis por tiempo limitado.</p>}

@@ -2866,3 +2866,13 @@ body:has(.whatsapp-launcher) main { padding-bottom: 5.5rem; }
 .trial-save-note a{text-decoration:underline;font-weight:600;color:#102B50}
 .trial-recover{display:block;margin-top:.3rem;font-size:.82rem;font-weight:600;color:#102B50;text-decoration:underline}
 @media (max-width:640px){.exam-board .trial-paybar .trial-recover{display:block}}
+/* Franja «Crear cuenta gratis» para quien aún no tiene cuenta (dic. 2026): no quita ningún botón del encabezado. */
+.guest-bar{background:#0b1f3d;border-top:1px solid rgb(255 255 255 / .12)}
+.guest-bar-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .8rem;padding:.4rem 0;color:#fff;font-size:.9rem}
+.header-register{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:#FFC928;color:#102B50!important;font-weight:800;white-space:nowrap;text-decoration:none}
+.header-register:hover{filter:brightness(1.05)}
+.header-register:focus-visible,.guest-login:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.guest-login{color:#FFC928!important;font-weight:700;text-decoration:underline;white-space:nowrap}
+@media (max-width:420px){.guest-bar-inner>span{display:none}.guest-bar-inner{font-size:.85rem}}
+.menu-register{font-weight:800;color:#102B50}
+.auth-switch{font-size:.95rem}
