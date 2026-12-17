@@ -2843,3 +2843,26 @@ html{scroll-padding-top:96px}
 
 /* Prueba gratis arriba de los bloques en /simulacros/<perfil> */
 .exam-free{margin:0 0 28px}
+
+/* Botones flotantes: no tapan simulacros, opciones ni el botón de pago (dic. 2026). */
+/* En las páginas de simulacros y pruebas, EducatIA sigue disponible en el encabezado; el robot flotante se oculta. */
+body:has(.exam-board, .game, .practice-options) .educatia-launcher { display: none !important; }
+/* Mientras se responde, WhatsApp baja a la esquina y se reduce. */
+body:has(.game-options, .practice-options) .whatsapp-launcher { bottom: .75rem !important; width: 44px !important; height: 44px; min-height: 44px !important; opacity: .9; }
+/* Espacio al final para que ningún botón flotante quede encima del último contenido. */
+body:has(.whatsapp-launcher) main { padding-bottom: 5.5rem; }
+/* Tarjetas de componentes: el número de preguntas y bloques también se ve en celular. */
+@media (max-width:640px){ .exam-tile small{display:block !important;font-size:.68rem;line-height:1.2} .exam-tile{min-height:58px} }
+/* Carga de la prueba gratis: indicador visible y, si tarda más de 8 s, opción de reintentar (funciona aunque el JavaScript no haya cargado). */
+.load-wait{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.5rem 1rem;text-align:center;color:#102B50}
+.load-wait .load-spin{width:2.2rem;height:2.2rem;border-radius:50%;border:4px solid #d6e0ee;border-top-color:#F2B600;animation:load-spin .9s linear infinite}
+.load-wait .load-retry{visibility:hidden;animation:load-show 0s 8s forwards;font-size:.9rem}
+.load-wait .load-retry a{display:inline-block;margin:.4rem .3rem 0;padding:.5rem 1rem;border-radius:999px;background:#102B50;color:#fff;font-weight:700;text-decoration:none}
+.load-wait .load-retry a.wa{background:#1b7f3b}
+@keyframes load-spin{to{transform:rotate(360deg)}}
+@keyframes load-show{to{visibility:visible}}
+@media (prefers-reduced-motion:reduce){.load-wait .load-spin{animation-duration:3s}}
+.trial-save-note{margin:.5rem 0 0;font-size:.82rem;color:#4b5565;text-align:center}
+.trial-save-note a{text-decoration:underline;font-weight:600;color:#102B50}
+.trial-recover{display:block;margin-top:.3rem;font-size:.82rem;font-weight:600;color:#102B50;text-decoration:underline}
+@media (max-width:640px){.exam-board .trial-paybar .trial-recover{display:block}}

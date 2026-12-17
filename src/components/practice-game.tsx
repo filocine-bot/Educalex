@@ -21,6 +21,18 @@ const LETTERS = ["A", "B", "C", "D"];
 type Answer = { id: string; chosen: number; correct: boolean };
 type Run = { level: GameLevel; review: boolean; questions: PracticeQuestion[]; index: number; answers: Answer[]; streak: number; bestStreak: number; points: number };
 
+// Prueba gratis sin cuenta: el avance se guarda en este navegador y se comparte entre
+// /simulacros/<perfil> y /concursos/<perfil>, para no volver a la pregunta 1 al cambiar de página.
+type SavedTrial = { ids: string[]; index: number; answers: { id: string; chosen: number; correct: boolean }[]; streak: number; bestStreak: number; points: number; chosen: number | null; at: number };
+const trialKey = (bank: string) => `educalex-prueba-gratis-v1:${bank}`;
+const TRIAL_TTL = 7 * 24 * 3600 * 1000;
+function readTrial(bank: string): SavedTrial | null {
+  try { const v = JSON.parse(localStorage.getItem(trialKey(bank)) ?? "null") as SavedTrial | null; return v && Array.isArray(v.ids) && Date.now() - v.at < TRIAL_TTL ? v : null; } catch { return null; }
+}
+function writeTrial(bank: string, v: SavedTrial | null) {
+  try { if (v) localStorage.setItem(trialKey(bank), JSON.stringify(v)); else localStorage.removeItem(trialKey(bank)); } catch { /* almacenamiento no disponible */ }
+}
+
 export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: GameBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
   const allLevels = useMemo(() => levelsFor(bank), [bank]);
   const levels = trialOnly ? allLevels.filter(l => l.number === 1) : allLevels;
@@ -35,9 +47,14 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   const attemptsQ = usePaidAttempts(signedIn);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLHeadingElement>(null);
+  const restored = useRef(false);
 
   useEffect(() => { if (run && chosen === null) questionRef.current?.focus(); }, [run?.index, run?.level.number, run?.review]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (chosen !== null) feedbackRef.current?.focus(); }, [chosen]);
+  useEffect(() => {
+    if (!trialOnly || !ready || !restored.current) return;
+    if (run && !run.review) writeTrial(bank, { ids: run.questions.map(q => q.id), index: run.index, answers: run.answers, streak: run.streak, bestStreak: run.bestStreak, points: run.points, chosen, at: Date.now() });
+  }, [run, chosen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function start(level: GameLevel, review = false, questions = level.questions) {
     if (trialOnly && !review) trackMk("simulacro_inicio", profile as never);
@@ -73,6 +90,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const right = r.answers.filter(a => a.correct).length;
     const ok = right / r.answers.length >= PASS_RATIO;
     if (r.review) { setSummary({ run: r, newBadges: [], passed: ok }); return; }
+    if (trialOnly) writeTrial(bank, null);
     const { progress: updated, newBadges } = applyOutcome(bank, mine, { level: r.level.number, answers: r.answers, pointsEarned: r.points, bestStreak: r.bestStreak });
     save({ ...progress, [bank]: updated });
     setSummary({ run: r, newBadges, passed: ok });
@@ -84,18 +102,32 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   useEffect(() => {
     if (!ready || autoStarted.current || bank !== profile) return;
     autoStarted.current = true;
+    // Si quedó una prueba gratis a medias en este navegador, se retoma donde iba.
+    const saved = trialOnly ? readTrial(bank) : null;
+    const basicLvl = levels.find(l => l.number === 1);
+    let resumed = false;
+    if (saved && basicLvl) {
+      const byId = new Map(basicLvl.questions.map(q => [q.id, q]));
+      const qs = saved.ids.map(id => byId.get(id)).filter((q): q is NonNullable<typeof q> => Boolean(q));
+      if (qs.length === saved.ids.length && saved.index < qs.length) {
+        setRun({ level: basicLvl, review: false, questions: qs, index: saved.index, answers: saved.answers, streak: saved.streak, bestStreak: saved.bestStreak, points: saved.points });
+        setChosen(saved.chosen);
+        resumed = true;
+      } else writeTrial(bank, null);
+    }
+    restored.current = true;
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("empezar") !== "1") return;
       const basic = levels.find(l => l.number === 1);
-      if (basic) { void start(basic); setTimeout(() => document.querySelector(".game")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }
+      if (basic && !resumed) { void start(basic); setTimeout(() => document.querySelector(".game")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }
       params.delete("empezar");
       const q = params.toString();
       window.history.replaceState(null, "", window.location.pathname + (q ? `?${q}` : ""));
     } catch { /* sin acceso a la URL */ }
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!ready) return <p className="section-description">Cargando tu progreso…</p>;
+  if (!ready) return <div className="load-wait" role="status" aria-live="polite"><span className="load-spin" aria-hidden="true" /><p>Cargando tu prueba…</p><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>;
 
   // ---- Pregunta en juego ----
   if (run) {
@@ -112,6 +144,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
       <div className="game-progress" role="progressbar" aria-label="Avance del nivel" aria-valuemin={0} aria-valuemax={run.questions.length} aria-valuenow={run.answers.length}>
         <span style={{ width: `${(run.answers.length / run.questions.length) * 100}%` }} />
       </div>
+      {trialOnly && !signedIn && !run.review && <p className="trial-save-note">Tu avance se guarda en este navegador. <Link to="/registro">Crea una cuenta</Link> para guardar tu progreso en cualquier dispositivo.</p>}
       <span className="course-kicker">{q.competency}</span>
       {q.context && <p className="question-context"><strong>Situación:</strong> {q.context}</p>}
       <h2 id="game-question" ref={questionRef} tabIndex={-1} className="game-prompt">{q.prompt}</h2>

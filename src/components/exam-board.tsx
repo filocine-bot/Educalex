@@ -68,7 +68,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     go({ kind: "quiz", c, b });
   }
 
-  const payBox = <div className="trial-paybar"><p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
+  const payBox = <div className="trial-paybar"><p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
 
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}

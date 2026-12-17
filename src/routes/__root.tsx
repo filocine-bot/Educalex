@@ -57,7 +57,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Esta página no se cargó
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio.
+          Algo falló de nuestro lado. Puedes intentarlo de nuevo o volver al inicio. Si ya pagaste y no ves tu simulacro, escríbenos y te ayudamos de inmediato.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button
@@ -75,6 +75,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Ir al inicio
+          </a>
+          <a
+            href="https://wa.me/573018747379?text=Hola%2C%20el%20simulacro%20de%20EDUCALEX%20no%20me%20carga.%20%C2%BFMe%20ayudan%3F"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center rounded-md bg-[#1b7f3b] px-4 py-2 text-sm font-medium text-white transition-colors hover:brightness-110"
+          >
+            Pedir ayuda por WhatsApp
           </a>
         </div>
       </div>
