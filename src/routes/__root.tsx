@@ -48,6 +48,15 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  // Detalle técnico visible para diagnosticar fallas en celulares (por ejemplo iPhone) que no se pueden reproducir aquí.
+  const detail = (() => {
+    try {
+      const e = error as Error | undefined;
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent : "servidor";
+      const where = typeof location !== "undefined" ? location.pathname : "";
+      return `${e?.name ?? "Error"}: ${(e?.message ?? String(error)).slice(0, 220)} · ${where} · ${ua.slice(0, 160)}`;
+    } catch { return "sin detalle"; }
+  })();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,7 +86,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Ir al inicio
           </a>
           <a
-            href="https://wa.me/573018747379?text=Hola%2C%20el%20simulacro%20de%20EDUCALEX%20no%20me%20carga.%20%C2%BFMe%20ayudan%3F"
+            href={`https://wa.me/573018747379?text=${encodeURIComponent(`Hola, la página de EDUCALEX no me carga. ¿Me ayudan? Detalle: ${detail}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-md bg-[#1b7f3b] px-4 py-2 text-sm font-medium text-white transition-colors hover:brightness-110"
@@ -85,6 +94,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Pedir ayuda por WhatsApp
           </a>
         </div>
+        <p className="mt-6 break-words text-left text-[11px] leading-snug text-muted-foreground" aria-label="Detalle técnico">Detalle técnico: {detail}</p>
       </div>
     </div>
   );
