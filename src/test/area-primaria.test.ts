@@ -18,11 +18,17 @@ describe("prueba por área Primaria (ingreso)", () => {
   });
   it("situación problema, opciones homogéneas (±10 % en palabras) y fundamento con enlace", () => {
     for (const q of area.questions) {
-      expect(words(q.context ?? ""), q.id).toBeGreaterThanOrEqual(40);
+      // Regla de extensión para simulacros en línea (18 dic 2026).
+      const ctx = q.context ?? "";
+      const limit = /«|\(1\)/.test(ctx) ? 90 : q.figure ? 80 : 60;
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(25);
+      expect(words(ctx), q.id).toBeLessThanOrEqual(limit);
+      expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
+      for (const o of q.options) { expect(words(o), q.id).toBeGreaterThanOrEqual(8); expect(words(o), q.id).toBeLessThanOrEqual(18); }
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
       expect(new Set(q.options).size, q.id).toBe(4);
       const w = q.options.map(words);
-      expect(Math.min(...w) / Math.max(...w), q.id).toBeGreaterThanOrEqual(0.9);
+      expect(Math.max(...w) / Math.min(...w), q.id).toBeLessThanOrEqual(1.1);
       const l = q.options.map(o => o.length);
       const others = l.filter((_, i) => i !== q.correct);
       expect(Math.min(...others) / l[q.correct]!, q.id).toBeGreaterThanOrEqual(0.75);
