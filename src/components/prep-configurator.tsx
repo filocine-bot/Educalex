@@ -213,8 +213,8 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
     </div>
-    <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. El bloque 1 es gratis. Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
-    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · Bloque 1 (gratis)`} questions={review ?? free} review={!!review}
+    <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. {free.length < (blocks[0]?.count ?? 0) ? `Las primeras ${free.length} preguntas del bloque 1 son gratis.` : "El bloque 1 es gratis."} Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
+    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · ${free.length < (blocks[0]?.count ?? 0) ? `Bloque 1, primeras ${free.length} (gratis)` : "Bloque 1 (gratis)"}`} questions={review ?? free} review={!!review}
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />
     {rest > 0 && <div className="area-more">
       <Lock aria-hidden="true" /><p><strong>{rest} preguntas más de {area.title}</strong><span>{owned ? "Están en tu simulacro, en «Pruebas por área disciplinar»." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>

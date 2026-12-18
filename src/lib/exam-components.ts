@@ -20,6 +20,7 @@ import { ascensoLengua } from "@/lib/bank-v3/areas/ascenso-lengua";
 import { ascensoSociales } from "@/lib/bank-v3/areas/ascenso-sociales";
 import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
+import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 
 
 const all = (bank: Parameters<typeof levelsFor>[0]) => levelsFor(bank).flatMap(l => l.questions);
@@ -77,6 +78,7 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
     { id: "ingles", group: "areas", title: "Inglés", what: "Competencia lingüística, pragmática y sociolingüística, y didáctica del inglés. Preguntas en inglés.", questions: byLevel(ingresoIngles), basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006) y Lineamientos de Idiomas Extranjeros (1999)" },
     { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Historia, geografía, Constitución, economía, diversidad, paz y problemáticas actuales.", questions: byLevel(ingresoSociales), basis: "competencias de Sociales y Ciudadanas del ICFES, Estándares del MEN (2006) y Lineamientos de Ciencias Sociales (2026)" },
     { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ingresoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
+    { id: "preescolar", group: "areas", title: "Preescolar", what: "Saberes disciplinares de educación inicial y preescolar: desarrollo infantil, actividades rectoras, lenguaje, pensamiento matemático, currículo, evaluación, inclusión, familia, transiciones y protección.", questions: preescolarDisciplinar, blockSize: 25, blockNames: ["Desarrollo infantil, fundamentos y pensamiento matemático", "Actividades rectoras y lenguaje", "Currículo, planeación, evaluación e inclusión", "Familia, transiciones, contexto y protección"], basis: "Ley 115 de 1994, Decreto 2247 de 1997, Ley 1804 de 2016, Decreto 1421 de 2017, Bases Curriculares para la Educación Inicial y Preescolar (MEN, 2017) y DBA de Transición" },
   ],
   "ascenso-reubicacion": [
     { id: "matematicas", group: "areas", title: "Matemáticas", what: "Casos de enseñanza de las matemáticas: contexto, planeación, praxis y ambiente de aula.", questions: byLevel(ascensoMatematicas), basis: "criterios de la prueba pedagógica para docente de aula (Resolución MEN 018987 de 2025, art. 10) aplicados a la enseñanza de las matemáticas" },

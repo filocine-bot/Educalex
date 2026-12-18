@@ -2,7 +2,7 @@
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 
 export type ComponentId = string;
-export type ExamComponent = { id: ComponentId; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; questions: PracticeQuestion[]; basis?: string };
+export type ExamComponent = { id: ComponentId; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; questions: PracticeQuestion[]; basis?: string; blockSize?: number; blockNames?: string[] };
 export type Block = { id: string; label: string; from: number; to: number; questions: PracticeQuestion[] };
 
 export const GROUP_LABEL: Record<SimulationProfile, { comunes: string; propio: string; intro: string }> = {
@@ -14,10 +14,17 @@ export const GROUP_LABEL: Record<SimulationProfile, { comunes: string; propio: s
 
 export const AREA_GROUP_LABEL = "Pruebas por área disciplinar";
 
-/** Bloques de 10 preguntas, de menor a mayor dificultad; un resto menor de 5 se suma al último bloque. */
+/** Preguntas gratis por área: el bloque 1, hasta 10 preguntas. */
+export const AREA_FREE_MAX = 10;
+
+/** Bloques de 10 preguntas (o del tamaño que fije el componente, p. ej. 25 por eje en preescolar); un resto menor de 5 se suma al último bloque. */
 export function blocksOf(c: ExamComponent): Block[] {
   const out: Block[] = [];
-  for (let i = 0; i < c.questions.length; i += 10) out.push({ id: `${c.id}-${out.length + 1}`, label: `Bloque ${out.length + 1}`, from: i + 1, to: Math.min(i + 10, c.questions.length), questions: c.questions.slice(i, i + 10) });
+  const size = c.blockSize ?? 10;
+  for (let i = 0; i < c.questions.length; i += size) {
+    const n = out.length + 1, name = c.blockNames?.[n - 1];
+    out.push({ id: `${c.id}-${n}`, label: name ? `Bloque ${n}: ${name}` : `Bloque ${n}`, from: i + 1, to: Math.min(i + size, c.questions.length), questions: c.questions.slice(i, i + size) });
+  }
   const last = out[out.length - 1], prev = out[out.length - 2];
   if (last && prev && last.questions.length < 5) { prev.questions.push(...last.questions); prev.to = last.to; out.pop(); }
   return out;
