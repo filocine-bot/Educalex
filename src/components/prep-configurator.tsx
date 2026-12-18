@@ -185,7 +185,7 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
       <div className="exam-grid">{g.items.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
     </div>)}
     <h3 className="exam-group">Prueba completa</h3>
-    <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas, como el examen", "timed")}</div>
+    <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas cronometradas, estilo examen", "timed")}</div>
     {owned
       ? <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold comp-locks-go">Ir a mi simulacro <ArrowRight aria-hidden="true" /></Link>
       : <div className="trial-paybar comp-locks-pay"><p><strong>Preparación completa · {cop(priceOf(profile))}</strong><span>Pago único. Al pagar te llega al correo el enlace que activa tu simulacro.</span></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>}
@@ -208,6 +208,7 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
+    <p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
     </div>

@@ -61,7 +61,7 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
         {comunes.length > 0 && <li><strong>{labels.comunes}:</strong> {list(comunes)}.</li>}
         {propio.length > 0 && <li><strong>{labels.propio}:</strong> {list(propio)}.</li>}
         {areas.length > 0 && <li><strong>{AREA_GROUP_LABEL}:</strong> {list(areas)}.</li>}
-        <li><strong>Simulacro con tiempo:</strong> 40 preguntas, como el examen.</li></ul>
+        <li><strong>Simulacro con tiempo:</strong> 40 preguntas cronometradas, estilo examen.</li></ul>
         <p>Se habilitan con el pago único del perfil.</p></>,
       before: tab("Prueba gratis"),
       target: () => document.querySelector(".comp-locks"),

@@ -2928,3 +2928,9 @@ body:has(.game-options, .practice-options) .prof-stickypay{display:none!importan
 .prv-badge.ok{background:#e3f4ea;color:#1f6f43}.prv-badge.bad{background:#fde8e8;color:#b42318}.prv-badge.none{background:#eef1f6;color:#4b5565}
 /* En celular, WhatsApp no tapa las opciones mientras se responde (sigue en el menú y el pie de página). */
 @media (max-width:640px){body:has(.game-options, .practice-options) .whatsapp-launcher{display:none!important}}
+/* Correcciones del documento de revisión (dic. 2026) */
+.load-spin-sm{display:inline-block;width:1rem;height:1rem;border-width:3px;border-radius:50%;border-style:solid;border-color:#102B50;border-top-color:transparent;animation:load-spin .9s linear infinite;vertical-align:-2px}
+.trial-start-btn[disabled]{opacity:.85;cursor:progress}
+.load-wait-inline{padding:.4rem 0 0}
+.areas-included{font-size:.88rem;color:#334155;background:#f6f9fd;border:1px solid #d6e0ee;border-radius:10px;padding:.55rem .8rem;margin:.2rem 0 .8rem}
+.areas-included a{text-decoration:underline;font-weight:600}

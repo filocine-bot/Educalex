@@ -94,11 +94,11 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       {comps.some(c => c.group === "comunes") && <div className="exam-grid">{comps.filter(c => c.group === "comunes").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
       <h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
       <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
-      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3>
+      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <div className="exam-grid">{comps.filter(c => c.group === "areas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">
-        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>40 preguntas, como el examen</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
+        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>40 preguntas cronometradas, estilo examen</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
       </div>
     </>}
 

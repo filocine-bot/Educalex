@@ -126,6 +126,14 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     } catch { /* sin acceso a la URL */ }
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mientras carga, la tarjeta de la prueba gratis ya se ve (con el botón en espera), para que nadie crea que falló.
+  const firstLevel = levels.find(l => l.number === 1);
+  if (!ready && trialOnly && firstLevel) return <section className="game trial-start" aria-labelledby="trial-start-title" aria-busy="true">
+    <h2 id="trial-start-title">Prueba gratis · {firstLevel.questions.length} preguntas</h2>
+    <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
+    <button type="button" className="h2-btn h2-btn-gold trial-start-btn" disabled><span className="load-spin load-spin-sm" aria-hidden="true" /> Preparando la prueba…</button>
+    <div className="load-wait load-wait-inline" role="status" aria-live="polite"><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>
+  </section>;
   if (!ready) return <div className="load-wait" role="status" aria-live="polite"><span className="load-spin" aria-hidden="true" /><p>Cargando tu prueba…</p><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>;
 
   // ---- Pregunta en juego ----
