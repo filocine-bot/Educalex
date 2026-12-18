@@ -14,8 +14,8 @@ import { outlineOf, type OutlineBlock, type OutlineComponent } from "@/lib/publi
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
-import { PROFILE_LABEL } from "@/lib/payments";
 import { QuestionFigureView } from "@/components/question-figure";
+import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
@@ -26,7 +26,7 @@ const saveBest = (k: string, v: number) => { try { const b = readBest(); if ((b[
 
 type View = { kind: "board" } | { kind: "component"; c: OutlineComponent } | { kind: "quiz"; c: OutlineComponent; b: OutlineBlock; questions: PracticeQuestion[]; review?: PracticeQuestion[] } | { kind: "timed" };
 
-/** Preparación completa organizada como la prueba: componentes comunes y pedagógicos, en bloques de 10 preguntas. */
+/** Preparación completa organizada como la prueba: componentes comunes y pedagógicos, en bloques cortos de práctica. */
 export function ExamBoard({ profile, timed }: { profile: SimulationProfile; timed: ReactNode }) {
   const comps = useMemo(() => outlineOf(profile), [profile]);
   const premium = useMyPremium();
@@ -78,7 +78,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     finally { setLoadingBlock(""); }
   }
 
-  const payBox = <div className="trial-paybar"><p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
+  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {CONCURSO_NAME[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
 
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}
@@ -87,7 +87,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       {!unlocked && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>}
       <div className="exam-board-head">
         <h2>Prepárate por componentes de la prueba</h2>
-        <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques de 10 preguntas.</p>
+        <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
       </div>
       {!unlocked && payBox}
       {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}

@@ -22,8 +22,8 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 const programs = [
   { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "6 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
   { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "6 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
-  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
-  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
+  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector", sub: "Para aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Concurso para coordinador", sub: "Para aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
 const ejes = [
@@ -66,7 +66,7 @@ function Index() {
         <h2 id="vt-title" className="vt-title"><span aria-hidden="true" className="vt-line" />Programas y precios<span aria-hidden="true" className="vt-line" /></h2>
         <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, conoce el precio y comienza tu preparación.</p>
         <div className="vt-grid">{programs.map(p => <article key={p.profile} id={`prog-${p.profile}`} className={`vt-card vt-${p.tone}`}>
-          <div className="vt-band"><p.icon aria-hidden="true" /><h3>{p.name}</h3></div>
+          <div className="vt-band"><p.icon aria-hidden="true" /><h3>{p.name}{"sub" in p && p.sub ? <small className="vt-sub">{p.sub}</small> : null}</h3></div>
           <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
           <div className="vt-body">
             <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>

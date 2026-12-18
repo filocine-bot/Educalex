@@ -1,0 +1,103 @@
+// Resumen de compra antes de Wompi (dic. 2026).
+// Todos los botones de pago pasan por aquí: la persona ve qué compra, confirma su correo y acepta
+// Términos y Política de datos. Al confirmar se ejecuta EXACTAMENTE el mismo pago de antes
+// (mismo producto, misma referencia, misma firma); solo se deja escrito el correo en Wompi.
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Link } from "@tanstack/react-router";
+import { CheckCircle2, CreditCard, Lock } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAccount } from "@/components/account-session";
+import { getProduct, purchasable } from "@/lib/payments";
+import { CONCURSO_NAME } from "@/lib/profile-names";
+import type { SimulationProfile } from "@/lib/simulation-types";
+
+type Request = { product: string; go: (email: string | null) => void };
+let current: Request | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach(l => l());
+/** Abre el resumen; `go` se llama solo si la persona confirma. */
+export function requestPurchase(r: Request) { current = r; emit(); }
+const close = () => { current = null; emit(); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+const cop = (n: number) => n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador"];
+
+type Includes = { components: string[]; areas: string[] };
+
+export function PurchaseSummaryHost() {
+  const req = useSyncExternalStore(subscribe, () => current, () => null);
+  const { user } = useAccount();
+  const [email, setEmail] = useState("");
+  const [email2, setEmail2] = useState("");
+  const [accept, setAccept] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [includes, setIncludes] = useState<Includes | null>(null);
+  const product = req ? getProduct(req.product) : undefined;
+  const profile = PROFILES.find(p => req?.product === `completo-${p}`) ?? null;
+
+  useEffect(() => {
+    if (!req) return;
+    setEmail(""); setEmail2(""); setAccept(false); setTried(false); setIncludes(null);
+    if (!profile) return;
+    // El detalle de lo que incluye se carga solo al abrir el resumen (no pesa en el resto de la página).
+    void import("@/lib/public-bank-data").then(({ outlineOf }) => {
+      const o = outlineOf(profile);
+      setIncludes({ components: o.filter(c => c.group !== "areas").map(c => c.title), areas: o.filter(c => c.group === "areas").map(c => c.title) });
+    }).catch(() => setIncludes({ components: [], areas: [] }));
+  }, [req, profile]);
+
+  if (!req || !product || !purchasable(product)) return null;
+  const signedEmail = user?.email ?? null;
+  const emailOk = signedEmail ? true : EMAIL.test(email.trim()) && email.trim().toLowerCase() === email2.trim().toLowerCase();
+  const ready = emailOk && accept;
+  const confirm = () => {
+    setTried(true);
+    if (!ready) return;
+    const go = req.go;
+    close();
+    go(signedEmail ?? email.trim());
+  };
+  const name = profile ? CONCURSO_NAME[profile] : product.title;
+
+  return <Dialog open onOpenChange={o => { if (!o) close(); }}>
+    <DialogContent className="purchase-summary max-h-[92vh] overflow-y-auto sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle>Resumen de tu compra</DialogTitle>
+        <DialogDescription>Revisa qué incluye y confirma tu correo antes de pagar.</DialogDescription>
+      </DialogHeader>
+      <div className="ps-box">
+        <p className="ps-name">Preparación completa · {name}</p>
+        <p className="ps-price"><strong>{cop(product.priceCOP!)}</strong> COP · un solo pago · sin suscripción · tu acceso no vence</p>
+      </div>
+      <div className="ps-includes">
+        <p className="ps-h">Qué incluye</p>
+        {profile ? (includes ? <ul>
+          {includes.components.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Componentes de la prueba: {includes.components.join(", ")}</li>}
+          {includes.areas.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Áreas incluidas: {includes.areas.join(", ")}</li>}
+          <li><CheckCircle2 aria-hidden="true" /> Práctica organizada en bloques cortos, con explicación y norma en cada respuesta</li>
+          <li><CheckCircle2 aria-hidden="true" /> Simulacro con tiempo de 40 preguntas, estilo examen</li>
+        </ul> : <p className="ps-muted">Cargando el detalle…</p>) : <p>{product.description}</p>}
+        {profile && includes && includes.areas.length > 0 && <p className="ps-muted">Si tu área no aparece en la lista, todavía no está incluida en esta preparación.</p>}
+      </div>
+      <div className="ps-email">
+        <p className="ps-h">Correo donde llegará tu acceso</p>
+        {signedEmail ? <p>Tu acceso quedará en tu cuenta: <strong>{signedEmail}</strong></p> : <>
+          <label>Correo electrónico<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={tried && !EMAIL.test(email.trim())} /></label>
+          <label>Escribe de nuevo tu correo<input type="email" inputMode="email" autoComplete="off" value={email2} onChange={e => setEmail2(e.target.value)} onPaste={e => e.preventDefault()} aria-invalid={tried && !emailOk} /></label>
+          <p className="ps-muted">A este correo llegará el enlace para entrar a tu preparación. Usa el mismo en Wompi.</p>
+          {tried && !emailOk && <p role="alert" className="ps-err">{EMAIL.test(email.trim()) ? "Los dos correos no coinciden." : "Escribe un correo válido."}</p>}
+        </>}
+      </div>
+      <label className="ps-accept"><input type="checkbox" checked={accept} onChange={e => setAccept(e.target.checked)} aria-invalid={tried && !accept} />
+        <span>Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer">Términos y condiciones</Link> y la <Link to="/privacidad" target="_blank" rel="noopener noreferrer">Política de tratamiento de datos</Link>.</span></label>
+      {tried && !accept && <p role="alert" className="ps-err">Para continuar, acepta los Términos y la Política de datos.</p>}
+      <div className="ps-actions">
+        <button type="button" className="h2-btn h2-btn-gold" onClick={confirm}><CreditCard aria-hidden="true" /> Ir a pagar con Wompi</button>
+        <button type="button" className="ps-back" onClick={close}>Volver</button>
+      </div>
+      <p className="ps-secure"><Lock aria-hidden="true" /> Pago seguro con Wompi (Grupo Bancolombia): Nequi, PSE y tarjetas.</p>
+    </DialogContent>
+  </Dialog>;
+}

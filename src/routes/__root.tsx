@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { installChunkReload, isChunkLoadError, reloadOnce } from "@/lib/chunk-reload";
 import { logClientError } from "@/lib/client-errors.functions";
 import { SafeBoundary } from "@/components/safe-boundary";
+import { PurchaseSummaryHost } from "@/components/purchase-summary";
 import { useEffect as useEffectRoot } from "react";
 
 if (typeof window !== "undefined") installChunkReload();
@@ -174,7 +175,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AccountProvider><SiteHeader />
       <PracticeSessionProvider><main><Outlet /></main></PracticeSessionProvider>
-      <SiteFooter /><SafeBoundary name="inicio-flotante"><HomeLauncher /></SafeBoundary><SafeBoundary name="whatsapp"><WhatsappLauncher /></SafeBoundary><SafeBoundary name="educatia"><EducatiaLauncher /></SafeBoundary><SafeBoundary name="meta"><MetaPixel /></SafeBoundary><SafeBoundary name="google"><GoogleTag /></SafeBoundary></AccountProvider>
+      <SiteFooter /><SafeBoundary name="inicio-flotante"><HomeLauncher /></SafeBoundary><SafeBoundary name="whatsapp"><WhatsappLauncher /></SafeBoundary><SafeBoundary name="educatia"><EducatiaLauncher /></SafeBoundary><SafeBoundary name="meta"><MetaPixel /></SafeBoundary><SafeBoundary name="google"><GoogleTag /></SafeBoundary><PurchaseSummaryHost /></AccountProvider>
     </QueryClientProvider>
   );
 }

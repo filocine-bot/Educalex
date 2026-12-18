@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
+import { requestPurchase } from "@/components/purchase-summary";
 import { useMyPremium } from "@/components/premium-purchase";
 import { startCheckout, startDirectCheckout } from "@/lib/payments.functions";
 import { DIRECTIVE_PROFILES, getProduct, LAUNCH_BUYERS, offersFor, PROFILE_LABEL, purchasable, TEACHER_PROFILES } from "@/lib/payments";
@@ -44,10 +45,20 @@ export function useDirectPay() {
     document.addEventListener("visibilitychange", onVisible);
     return () => { window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
-  async function pay(product: string, returnPath: string) {
+  // Primero el resumen de compra; al confirmar se ejecuta el mismo pago de siempre (mismo producto y referencia).
+  function pay(product: string, returnPath: string) {
     setError("");
+    requestPurchase({ product, go: email => void openWompi(product, returnPath, email) });
+  }
+  async function openWompi(product: string, returnPath: string, email: string | null) {
     setBusy(product);
-    try { const { url } = await (user ? checkout : direct)({ data: { product, returnPath } }); window.location.href = url; }
+    try {
+      const { url } = await (user ? checkout : direct)({ data: { product, returnPath } });
+      // Solo se deja escrito en Wompi el correo confirmado (no forma parte de la firma ni de la referencia).
+      let target = url;
+      try { if (email) { const u = new URL(url); u.searchParams.set("customer-data:email", email); target = u.toString(); } } catch { target = url; }
+      window.location.href = target;
+    }
     catch (e) { setError((e as Error).message || "No se pudo abrir el pago."); setBusy(null); }
   }
   return { pay, busy, error, signedIn: !!user };

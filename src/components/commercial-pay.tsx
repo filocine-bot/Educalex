@@ -33,3 +33,16 @@ export function priceOf(profile: SimulationProfile) {
   const p = getProduct(`completo-${profile}`);
   return p && purchasable(p) ? copPrice(p.priceCOP!) : null;
 }
+
+/**
+ * «Comprar ahora» del encabezado. Dentro de la página de un perfil abre el pago de ESE perfil
+ * (con el resumen de compra); fuera de los perfiles sigue llevando a los programas del inicio.
+ */
+export function HeaderBuy({ profile }: { profile?: SimulationProfile | undefined }) {
+  const { level } = useMyPremium();
+  const { pay, busy } = useDirectPay();
+  const product = profile ? getProduct(`completo-${profile}`) : undefined;
+  if (!profile || !product || !purchasable(product)) return <a href="/#programas" className="header-buy">Comprar<span className="hb-more">ahora</span></a>;
+  if (level(profile) >= 3) return <Link to={SIM_PATH[profile]} className="header-buy">Mi<span className="hb-more">preparación</span></Link>;
+  return <button type="button" className="header-buy" disabled={busy !== null} onClick={() => pay(`completo-${profile}`, SIM_PATH[profile])}>Comprar<span className="hb-more">ahora</span></button>;
+}

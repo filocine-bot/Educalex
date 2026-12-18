@@ -29,7 +29,7 @@ const steps: Step[] = [
   },
   {
     icon: KeyRound, tone: "purple", title: "Practica por componentes",
-    body: <>Con el pago se abren el <strong>simulacro por componentes</strong> de la prueba, en <strong>bloques de 10 preguntas</strong> (3 intentos por bloque), y el <strong>simulacro con tiempo</strong> de 40 preguntas, con retroalimentación y refuerzo de tus temas. Para volver otro día: <strong>Ingresar</strong> → tu correo → toca el enlace.</>,
+    body: <>Con el pago se abren el <strong>simulacro por componentes</strong> de la prueba, en <strong>bloques cortos de práctica</strong> (3 intentos por bloque), y el <strong>simulacro con tiempo</strong> de 40 preguntas, con retroalimentación y refuerzo de tus temas. Para volver otro día: <strong>Ingresar</strong> → tu correo → toca el enlace.</>,
     demo: <div className="tour-mock"><span className="tour-level ok">Lectura crítica · Bloque 1 <b>Empezar</b></span><small>Intentos 0 de 3</small><span className="tour-level ok">Simulacro con tiempo · 40</span></div>,
   },
   {

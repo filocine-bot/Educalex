@@ -12,6 +12,7 @@ import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
 import { dilemmas } from "@/lib/dilemmas";
 import { getProduct, PROFILE_LABEL } from "@/lib/payments";
+import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
 
 const cop = (n: number) => n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
@@ -148,7 +149,7 @@ function ProfileTopPay({ profile }: { profile: SimulationProfile }) {
   if (owned || !product) return null;
   return <>
     <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
-      <p><strong>Preparación completa de {PROFILE_LABEL[profile]}</strong><span>Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo.</span></p>
+      <p><strong>Preparación completa · {CONCURSO_NAME[profile]}</strong><span>Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo.</span></p>
       <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
     </div>
     <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>
@@ -179,7 +180,7 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
   };
   return <section className="comp-locks" aria-labelledby="comp-locks-title">
     <h2 id="comp-locks-title">{owned ? "Tu preparación completa" : "Pasa al siguiente nivel: competencias que se evaluarán"}</h2>
-    <p>{owned ? "Elige un componente y practica en bloques de 10 preguntas." : "Organizadas como la prueba, en bloques de 10 preguntas. Se habilitan cuando pagas."}</p>
+    <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
     {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
       <div className="exam-grid">{g.items.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>

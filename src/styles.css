@@ -2875,7 +2875,7 @@ body:has(.whatsapp-launcher) main { padding-bottom: 5.5rem; }
 .guest-try:focus-visible,.header-register:focus-visible,.guest-login:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .guest-login{color:#FFC928!important;font-weight:700;text-decoration:underline;white-space:nowrap}
 .guest-bar .gb-short{display:none}
-@media (max-width:480px){.guest-bar .gb-ask,.guest-bar .gb-long{display:none}.guest-bar .gb-short{display:inline}.guest-bar-inner{gap:.45rem;font-size:.85rem}.guest-try,.header-register{padding:0 12px;min-height:36px}}
+@media (max-width:480px){.guest-bar .gb-ask{display:none}.guest-bar-inner{gap:.45rem;font-size:.85rem}.guest-try,.header-register{padding:0 12px;min-height:36px}}
 .menu-register{font-weight:800;color:#102B50}
 .auth-switch{font-size:.95rem}
 .signup-next{border:1px solid #d6e0ee;border-radius:14px;padding:1rem;background:#f6f9fd}
@@ -2934,3 +2934,28 @@ body:has(.game-options, .practice-options) .prof-stickypay{display:none!importan
 .load-wait-inline{padding:.4rem 0 0}
 .areas-included{font-size:.88rem;color:#334155;background:#f6f9fd;border:1px solid #d6e0ee;border-radius:10px;padding:.55rem .8rem;margin:.2rem 0 .8rem}
 .areas-included a{text-decoration:underline;font-weight:600}
+.vt-band h3 .vt-sub{display:block;font-size:.72em;font-weight:600;opacity:.85;margin-top:2px}
+/* Encabezado: «Comprar ahora» como botón dentro de un perfil, igual al enlace de siempre */
+button.header-buy{border:0;cursor:pointer;font-family:inherit;font-weight:800}
+/* Celular: en la franja solo «Probar gratis» y «Ya tengo cuenta»; «Crear cuenta gratis» queda en el menú */
+@media (max-width:640px){.guest-bar .header-register{display:none}}
+/* Resumen de compra antes de Wompi */
+.purchase-summary .ps-box{background:#102B50;color:#fff;border-radius:14px;padding:.9rem 1rem}
+.purchase-summary .ps-name{font-weight:800;font-size:1.05rem;margin:0}
+.purchase-summary .ps-price{margin:.3rem 0 0;font-size:.9rem}.purchase-summary .ps-price strong{color:#FFC928;font-size:1.15rem}
+.purchase-summary .ps-h{font-weight:800;color:#102B50;margin:.2rem 0 .4rem}
+.purchase-summary .ps-includes ul{display:grid;gap:.35rem;padding:0;margin:0;list-style:none;font-size:.9rem}
+.purchase-summary .ps-includes li{display:flex;gap:.45rem;align-items:flex-start}.purchase-summary .ps-includes li svg{flex:none;width:1.05rem;height:1.05rem;color:#1f6f43;margin-top:2px}
+.purchase-summary .ps-email{display:grid;gap:.45rem}
+.purchase-summary .ps-email label{display:grid;gap:.25rem;font-size:.88rem;font-weight:600;color:#102B50}
+.purchase-summary .ps-email input{border:1px solid #c7d2e2;border-radius:10px;padding:.6rem .7rem;font-size:1rem}
+.purchase-summary .ps-email input[aria-invalid=true],.purchase-summary .ps-accept input[aria-invalid=true]{outline:2px solid #b42318}
+.purchase-summary .ps-accept{display:flex;gap:.55rem;align-items:flex-start;font-size:.88rem}.purchase-summary .ps-accept input{width:1.15rem;height:1.15rem;margin-top:2px;flex:none}
+.purchase-summary .ps-accept a{text-decoration:underline;font-weight:600}
+.purchase-summary .ps-err{color:#b42318;font-size:.85rem;font-weight:600;margin:0}
+.purchase-summary .ps-muted{color:#4b5565;font-size:.82rem;margin:.3rem 0 0}
+.purchase-summary .ps-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.purchase-summary .ps-back{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #d6e0ee;background:#fff;color:#102B50;font-weight:700}
+.purchase-summary .ps-secure{display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#4b5565;margin:0}.purchase-summary .ps-secure svg{width:.95rem;height:.95rem}
+/* El aviso de cookies no tapa el resumen de compra mientras está abierto */
+body:has(.purchase-summary) .cookie-banner{display:none}

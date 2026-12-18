@@ -57,7 +57,7 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
     });
     s.push({
       title: "Los temas que se evalúan",
-      body: <><p>El simulacro completo, en bloques de 10 preguntas (entre paréntesis, cuántas hay):</p><ul>
+      body: <><p>El simulacro completo, organizado en bloques cortos de práctica (entre paréntesis, cuántas preguntas hay):</p><ul>
         {comunes.length > 0 && <li><strong>{labels.comunes}:</strong> {list(comunes)}.</li>}
         {propio.length > 0 && <li><strong>{labels.propio}:</strong> {list(propio)}.</li>}
         {areas.length > 0 && <li><strong>{AREA_GROUP_LABEL}:</strong> {list(areas)}.</li>}

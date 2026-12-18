@@ -29,7 +29,7 @@ const steps: TourStep[] = [
   },
   {
     title: "Pestaña «Simulacros»",
-    body: <p>El simulacro de cada perfil: {join(itemsOf("Simulacros"))}. Ahí están la prueba gratis, el simulacro por componentes en bloques de 10 preguntas y el simulacro con tiempo.</p>,
+    body: <p>El simulacro de cada perfil: {join(itemsOf("Simulacros"))}. Ahí están la prueba gratis, el simulacro por componentes en bloques cortos de práctica y el simulacro con tiempo.</p>,
     before: openMenu("Simulacros"),
     target: openList,
   },

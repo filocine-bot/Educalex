@@ -2,8 +2,8 @@ import type { PagePath } from './educalex-sitemap';
 export const educationalProfiles = [
  {code:'ingreso-docente',label:'Ingreso a la carrera docente',teacher:'aspirante'},
  {code:'ascenso-reubicacion',label:'Ascenso y reubicación',teacher:'docente'},
- {code:'coordinador',label:'Aspirante a coordinador',teacher:'coordinador'},
- {code:'rector',label:'Aspirante a rector',teacher:'rector'},
+ {code:'coordinador',label:'Concurso para coordinador',teacher:'coordinador'},
+ {code:'rector',label:'Concurso para rector',teacher:'rector'},
  {code:'directivo',label:'Directivo en ejercicio',teacher:'directivo'},
 ] as const;
 export type EducationalProfile = typeof educationalProfiles[number]['code'];

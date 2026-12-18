@@ -5,8 +5,8 @@ export type HeaderItem = HeaderLink & { children?: HeaderLink[]; compact?: boole
 const profiles = [
   { code: 'ingreso-docente', label: 'Ingreso docente' },
   { code: 'ascenso-reubicacion', label: 'Ascenso y reubicación' },
-  { code: 'coordinador', label: 'Aspirante a coordinador' },
-  { code: 'rector', label: 'Aspirante a rector' },
+  { code: 'coordinador', label: 'Concurso para coordinador' },
+  { code: 'rector', label: 'Concurso para rector' },
 ] as const;
 const profileLinks = (section: 'concursos' | 'simulacros'): HeaderLink[] =>
   profiles.map(p => ({ label: p.label, to: `/${section}/${p.code}` as PagePath }));

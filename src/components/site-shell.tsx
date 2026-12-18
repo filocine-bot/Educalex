@@ -11,6 +11,8 @@ import { ProfileSelector } from './profile-selector';
 import { PendingPurchaseResume } from './direct-pay';
 import { DeviceGuard } from './device-guard';
 import { SafeBoundary } from './safe-boundary';
+import { HeaderBuy } from './commercial-pay';
+import type { SimulationProfile } from '@/lib/simulation-types';
 import { TutorialModal } from './tutorial-modal';
 import { getLearning } from '@/lib/learning.functions';
 import { supabase } from '@/integrations/supabase/client';
@@ -65,7 +67,7 @@ export function SiteHeader() {
         <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button variant="ghost" className="profile-menu-trigger" data-active={headerNavigation.some(item => item.compact && active(item.to)) || institutionalLinks.some(item => active(item.to))}>Más<ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content"><div className="header-overflow-links">{headerNavigation.filter(item => item.compact).map(item => <MenuLink key={item.to} item={item} />)}<DropdownMenuSeparator /></div>{institutionalLinks.map(item => <MenuLink key={item.to} item={item} />)}</DropdownMenuContent></DropdownMenu>
       </nav>
       <div className="header-actions">{user ? <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button variant="hero" aria-label="Opciones de Mi cuenta"><UserRound aria-hidden="true" /><span>Mi cuenta</span><ChevronDown aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content"><DropdownMenuLabel className="max-w-60 break-words">{query.data?.profile?.display_name || 'Mi cuenta'}</DropdownMenuLabel>{sessionItems}</DropdownMenuContent></DropdownMenu> : <Button asChild variant="ghost" className="header-login"><Link to="/ingresar">Ingresar</Link></Button>}</div>
-      {!user && <div className="hdr2-search"><SiteSearch /></div>}<HeaderQuick /><a href="/#programas" className="header-buy">Comprar<span className="hb-more">ahora</span></a>
+      {!user && <div className="hdr2-search"><SiteSearch /></div>}<HeaderQuick /><HeaderBuy profile={fromProfile as SimulationProfile | undefined} />
       <Link className="nav-item header-home-link" to="/" activeOptions={{ exact: true }}><Home aria-hidden="true" className="header-home-icon" />Inicio</Link>
       <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button className="mobile-menu-button" variant="heroOutline" aria-label="Abrir menú general"><Menu aria-hidden="true" /><span>Menú</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content mobile-header-menu"><DropdownMenuLabel>EDUCALEX</DropdownMenuLabel>{!user && <>{sessionItems}<DropdownMenuSeparator /></>}{navItems.map(item => <MenuSection key={item.to} item={item} />)}{institutionalLinks.map(item => <MenuLink key={item.to} item={item} />)}{user && <><DropdownMenuSeparator />{sessionItems}</>}</DropdownMenuContent></DropdownMenu>
     </div></div>
