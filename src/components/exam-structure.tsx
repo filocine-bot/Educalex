@@ -24,7 +24,7 @@ export function ExamStructure() {
     <div className="exam-pending">
       <h3>Lo que todavía no es oficial</h3>
       <ul>
-        <li><strong>Número de preguntas y tiempo.</strong> El Anexo Técnico 2026 los remite a la Guía de orientación al aspirante, que la CNSC publica antes de la prueba. Las cifras que circulan en internet (por ejemplo, 100 o 120 preguntas) corresponden a concursos anteriores o a cálculos de terceros.</li>
+        <li><strong>Número de preguntas y tiempo.</strong> EDUCALEX aún no ha confirmado el número de preguntas ni el tiempo; consúltalos en la guía oficial cuando la CNSC la publique. Las cifras que circulan en internet (por ejemplo, 100 o 120 preguntas) corresponden a concursos anteriores o a cálculos de terceros.</li>
         <li><strong>Peso de cada componente.</strong> En 2022 la CNSC publicó pesos por componente para algunos cargos; por ejemplo, para directivos en zonas rurales: lectura crítica 20 %, razonamiento cuantitativo 20 %, gestión directiva 30 % y gestión académica 30 %. Para 2026 aún no se han publicado.</li>
         <li><strong>Peso de cada prueba en el puntaje final.</strong> Lo fija el Acuerdo de tu convocatoria. Revísalo en la OPEC a la que te inscribiste.</li>
       </ul>
