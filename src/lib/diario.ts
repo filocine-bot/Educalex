@@ -14,17 +14,11 @@ export type DiarioPost = {
 };
 
 export const DIARIO_POSTS: DiarioPost[] = [
-  { id: "vacantes-reservadas-2259", date: "dic. 2026", isoDate: "2026-12-05", category: "Novedades MEN, CNSC e ICFES", type: "Noticia",
-    title: "Concurso docente 2026: las vacantes reservadas para personas con discapacidad ahora son 2.259",
-    summary: "La CNSC informa 2.259 vacantes reservadas para personas con discapacidad; la Resolución 11673 había anunciado 2.255.",
-    body: ["La inscripción es gratuita en SIMO, con certificado de discapacidad, hasta el 15 de enero de 2027.", "Las demás vacantes del concurso se abren después; la CNSC indicó febrero de 2027 como fecha preliminar."],
-    source: { name: "CNSC", url: "https://www.cnsc.gov.co/inscripciones-abiertas-proceso-de-seleccion-docentes-y-directivos-docentes-2026-para-personas-con" }, program: "ingreso-docente",
-    cta: "¿Te inscribiste? Practica con preguntas tipo concurso y retroalimentación normativa." },
   { id: "oferta-31211-vacantes", date: "19 nov. 2026", isoDate: "2026-11-19", category: "Concurso docente", type: "Noticia",
-    title: "La oferta definitiva del concurso docente sube a 31.211 vacantes",
+    title: "Concurso docente 2026: 31.211 vacantes, según la CNSC al 19 de noviembre de 2026",
     summary: "El Acuerdo 325 del 19 de noviembre de 2026 modifica el Acuerdo 303 del 21 de octubre, a solicitud de Riohacha y Malambo.",
     body: ["La oferta pasa de 31.163 a 31.211 vacantes.", "Consulta la OPEC de tu entidad territorial en SIMO antes de inscribirte."],
-    source: { name: "CNSC · Convocatoria docentes y directivos docentes 2026", url: "https://www.cnsc.gov.co/convocatorias/docentes-y-directivos-docentes-2026" }, program: "ingreso-docente",
+    source: { name: "CNSC · Ajuste de la OPEC (19 nov. 2026)", url: "https://www.cnsc.gov.co/node/70662" }, program: "ingreso-docente",
     cta: "Prepárate para la prueba eliminatoria con simulacros por componentes." },
   { id: "puntaje-minimo-eliminatoria", date: "Vigente", isoDate: "2016-12-07", category: "Concurso docente", type: "Explicación normativa",
     title: "¿Cuál es el puntaje mínimo de la prueba eliminatoria?",

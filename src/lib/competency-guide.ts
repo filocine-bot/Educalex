@@ -38,7 +38,7 @@ const concurso = (cargo: "docente" | "directivo"): CompetencyGuide => ({
     },
   ],
   sources: ["Decreto 2038 de 2016 (modifica el artículo 2.4.1.1.11 del Decreto 1075 de 2015).", "Anexo Técnico del concurso docente 2026 (CNSC), numeral 2.1: componentes de la prueba.", "Proyecto de Acuerdo y Anexo Técnico del concurso docente 2026 (CNSC) y proyecto de decreto del MEN, publicados para comentarios."],
-  caution: "El número de preguntas y el tiempo aún no son oficiales: el Anexo Técnico 2026 los remite a la Guía de orientación al aspirante. Los componentes y pesos definitivos los fijan el Acuerdo y el Anexo Técnico de cada convocatoria de la CNSC. Confírmalos en www.cnsc.gov.co antes de presentarte.",
+  caution: "EDUCALEX aún no ha confirmado el número de preguntas ni el tiempo; consúltalos en la guía oficial cuando la CNSC la publique. Los componentes y pesos definitivos los fijan el Acuerdo y el Anexo Técnico de cada convocatoria de la CNSC. Confírmalos en www.cnsc.gov.co antes de presentarte.",
 });
 
 const ascenso: CompetencyGuide = {

@@ -83,7 +83,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
     <div className="pst-pending">
       <h3><Clock3 aria-hidden="true" /> Todavía no es oficial</h3>
       <ul>
-        <li><strong>Número de preguntas y tiempo:</strong> los fijará la Guía de orientación al aspirante que publica la CNSC antes de la prueba.</li>
+        <li><strong>Número de preguntas y tiempo:</strong> EDUCALEX aún no ha confirmado el número de preguntas ni el tiempo; consúltalos en la guía oficial cuando la CNSC la publique.</li>
         <li><strong>Peso de cada componente y de cada prueba:</strong> lo define el Acuerdo de tu convocatoria.</li>
       </ul>
     </div>

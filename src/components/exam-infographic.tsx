@@ -30,7 +30,7 @@ export function ExamInfographic() {
     </div>
     <div className="exi-foot">
       <p><UserCheck aria-hidden="true" /><span>Después: psicotécnica, antecedentes y entrevista (clasificatorias)</span></p>
-      <p><Clock3 aria-hidden="true" /><span>Número de preguntas y tiempo: <strong>aún no oficiales</strong>; los fijará la Guía de orientación de la CNSC</span></p>
+      <p><Clock3 aria-hidden="true" /><span>EDUCALEX aún no ha confirmado el número de preguntas ni el tiempo; consúltalos en la guía oficial cuando la CNSC la publique.</span></p>
     </div>
     <Link to="/concursos" className="exi-more">Ver la estructura completa <ArrowRight aria-hidden="true" /></Link>
   </div>;
