@@ -39,6 +39,12 @@ export function PurchaseSummaryHost() {
 
   useEffect(() => {
     if (!req) return;
+    try { document.documentElement.classList.add("ps-open"); } catch { /* */ }
+    return () => { try { document.documentElement.classList.remove("ps-open"); } catch { /* */ } };
+  }, [req]);
+
+  useEffect(() => {
+    if (!req) return;
     setEmail(""); setEmail2(""); setAccept(false); setTried(false); setIncludes(null);
     if (!profile) return;
     // El detalle de lo que incluye se carga solo al abrir el resumen (no pesa en el resto de la página).
@@ -52,6 +58,9 @@ export function PurchaseSummaryHost() {
   const signedEmail = user?.email ?? null;
   const emailOk = signedEmail ? true : EMAIL.test(email.trim()) && email.trim().toLowerCase() === email2.trim().toLowerCase();
   const ready = emailOk && accept;
+  // Avisos en vivo: el botón queda desactivado hasta que todo esté completo.
+  const mismatch = !signedEmail && email2.trim() !== "" && email.trim().toLowerCase() !== email2.trim().toLowerCase();
+  const badEmail = !signedEmail && (tried || email2.trim() !== "") && email.trim() !== "" && !EMAIL.test(email.trim());
   const confirm = () => {
     setTried(true);
     if (!ready) return;
@@ -79,24 +88,25 @@ export function PurchaseSummaryHost() {
           <li><CheckCircle2 aria-hidden="true" /> Práctica organizada en bloques cortos, con explicación y norma en cada respuesta</li>
           <li><CheckCircle2 aria-hidden="true" /> Simulacro con tiempo de 40 preguntas, estilo examen</li>
         </ul> : <p className="ps-muted">Cargando el detalle…</p>) : <p>{product.description}</p>}
-        {profile && includes && includes.areas.length > 0 && <p className="ps-muted">Si tu área no aparece en la lista, todavía no está incluida en esta preparación.</p>}
+        {profile && includes && includes.areas.length > 0 && <p className="ps-area-note">Si tu área no aparece, <a href="https://wa.me/573018747379?text=Hola%2C%20quiero%20saber%20si%20mi%20%C3%A1rea%20est%C3%A1%20incluida%20en%20EDUCALEX." target="_blank" rel="noopener noreferrer">escríbenos antes de comprar</a>.</p>}
       </div>
       <div className="ps-email">
         <p className="ps-h">Correo donde llegará tu acceso</p>
         {signedEmail ? <p>Tu acceso quedará en tu cuenta: <strong>{signedEmail}</strong></p> : <>
-          <label>Correo electrónico<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={tried && !EMAIL.test(email.trim())} /></label>
-          <label>Escribe de nuevo tu correo<input type="email" inputMode="email" autoComplete="off" value={email2} onChange={e => setEmail2(e.target.value)} onPaste={e => e.preventDefault()} aria-invalid={tried && !emailOk} /></label>
+          <label>Correo electrónico<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={badEmail} /></label>
+          <label>Escribe de nuevo tu correo<input type="email" inputMode="email" autoComplete="off" value={email2} onChange={e => setEmail2(e.target.value)} onPaste={e => e.preventDefault()} aria-invalid={mismatch} /></label>
           <p className="ps-muted">A este correo llegará el enlace para entrar a tu preparación. Usa el mismo en Wompi.</p>
-          {tried && !emailOk && <p role="alert" className="ps-err">{EMAIL.test(email.trim()) ? "Los dos correos no coinciden." : "Escribe un correo válido."}</p>}
+          {mismatch ? <p role="alert" className="ps-err">Los correos no coinciden.</p> : badEmail ? <p role="alert" className="ps-err">Escribe un correo válido.</p> : null}
         </>}
       </div>
-      <label className="ps-accept"><input type="checkbox" checked={accept} onChange={e => setAccept(e.target.checked)} aria-invalid={tried && !accept} />
+      <label className="ps-accept"><input type="checkbox" checked={accept} onChange={e => setAccept(e.target.checked)} />
         <span>Acepto los <Link to="/terminos" target="_blank" rel="noopener noreferrer">Términos y condiciones</Link> y la <Link to="/privacidad" target="_blank" rel="noopener noreferrer">Política de tratamiento de datos</Link>.</span></label>
-      {tried && !accept && <p role="alert" className="ps-err">Para continuar, acepta los Términos y la Política de datos.</p>}
+      <p className="ps-disclaimer">EDUCALEX es una plataforma independiente; no garantiza la aprobación del concurso. <Link to="/terminos" hash="seccion-7" target="_blank" rel="noopener noreferrer">¿Puedo retractarme?</Link></p>
       <div className="ps-actions">
-        <button type="button" className="h2-btn h2-btn-gold" onClick={confirm}><CreditCard aria-hidden="true" /> Ir a pagar con Wompi</button>
+        <button type="button" className="h2-btn h2-btn-gold" onClick={confirm} disabled={!ready} aria-disabled={!ready}><CreditCard aria-hidden="true" /> Ir a pagar con Wompi</button>
         <button type="button" className="ps-back" onClick={close}>Volver</button>
       </div>
+      {!ready && <p className="ps-muted ps-todo">{signedEmail ? "Para continuar, acepta los Términos y la Política de datos." : "Para continuar, escribe y confirma tu correo y acepta los Términos y la Política de datos."}</p>}
       <p className="ps-secure"><Lock aria-hidden="true" /> Pago seguro con Wompi (Grupo Bancolombia): Nequi, PSE y tarjetas.</p>
     </DialogContent>
   </Dialog>;

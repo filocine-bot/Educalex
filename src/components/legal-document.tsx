@@ -10,7 +10,7 @@ export function LegalDocument({ intro, sections }: { intro: string; sections: Le
       )}
       <p>{intro}</p>
       {sections.map((section) => (
-        <section key={section.title} className="space-y-3">
+        <section key={section.title} id={`seccion-${/^(\d+)\./.exec(section.title)?.[1] ?? ""}`} className="space-y-3 scroll-mt-28">
           <h2 className="mod-h2">{section.title}</h2>
           {section.paragraphs?.map((p) => <p key={p}>{p}</p>)}
           {section.items && (

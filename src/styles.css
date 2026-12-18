@@ -2959,3 +2959,9 @@ button.header-buy{border:0;cursor:pointer;font-family:inherit;font-weight:800}
 .purchase-summary .ps-secure{display:flex;gap:.4rem;align-items:center;font-size:.8rem;color:#4b5565;margin:0}.purchase-summary .ps-secure svg{width:.95rem;height:.95rem}
 /* El aviso de cookies no tapa el resumen de compra mientras está abierto */
 body:has(.purchase-summary) .cookie-banner{display:none}
+.purchase-summary .ps-area-note{font-size:.85rem;margin:.35rem 0 0;color:#102B50;font-weight:600}.purchase-summary .ps-area-note a{text-decoration:underline}
+.purchase-summary .ps-disclaimer{font-size:.8rem;color:#4b5565;margin:0}.purchase-summary .ps-disclaimer a{text-decoration:underline;font-weight:700;color:#102B50}
+.purchase-summary .ps-actions .h2-btn[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.purchase-summary .ps-todo{margin:0}
+/* El aviso de cookies se oculta mientras el resumen está abierto (también en navegadores sin :has) */
+html.ps-open .cookie-banner{display:none!important}
