@@ -26,7 +26,7 @@ const VOICE_KEY = "educatia-voz";
 
 export function spanishVoices(): SpeechSynthesisVoice[] {
   if (!speechSupported()) return [];
-  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("es"));
+  try { return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith("es")); } catch { return []; }
 }
 
 /** Puntúa una voz: más alta = más natural y femenina, con acento latinoamericano. */
@@ -58,6 +58,10 @@ function spanishVoice(): SpeechSynthesisVoice | undefined {
 /** Lee el texto en voz alta. Devuelve false si el navegador no tiene síntesis de voz. */
 export function speak(markdown: string, opts: { rate?: number; onEnd?: () => void } = {}): boolean {
   if (!speechSupported()) return false;
+  try { return speakUnsafe(markdown, opts); } catch { return false; }
+}
+
+function speakUnsafe(markdown: string, opts: { rate?: number; onEnd?: () => void }): boolean {
   const synth = window.speechSynthesis;
   synth.cancel();
   const text = textForSpeech(markdown);
@@ -83,7 +87,7 @@ export function speak(markdown: string, opts: { rate?: number; onEnd?: () => voi
 }
 
 export function stopSpeaking(): void {
-  if (speechSupported()) window.speechSynthesis.cancel();
+  try { if (speechSupported()) window.speechSynthesis.cancel(); } catch { /* sin voz */ }
 }
 
 type RecognitionLike = {

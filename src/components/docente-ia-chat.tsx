@@ -67,9 +67,8 @@ export function DocenteIaChat() {
       setVoices(list.map(v => ({ name: v.name, label: `${v.name.replace(/^Microsoft |^Google /, "").replace(/ Online \(Natural\)/, " (natural)")} · ${v.lang}` })));
       setVoiceName(savedVoiceName() ?? list[0]?.name ?? "");
     };
-    load();
-    window.speechSynthesis.addEventListener?.("voiceschanged", load);
-    return () => window.speechSynthesis.removeEventListener?.("voiceschanged", load);
+    try { load(); window.speechSynthesis.addEventListener?.("voiceschanged", load); } catch { return; }
+    return () => { try { window.speechSynthesis.removeEventListener?.("voiceschanged", load); } catch { /* */ } };
   }, []);
 
   function readAloud(i: number, text: string) {

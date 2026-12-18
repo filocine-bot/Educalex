@@ -21,6 +21,12 @@ import { PracticeSessionProvider } from "@/components/practice-session";
 import { RecoveryNavigation } from '@/components/recovery-navigation';
 import { EducatiaLauncher } from '@/components/educatia-launcher';
 import { Button } from '@/components/ui/button';
+import { installChunkReload, isChunkLoadError, reloadOnce } from "@/lib/chunk-reload";
+import { logClientError } from "@/lib/client-errors.functions";
+import { SafeBoundary } from "@/components/safe-boundary";
+import { useEffect as useEffectRoot } from "react";
+
+if (typeof window !== "undefined") installChunkReload();
 
 function NotFoundComponent() {
   return (
@@ -57,6 +63,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       return `${e?.name ?? "Error"}: ${(e?.message ?? String(error)).slice(0, 220)} · ${where} · ${ua.slice(0, 160)}`;
     } catch { return "sin detalle"; }
   })();
+  // Archivo viejo en el navegador (pasa en WhatsApp tras una publicación): se recarga una sola vez.
+  const chunk = isChunkLoadError(error);
+  useEffectRoot(() => {
+    if (chunk && reloadOnce()) return;
+    try {
+      void logClientError({ data: { kind: chunk ? "carga-modulo" : "error-pagina", message: detail.slice(0, 600), path: typeof location !== "undefined" ? location.pathname.slice(0, 200) : "", ua: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 300) : "" } }).catch(() => {});
+    } catch { /* sin registro */ }
+  }, [chunk, detail]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -160,7 +174,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AccountProvider><SiteHeader />
       <PracticeSessionProvider><main><Outlet /></main></PracticeSessionProvider>
-      <SiteFooter /><HomeLauncher /><WhatsappLauncher /><EducatiaLauncher /><MetaPixel /><GoogleTag /></AccountProvider>
+      <SiteFooter /><SafeBoundary name="inicio-flotante"><HomeLauncher /></SafeBoundary><SafeBoundary name="whatsapp"><WhatsappLauncher /></SafeBoundary><SafeBoundary name="educatia"><EducatiaLauncher /></SafeBoundary><SafeBoundary name="meta"><MetaPixel /></SafeBoundary><SafeBoundary name="google"><GoogleTag /></SafeBoundary></AccountProvider>
     </QueryClientProvider>
   );
 }

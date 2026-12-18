@@ -16,6 +16,8 @@ export default defineConfig(({ command, mode }) => {
   return {
     define,
     css: { transformer: "lightningcss" },
+    // Compatibilidad con iPhone desde iOS 15 (Safari 15), incluido el navegador interno de WhatsApp.
+    build: { target: ["es2020", "safari15", "ios15", "chrome100", "firefox100", "edge100"], cssTarget: ["safari15", "ios15", "chrome100"] },
     resolve: {
       alias: { "@": `${process.cwd()}/src` },
       dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],

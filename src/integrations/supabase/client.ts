@@ -67,7 +67,7 @@ function createSupabaseClient() {
       fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
     },
     auth: {
-      storage: typeof window === 'undefined' ? undefined : window.localStorage,
+      storage: typeof window === 'undefined' ? undefined : safeStorage(),
       persistSession: true,
       autoRefreshToken: true,
     },
@@ -91,3 +91,14 @@ export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>,
   },
 });
 
+// Navegadores internos (WhatsApp, Instagram) pueden bloquear localStorage: se usa memoria como respaldo.
+function safeStorage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> {
+  const memory = new Map<string, string>();
+  let store: Storage | null = null;
+  try { const s = window.localStorage; const k = '__edx_prueba__'; s.setItem(k, '1'); s.removeItem(k); store = s; } catch { store = null; }
+  return {
+    getItem: (k) => { try { return store ? store.getItem(k) : memory.get(k) ?? null; } catch { return memory.get(k) ?? null; } },
+    setItem: (k, v) => { try { if (store) store.setItem(k, v); else memory.set(k, v); } catch { memory.set(k, v); } },
+    removeItem: (k) => { try { if (store) store.removeItem(k); else memory.delete(k); } catch { memory.delete(k); } },
+  };
+}
