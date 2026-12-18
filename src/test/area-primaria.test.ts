@@ -20,7 +20,7 @@ describe("prueba por área Primaria (ingreso)", () => {
     for (const q of area.questions) {
       // Regla de extensión para simulacros en línea (18 dic 2026).
       const ctx = q.context ?? "";
-      const limit = /«|\(1\)/.test(ctx) ? 90 : q.figure ? 80 : 60;
+      const limit = ctx.includes("Afirmación:") ? 60 : /«|\(1\)/.test(ctx) ? 90 : q.figure ? 80 : 60;
       expect(words(ctx), q.id).toBeGreaterThanOrEqual(25);
       expect(words(ctx), q.id).toBeLessThanOrEqual(limit);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
