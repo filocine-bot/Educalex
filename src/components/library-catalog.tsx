@@ -23,7 +23,7 @@ function DocumentDetail({ doc, open, onToggle }: { doc: LibraryDoc; open: boolea
         <section><h3>Puntos clave</h3><ul>{notes.points.map(point => <li key={point}>{point}</li>)}</ul></section>
         <section><h3>Aplicación pedagógica</h3><p>{notes.application}</p></section>
         <section><h3>Estudio relacionado</h3><div className="library-related">{doc.related.map(to => <Button asChild variant="outline" key={to}><Link to={to}><BookOpen aria-hidden="true" />{getPage(to)?.title ?? to}</Link></Button>)}</div></section>
-        <section className="library-verification"><h3>Fuente</h3><Verification doc={doc} /><p>{doc.notas}</p></section>
+        <section className="library-verification"><h3>Fuente</h3><Verification doc={doc} /><p>{doc.notas}{doc.notaEnlace && <> <a href={doc.notaEnlace.url} target="_blank" rel="noopener noreferrer">{doc.notaEnlace.label}</a></>}</p></section>
       </details>
       <Button variant="outline" onClick={onToggle}>Cerrar resumen</Button>
     </section>}

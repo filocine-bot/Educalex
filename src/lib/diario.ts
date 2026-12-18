@@ -15,10 +15,10 @@ export type DiarioPost = {
 
 export const DIARIO_POSTS: DiarioPost[] = [
   { id: "oferta-31211-vacantes", date: "19 nov. 2026", isoDate: "2026-11-19", category: "Concurso docente", type: "Noticia",
-    title: "Concurso docente 2026: 31.211 vacantes, según la CNSC al 19 de noviembre de 2026",
+    title: "Concurso docente 2026: 31.211 vacantes, según la CNSC al 1 de diciembre de 2026",
     summary: "El Acuerdo 325 del 19 de noviembre de 2026 modifica el Acuerdo 303 del 21 de octubre, a solicitud de Riohacha y Malambo.",
     body: ["La oferta pasa de 31.163 a 31.211 vacantes.", "Consulta la OPEC de tu entidad territorial en SIMO antes de inscribirte."],
-    source: { name: "CNSC · Ajuste de la OPEC (19 nov. 2026)", url: "https://www.cnsc.gov.co/node/70662" }, program: "ingreso-docente",
+    source: { name: "CNSC · Noticia del 1 de diciembre de 2026", url: "https://www.cnsc.gov.co/inscripciones-abiertas-proceso-de-seleccion-docentes-y-directivos-docentes-2026-para-personas-con" }, program: "ingreso-docente",
     cta: "Prepárate para la prueba eliminatoria con simulacros por componentes." },
   { id: "puntaje-minimo-eliminatoria", date: "Vigente", isoDate: "2016-12-07", category: "Concurso docente", type: "Explicación normativa",
     title: "¿Cuál es el puntaje mínimo de la prueba eliminatoria?",
