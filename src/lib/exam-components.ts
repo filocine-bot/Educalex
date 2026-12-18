@@ -22,7 +22,7 @@ import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
-import { ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
+import { ingresoGeneralesCuantitativo, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 
 
 const all = (bank: Parameters<typeof levelsFor>[0]) => levelsFor(bank).flatMap(l => l.questions);
@@ -40,7 +40,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
     { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : [])], /^Lectura crítica$/) },
-    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick(nucleo, /^Razonamiento cuantitativo$/) },
+    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : [])], /^Razonamiento cuantitativo$/) },
     { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Liderazgo, ética, trabajo en equipo y ciudadanía.", questions: pick(nucleo, /^Blandas/) },
   ];
   const propio: Record<SimulationProfile, ExamComponent[]> = {

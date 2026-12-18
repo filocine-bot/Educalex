@@ -4,8 +4,9 @@ import { examComponents } from "@/lib/exam-components";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-describe("ingreso docente: lectura crítica en un bloque de 25", () => {
-  const lc = examComponents("ingreso-docente").find(c => c.id === "lectura")!;
+for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80]] as const)
+describe(`ingreso docente: ${id} en un bloque de 25`, () => {
+  const lc = examComponents("ingreso-docente").find(c => c.id === id)!;
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
     expect(lc.questions).toHaveLength(25);
     expect(new Set(lc.questions.map(q => q.id)).size).toBe(25);
@@ -13,7 +14,7 @@ describe("ingreso docente: lectura crítica en un bloque de 25", () => {
   });
   it("cumple la regla de extensión", () => {
     for (const q of lc.questions) {
-      expect(words(q.context ?? ""), q.id).toBeLessThanOrEqual(90);
+      expect(words(q.context ?? ""), q.id).toBeLessThanOrEqual(lim);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
       const w = q.options.map(words);
       expect(Math.min(...w), q.id).toBeGreaterThanOrEqual(8);
