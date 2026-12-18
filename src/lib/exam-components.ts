@@ -31,8 +31,9 @@ const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0
 /** Componentes de la prueba por cargo (Anexo Técnico 2026, numeral 2.1; ascenso: Resolución MEN 018987 de 2025). */
 export function examComponents(profile: SimulationProfile): ExamComponent[] {
   // Rector y Coordinador suman sus preguntas propias de contexto directivo a los componentes comunes y a gestión académica.
+  // La prueba gratis de cada cargo (18 dic 2026) incluye lectura crítica, razonamiento y comportamentales: van a los componentes comunes.
   const extra = profile === "rector" ? [...rectorPropias2026, ...rectorBanco2026] : profile === "coordinador" ? coordinadorPropias2026 : [];
-  const nucleo = [...extra.filter(q => /^(Lectura crítica|Razonamiento cuantitativo)$/.test(q.competency)), ...extra.filter(q => q.competency === "Competencias blandas").map(q => ({ ...q, competency: (profile === "rector" ? "Blandas · liderazgo directivo" : "Blandas · liderazgo y convivencia") })), ...all("nucleo-comun")];
+  const nucleo = [...extra.filter(q => /^(Lectura crítica|Razonamiento cuantitativo)$/.test(q.competency)), ...extra.filter(q => q.competency === "Competencias blandas").map(q => ({ ...q, competency: (profile === "rector" ? "Blandas · liderazgo directivo" : "Blandas · liderazgo y convivencia") })), ...(profile === "ascenso-reubicacion" ? [] : all(profile).filter(q => /^(Lectura crítica|Razonamiento cuantitativo|Blandas)/.test(q.competency))), ...all("nucleo-comun")];
   const own = [...all(profile), ...extra.filter(q => q.competency === "Gestión académica"), ...(profile === "ascenso-reubicacion" ? ascensoNuevas2026 : []), ...complementos2026.filter(c => c.profile === profile).map(c => c.question), ...(profile === "rector" ? rectorBanco2026.filter(q => !/^(Lectura crítica|Razonamiento cuantitativo|Competencias blandas|Gestión académica)$/.test(q.competency)) : [])];
   const pick = (qs: PracticeQuestion[], re: RegExp) => byLevel(qs.filter(q => re.test(q.competency)));
   const comunes: ExamComponent[] = [

@@ -26,6 +26,6 @@ export function blocksOf(c: ExamComponent): Block[] {
     out.push({ id: `${c.id}-${n}`, label: name ? `Bloque ${n}: ${name}` : `Bloque ${n}`, from: i + 1, to: Math.min(i + size, c.questions.length), questions: c.questions.slice(i, i + size) });
   }
   const last = out[out.length - 1], prev = out[out.length - 2];
-  if (last && prev && last.questions.length < 5) { prev.questions.push(...last.questions); prev.to = last.to; out.pop(); }
+  if (last && prev && last.questions.length < 10) { prev.questions.push(...last.questions); prev.to = last.to; out.pop(); }
   return out;
 }

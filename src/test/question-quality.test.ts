@@ -40,9 +40,12 @@ describe.each(Object.entries(banks))("calidad del banco %s", (_, qs) => {
     }
     expect(longest / qs.length).toBeLessThanOrEqual(0.4);
   });
+  // Desde el 18 dic 2026 el nivel 1 es la prueba gratis, con situaciones problema de dificultad mezclada (regla de contextos de Enadis):
+  // se exige un contexto extenso en ese nivel y la progresión se mide de 2 a 4.
   it("los contextos se vuelven más exigentes al subir de nivel", () => {
     const byLevel = [1, 2, 3, 4].map(l => avg(qs.filter(q => q.level === l).map(q => q.context!.length)));
-    for (let i = 1; i < 4; i++) expect(byLevel[i]!).toBeGreaterThanOrEqual(byLevel[i - 1]! * 0.97);
+    for (let i = 2; i < 4; i++) expect(byLevel[i]!).toBeGreaterThanOrEqual(byLevel[i - 1]! * 0.97);
+    for (const q of qs.filter(x => x.level === 1)) expect(q.context!.split(/\s+/).length, q.id).toBeGreaterThanOrEqual(45);
   });
 });
 
@@ -86,6 +89,6 @@ describe.each([["ingreso-docente", ingresoDocenteAmpliacion], ["coordinador", co
   });
   it("los contextos se vuelven más exigentes al subir de nivel", () => {
     const byLevel = [1, 2, 3, 4].map(l => avg(all.filter(q => q.level === l).map(q => q.context!.length)));
-    for (let i = 1; i < 4; i++) expect(byLevel[i]!).toBeGreaterThanOrEqual(byLevel[i - 1]! * 0.97);
+    for (let i = 2; i < 4; i++) expect(byLevel[i]!).toBeGreaterThanOrEqual(byLevel[i - 1]! * 0.97);
   });
 });
