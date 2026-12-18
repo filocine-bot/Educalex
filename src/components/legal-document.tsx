@@ -1,10 +1,10 @@
 import type { LegalSection } from "@/lib/legal-content";
 import { LEGAL_VERSION_LABEL, legalPending } from "@/lib/legal-content";
 
-export function LegalDocument({ intro, sections }: { intro: string; sections: LegalSection[] }) {
+export function LegalDocument({ intro, sections, updated }: { intro: string; sections: LegalSection[]; updated?: string }) {
   return (
     <article className="max-w-3xl space-y-6">
-      <p className="text-sm text-muted-foreground">Vigente desde el {LEGAL_VERSION_LABEL}.</p>
+      <p className="text-sm text-muted-foreground">Vigente desde el {LEGAL_VERSION_LABEL}.{updated && <><br />Última actualización: {updated}.</>}</p>
       {legalPending && (
         <p role="note" className="mod-notice">Borrador en revisión: algunos datos de contacto están pendientes de confirmación.</p>
       )}
