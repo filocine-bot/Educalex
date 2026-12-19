@@ -11,7 +11,7 @@ import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
 import { ingresoMatematicas } from "@/lib/bank-v3/areas/ingreso-matematicas";
-import { ingresoSociales100 } from "@/lib/bank-v3/areas/ingreso-sociales-100";
+import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130 } from "@/lib/bank-v3/areas/ingreso-sociales-130";
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
 import { ingresoNaturales } from "@/lib/bank-v3/areas/ingreso-naturales";
 import { ingresoIngles } from "@/lib/bank-v3/areas/ingreso-ingles";
@@ -41,10 +41,9 @@ const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0
 /** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
 const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
   matematicas: [["Pensamiento numérico y métrico", /numérico|métrico/], ["Pensamiento espacial y variacional", /espacial|variacional/], ["Pensamiento aleatorio, procesos y evaluación", /aleatorio|procesos|evaluación/]],
-  lengua: [["Comprensión, literatura y semiótica", /Literatura|Semiótica/], ["Producción textual, gramática y argumentación", /Tipología|Gramática|Argumentación/], ["Lingüística y didáctica de la lengua", /Lingüística|Didáctica/]],
-  naturales: [["Entorno vivo (biología)", /biología/], ["Procesos químicos", /químicos/], ["Procesos físicos", /físicos/], ["CTS, ambiente y didáctica", /CTS|Didáctica/]],
-  ingles: [["Avisos e imágenes con humor gráfico", /Imagen|Caricatura/], ["Textos continuos", /^Texto continuo/], ["Textos discontinuos y casos de aula", /discontinuo|ELT/]],
-  sociales: [["Pensamiento histórico", /histórico/], ["Espacio, territorio y ambiente", /Espacio/], ["Ético-político y económico", /Ético/], ["Conflicto, memoria, fuentes y método", /Conflicto|Fuentes/], ["Didáctica y evaluación", /Didáctica|Evaluación/]],
+  lengua: [["Literatura, semiótica y lingüística", /Literatura|Semiótica|Lingüística/], ["Producción textual, argumentación y didáctica", /./]],
+  naturales: [["Entorno vivo y procesos químicos", /biología|químicos/], ["Procesos físicos, CTS y didáctica", /./]],
+  ingles: [["Avisos, imágenes y textos discontinuos", /Imagen|Caricatura|discontinuo/], ["Textos continuos y casos de aula", /./]],
   "educacion-fisica": [["Competencia motriz", /^Motriz/], ["Actividad física, salud y expresión corporal", /Actividad física|Expresiva|Axiológica/], ["Didáctica, evaluación e inclusión", /./]],
   preescolar: [["Desarrollo infantil y pensamiento matemático", /Desarrollo|Pensamiento matemático/], ["Actividades rectoras y lenguaje", /Juego|Arte|Literatura|Exploración/], ["Currículo, evaluación e inclusión", /Currículo|Evaluación|Inclusión/], ["Familia, transiciones y protección", /./]],
   primaria: [["Matemáticas", /^Matemáticas/], ["Lengua castellana", /^Lengua/], ["Ciencias naturales y tecnología", /^Ciencias naturales|Tecnología/], ["Sociales, ciudadanía, inglés y artística", /./]],
@@ -168,7 +167,7 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
     { id: "lengua", group: "areas", title: "Lengua castellana", what: "Lingüística, gramática textual, producción escrita, literatura, medios, argumentación y didáctica.", questions: byLevel(ingresoLengua), basis: "competencias de Lectura Crítica del ICFES, Lineamientos de Lengua Castellana (1998) y Estándares del MEN (2006)" },
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Biología, química, física, ciencia-tecnología-sociedad, educación ambiental y didáctica de las ciencias.", questions: byLevel(ingresoNaturales), basis: "competencias de Ciencias Naturales del ICFES, Lineamientos (1998) y Estándares del MEN (2006)" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Competencia lingüística, pragmática y sociolingüística, y didáctica del inglés. Preguntas en inglés.", questions: byLevel(ingresoIngles), basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006) y Lineamientos de Idiomas Extranjeros (1999)" },
-    { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Pensamiento histórico, espacio y territorio, Constitución, economía, conflicto y paz, fuentes, y didáctica y evaluación del área.", questions: ingresoSociales100, blockSize: 25, blockNames: ["Bloque 1", "Bloque 2", "Bloque 3", "Bloque 4"], basis: "Estándares Básicos de Competencias en Ciencias Sociales (MEN, 2006), Lineamientos Curriculares de Ciencias Sociales (MEN, 2026) y competencias de Sociales y Ciudadanas del ICFES" },
+    { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Prueba gratis y carpetas por competencia: lectura crítica, razonamiento cuantitativo, pensamiento social, interpretación y análisis de perspectivas, pensamiento reflexivo y sistémico, planeación y didáctica, evaluación formativa, inclusión y ruralidad, y competencias comportamentales.", questions: ingresoSociales130, blockNames: SOCIALES_BLOQUES, blockSizes: SOCIALES_TAMANOS, basis: "marco de referencia de Sociales y Ciudadanas Saber 11 (Icfes, 2019), Estándares Básicos de Competencias en Ciencias Sociales (MEN, 2006), Lineamientos Curriculares de Ciencias Sociales (MEN, 2026) y Resolución MEN 3842 de 2022" },
     { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ingresoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
     { id: "preescolar", group: "areas", title: "Preescolar", what: "Saberes disciplinares de educación inicial y preescolar: desarrollo infantil, actividades rectoras, lenguaje, pensamiento matemático, currículo, evaluación, inclusión, familia, transiciones y protección.", questions: preescolarDisciplinar, blockSize: 25, blockNames: ["Desarrollo infantil, fundamentos y pensamiento matemático", "Actividades rectoras y lenguaje", "Currículo, planeación, evaluación e inclusión", "Familia, transiciones, contexto y protección"], basis: "Ley 115 de 1994, Decreto 2247 de 1997, Ley 1804 de 2016, Decreto 1421 de 2017, Bases Curriculares para la Educación Inicial y Preescolar (MEN, 2017) y DBA de Transición" },
     { id: "primaria", group: "areas", title: "Primaria", what: "Saberes disciplinares de básica primaria (1.° a 5.°): los cinco pensamientos matemáticos, lengua castellana, ciencias naturales y tecnología, ciencias sociales, competencias ciudadanas, inglés y educación artística, con situaciones problema, tablas, gráficas y preguntas de afirmación-razón.", questions: primariaDisciplinar, blockSize: 25, blockNames: ["Matemáticas", "Lengua castellana", "Ciencias naturales y tecnología", "Sociales, ciudadanía, inglés y otras áreas"], basis: "Estándares Básicos de Competencias (MEN, 2006), DBA, Lineamientos curriculares, Guías 6, 22 y 30 del MEN y marcos de referencia Saber 3.°, 5.° y 9.° del Icfes" },
@@ -184,5 +183,7 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   ],
   coordinador: [],
   rector: [],
-};AREA_TESTS["ingreso-docente"] = AREA_TESTS["ingreso-docente"].map(conCarpetas);
+};/** Orden original de cada área (las pruebas de contenido lo usan); en el sitio se muestran por carpetas. */
+export const AREA_TESTS_BASE_INGRESO: ExamComponent[] = AREA_TESTS["ingreso-docente"];
+AREA_TESTS["ingreso-docente"] = AREA_TESTS["ingreso-docente"].map(conCarpetas);
 

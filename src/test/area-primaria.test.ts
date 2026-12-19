@@ -1,12 +1,12 @@
 // Primaria · saberes disciplinares: 100 preguntas en 4 bloques de 25, con la regla de construcción de contextos de Enadis (18 dic 2026).
 import { describe, expect, it } from "vitest";
-import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
+import { AREA_TESTS, blocksOf, examComponents, AREA_TESTS_BASE_INGRESO } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Primaria (ingreso)", () => {
-  const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "primaria")!;
+  const area = AREA_TESTS_BASE_INGRESO.find(a => a.id === "primaria")!;
   it("tiene 100 preguntas en 4 bloques de 25 con nombre de componente", () => {
     expect(area.questions).toHaveLength(100);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([25, 25, 25, 25]);

@@ -74,6 +74,7 @@ describe("rector: banco nuevo del concurso (bloques aprobados)", () => {
 
 describe("bloques completos", () => {
   it.each(["ingreso-docente", "ascenso-reubicacion", "rector", "coordinador"] as const)("ningún bloque de %s tiene menos de 10 preguntas", profile => {
-    for (const c of examComponents(profile)) for (const b of blocksOf(c)) expect(b.questions.length, `${c.title} ${b.label}`).toBeGreaterThanOrEqual(10);
+    // Excepción aprobada por Enadis (19 dic 2026): en Ciencias sociales la carpeta «Evaluación formativa» tiene 8 preguntas.
+    for (const c of examComponents(profile)) for (const b of blocksOf(c)) expect(b.questions.length, `${c.title} ${b.label}`).toBeGreaterThanOrEqual(c.id === "sociales" && /Evaluación formativa/.test(b.label) ? 8 : 10);
   });
 });

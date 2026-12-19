@@ -1,47 +1,58 @@
-// Ciencias sociales: bloques de 25 en 4 bloques de 25, con la regla de construcción de contextos de Enadis (18 dic 2026).
+// Ciencias sociales (19 dic 2026): banco de Enadis de 130 preguntas + 10 gratis, organizado por carpetas como orientador.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
+import { carpetasOf, outlineOf } from "@/lib/public-bank-data";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Ciencias sociales (ingreso)", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "sociales")!;
-  it("tiene bloques completos de 25, ids únicos, niveles 5/12-13/7-8 y competencia declarada", () => {
-    expect(area.questions.length % 25).toBe(0);
-    expect(new Set(area.questions.map(q => q.id)).size).toBe(area.questions.length);
-    for (const b of blocksOf(area)) {
-      expect(b.questions).toHaveLength(25);
-      const n = (l: number) => b.questions.filter(q => q.level === l).length;
-      expect(n(2)).toBe(5); expect(n(3)).toBeGreaterThanOrEqual(12); expect(n(4)).toBeGreaterThanOrEqual(7);
-      for (const q of b.questions) expect(q.reference, q.id).toMatch(/Competencia evaluada: (pensamiento social|interpretación y análisis de perspectivas|pensamiento reflexivo y sistémico)/);
+  it("tiene 140 preguntas: 10 gratis y 130 en carpetas por competencia", () => {
+    expect(area.questions).toHaveLength(140);
+    expect(new Set(area.questions.map(q => q.id)).size).toBe(140);
+    const b = blocksOf(area);
+    expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
+    expect(b[0]!.questions.every(q => q.id.startsWith("soc-g-"))).toBe(true);
+    const comp = outlineOf("ingreso-docente").find(c => c.id === "sociales")!;
+    const carpetas = carpetasOf(comp)!;
+    expect(carpetas.map(c => [c.title, c.count])).toEqual([
+      ["Lectura crítica", 15], ["Razonamiento cuantitativo", 15], ["Pensamiento social", 15],
+      ["Interpretación y análisis de perspectivas", 12], ["Pensamiento reflexivo y sistémico", 13],
+      ["Planeación y didáctica del área", 12], ["Evaluación formativa", 8],
+      ["Inclusión, ruralidad y convivencia en el aula", 10], ["Competencias comportamentales", 30],
+    ]);
+    for (const bl of b.slice(1)) {
+      const base = bl.label.replace(/^Bloque \d+: /, "").replace(/ · bloque \d+$/, "");
+      for (const q of bl.questions) expect(q.competency, q.id).toContain(base);
     }
   });
-  it("situación problema, opciones homogéneas (±10 % en palabras) y fundamento con enlace", () => {
+  it("cumple la regla de construcción y cita su fundamento con enlace", () => {
+    let longest = 0;
     for (const q of area.questions) {
-      // Regla de extensión para simulacros en línea (18 dic 2026).
       const ctx = q.context ?? "";
-      const limit = ctx.includes("Afirmación:") ? 60 : /«|\(1\)/.test(ctx) ? 90 : q.figure ? 80 : 60;
-      expect(words(ctx), q.id).toBeGreaterThanOrEqual(15);
-      expect(words(ctx), q.id).toBeLessThanOrEqual(limit);
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(q.level === 1 ? 20 : 15);
+      expect(words(ctx), q.id).toBeLessThanOrEqual(/«/.test(ctx) ? 90 : q.figure ? 80 : 60);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
-      for (const o of q.options) { expect(words(o), q.id).toBeGreaterThanOrEqual(8); expect(words(o), q.id).toBeLessThanOrEqual(18); }
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
       expect(new Set(q.options).size, q.id).toBe(4);
       const w = q.options.map(words);
+      expect(Math.min(...w), q.id).toBeGreaterThanOrEqual(8);
+      expect(Math.max(...w), q.id).toBeLessThanOrEqual(18);
       expect(Math.max(...w) / Math.min(...w), q.id).toBeLessThanOrEqual(1.1);
       const l = q.options.map(o => o.length);
       const others = l.filter((_, i) => i !== q.correct);
       expect(Math.min(...others) / l[q.correct]!, q.id).toBeGreaterThanOrEqual(0.75);
       expect(l[q.correct]! / Math.max(...others), q.id).toBeLessThanOrEqual(1.15);
+      if (l[q.correct]! > Math.max(...others)) longest++;
       expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
-    for (const b of blocksOf(area)) for (const k of [0, 1, 2, 3]) expect(b.questions.filter(q => q.correct === k).length).toBeGreaterThanOrEqual(6);
+    expect(longest / area.questions.length).toBeLessThan(0.4);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "sociales" && c.group === "areas")).toBe(true);
-    expect(buildPublicBank().areaFree["ingreso-docente"]!["sociales"]).toHaveLength(10);
+    const free = buildPublicBank().areaFree["ingreso-docente"]!["sociales"]!;
+    expect(free).toHaveLength(10);
+    expect(free.every(q => q.id.startsWith("soc-g-"))).toBe(true);
   });
 });
-
-

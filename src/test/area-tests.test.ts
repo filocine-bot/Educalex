@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
+import { AREA_TESTS, blocksOf, examComponents, AREA_TESTS_BASE_INGRESO } from "@/lib/exam-components";
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 // Las áreas de 30 preguntas y 4 opciones. Educación física (40 preguntas, 3 opciones) tiene su propia prueba abajo.
-describe.each(AREA_TESTS["ingreso-docente"].filter(a => a.id !== "educacion-fisica" && a.id !== "preescolar" && a.id !== "primaria" && a.id !== "orientador" && a.id !== "sociales").map(a => [a.title, a] as const))("prueba por área %s (ingreso)", (_, area) => {
+describe.each(AREA_TESTS_BASE_INGRESO.filter(a => a.id !== "educacion-fisica" && a.id !== "preescolar" && a.id !== "primaria" && a.id !== "orientador" && a.id !== "sociales").map(a => [a.title, a] as const))("prueba por área %s (ingreso)", (_, area) => {
   it("tiene 30 preguntas, 3 bloques de 10 y estructura completa", () => {
     expect(area.questions).toHaveLength(30);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([10, 10, 10]);
@@ -34,7 +34,7 @@ describe.each(AREA_TESTS["ingreso-docente"].filter(a => a.id !== "educacion-fisi
 
 // Educación física: banco de Enadis Vargas, 40 preguntas en 10 casos de 4, con cuatro opciones (A, B, C, D).
 describe.each(["ingreso-docente", "ascenso-reubicacion"] as const)("prueba por área Educación física (%s)", profile => {
-  const area = AREA_TESTS[profile].find(a => a.id === "educacion-fisica")!;
+  const area = (profile === "ingreso-docente" ? AREA_TESTS_BASE_INGRESO : AREA_TESTS[profile]).find(a => a.id === "educacion-fisica")!;
   it("tiene 40 preguntas, 4 bloques de 10 y cuatro opciones distintas", () => {
     expect(area.questions).toHaveLength(40);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([10, 10, 10, 10]);

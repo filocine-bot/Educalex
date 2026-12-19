@@ -1,12 +1,12 @@
 // Preescolar · saberes disciplinares: 100 preguntas en 4 bloques de 25, uno por grupo de ejes del documento de Enadis.
 import { describe, expect, it } from "vitest";
-import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
+import { AREA_TESTS, blocksOf, examComponents, AREA_TESTS_BASE_INGRESO } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Preescolar (ingreso)", () => {
-  const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "preescolar")!;
+  const area = AREA_TESTS_BASE_INGRESO.find(a => a.id === "preescolar")!;
   it("tiene 100 preguntas en 4 bloques de 25 con nombre de componente", () => {
     expect(area.questions).toHaveLength(100);
     const blocks = blocksOf(area);
