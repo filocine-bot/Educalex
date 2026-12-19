@@ -62,8 +62,11 @@ describe.each(["matematicas", "lengua", "naturales", "ingles", "sociales"])("asc
 describe("rector: banco nuevo del concurso (bloques aprobados)", () => {
   it("cada pregunta nueva aparece una sola vez en los componentes de Rector", async () => {
     const { rectorBanco2026 } = await import("@/lib/bank-v3/rector-banco-2026");
+    const { RECTOR_LC_RETIRADAS, RECTOR_RC_RETIRADAS } = await import("@/lib/bank-v3/rector-generales-2026");
+    const retiradas = [...RECTOR_LC_RETIRADAS, ...RECTOR_RC_RETIRADAS];
     const ids = examComponents("rector").flatMap(c => c.questions.map(q => q.id));
-    for (const q of rectorBanco2026) expect(ids.filter(id => id === q.id), q.id).toHaveLength(1);
+    // Las preguntas básicas retiradas de los bloques de 25 se eliminaron de la página (Enadis, 18 dic 2026).
+    for (const q of rectorBanco2026) expect(ids.filter(id => id === q.id), q.id).toHaveLength(retiradas.includes(q.id) ? 0 : 1);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
