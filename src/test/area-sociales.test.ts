@@ -1,4 +1,4 @@
-// Ciencias sociales (19 dic 2026): banco de Enadis de 130 preguntas + 10 gratis, organizado por carpetas como orientador.
+// Ciencias sociales (19 dic 2026): banco de Enadis de 130 preguntas + 60 de saber específico + 10 gratis, organizado por carpetas como orientador.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -8,17 +8,17 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Ciencias sociales (ingreso)", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "sociales")!;
-  it("tiene 140 preguntas: 10 gratis y 130 en carpetas por competencia", () => {
-    expect(area.questions).toHaveLength(140);
-    expect(new Set(area.questions.map(q => q.id)).size).toBe(140);
+  it("tiene 200 preguntas: 10 gratis y 190 en carpetas por competencia", () => {
+    expect(area.questions).toHaveLength(200);
+    expect(new Set(area.questions.map(q => q.id)).size).toBe(200);
     const b = blocksOf(area);
     expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
     expect(b[0]!.questions.every(q => q.id.startsWith("soc-g-"))).toBe(true);
     const comp = outlineOf("ingreso-docente").find(c => c.id === "sociales")!;
     const carpetas = carpetasOf(comp)!;
     expect(carpetas.map(c => [c.title, c.count])).toEqual([
-      ["Lectura crítica", 15], ["Razonamiento cuantitativo", 15], ["Pensamiento social", 15],
-      ["Interpretación y análisis de perspectivas", 12], ["Pensamiento reflexivo y sistémico", 13],
+      ["Lectura crítica", 15], ["Razonamiento cuantitativo", 15], ["Pensamiento social", 35],
+      ["Interpretación y análisis de perspectivas", 32], ["Pensamiento reflexivo y sistémico", 33],
       ["Planeación y didáctica del área", 12], ["Evaluación formativa", 8],
       ["Inclusión, ruralidad y convivencia en el aula", 10], ["Competencias comportamentales", 30],
     ]);
