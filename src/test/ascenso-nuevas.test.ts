@@ -1,15 +1,32 @@
+import { ASCENSO_PRACTICA_ORDEN } from "@/lib/bank-v3/ascenso-practica-2026";
 import { describe, expect, it } from "vitest";
 import { examComponents, blocksOf } from "@/lib/exam-components";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
 
 describe("ascenso y reubicación: preguntas del 27 nov. 2026", () => {
   const comps = examComponents("ascenso-reubicacion");
-  it("Inclusión y Reflexión quedan con al menos 20 preguntas en 2 bloques", () => {
-    for (const id of ["incluir", "reflexion"]) {
-      const c = comps.find(x => x.id === id)!;
-      expect(c.questions.length).toBeGreaterThanOrEqual(20);
-      expect(blocksOf(c)).toHaveLength(2);
+  it("la prueba pedagógica tiene 100 preguntas en 4 bloques de 25 con la distribución por criterio y zona", () => {
+    const c = comps.find(x => x.id === "practica")!;
+    expect(c.questions).toHaveLength(100);
+    expect(blocksOf(c)).toHaveLength(4);
+    expect(comps.slice(0, 2).map(x => x.id)).toEqual(["practica", "carrera"]);
+    for (const b of [1, 2, 3, 4]) {
+      const ord = ASCENSO_PRACTICA_ORDEN.filter(o => o.bloque === b);
+      const qs = ord.map(o => c.questions.find(q => q.id === o.id)!);
+      expect(ord.map(o => o.criterio).sort().join("")).toBe("1111122222233333333444444");
+      expect(ord.filter(o => o.zona === "U")).toHaveLength(13);
+      for (const k of [0, 1, 2, 3]) expect(qs.filter(q => q.correct === k).length).toBeGreaterThanOrEqual(6);
+      for (const q of qs) {
+        const w = (t: string) => t.trim().split(/\s+/).length, ow = q.options.map(w);
+        expect(w(q.context!), q.id).toBeLessThanOrEqual(60);
+        expect(w(q.prompt), q.id).toBeLessThanOrEqual(25);
+        expect(Math.min(...ow), q.id).toBeGreaterThanOrEqual(8);
+        expect(Math.max(...ow), q.id).toBeLessThanOrEqual(18);
+        expect(Math.max(...ow) / Math.min(...ow), q.id).toBeLessThanOrEqual(1.1);
+      }
     }
+    const lv = c.questions.map(q => q.level);
+    expect([2, 3, 4].map(l => lv.filter(x => x === l).length)).toEqual([20, 50, 30]);
   });
   it("ids únicos en todo el perfil", () => {
     const ids = comps.flatMap(c => c.questions.map(q => q.id));

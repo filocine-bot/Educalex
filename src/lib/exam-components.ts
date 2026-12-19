@@ -23,6 +23,7 @@ import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
 import { ingresoGeneralesCuantitativo, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
+import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
 
 
 const all = (bank: Parameters<typeof levelsFor>[0]) => levelsFor(bank).flatMap(l => l.questions);
@@ -61,11 +62,13 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
       { id: "administrativa", group: "pedagogicas", title: "Gestión administrativa y financiera", what: "Fondo de Servicios Educativos, presupuesto y talento humano.", questions: pick(own, /^(Gestión financiera y talento humano|Gestión institucional)$/) },
       { id: "convivencia", group: "pedagogicas", title: "Gestión académica y convivencia", what: "Gestión académica, evaluación, convivencia escolar y acompañamiento institucional.", questions: pick(own, /^(Gestión académica|Convivencia escolar)$/) },
     ],
+    // Ascenso (Enadis, 18 dic 2026): 100 preguntas en 4 bloques de 25 (5 contexto, 6 reflexión y planeación, 8 praxis, 6 ambiente).
+    // La competencia de cada pregunta se muestra como su criterio, así el resultado agrupa los temas por criterio.
     "ascenso-reubicacion": [
-      { id: "practica", group: "pedagogicas", title: "Práctica pedagógica", what: "Planeación, praxis y ambiente de aula.", questions: pick(own, /^Práctica pedagógica$/) },
-      { id: "evaluar", group: "pedagogicas", title: "Evaluación formativa", what: "Evaluación de los aprendizajes y retroalimentación.", questions: pick(own, /^Evaluación formativa$/) },
-      { id: "reflexion", group: "pedagogicas", title: "Reflexión docente", what: "Contexto de la práctica y reflexión sobre el desempeño.", questions: pick(own, /^Reflexión docente$/) },
-      { id: "incluir", group: "pedagogicas", title: "Inclusión y diversidad", what: "Atención a la diversidad en el aula.", questions: pick(own, /^Inclusión y diversidad$/) },
+      { id: "practica", group: "pedagogicas", title: "Prueba pedagógica: 4 criterios", what: "Contexto de la práctica, reflexión y planeación, praxis pedagógica y ambiente en el aula, en 4 bloques de 25.", questions: (() => {
+        const byId = new Map([...own, ...ascensoPractica2026].map(q => [q.id, q] as const));
+        return ASCENSO_PRACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: ASCENSO_CRITERIOS[o.criterio] }));
+      })(), blockSize: 25, blockNames: ["Simulacro 1", "Simulacro 2", "Simulacro 3", "Simulacro 4"] },
       { id: "carrera", group: "pedagogicas", title: "Carrera y proceso", what: "Escalafón, requisitos e instrumentos del proceso.", questions: pick(own, /^Carrera y proceso$/) },
     ],
   };
