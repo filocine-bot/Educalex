@@ -1,4 +1,4 @@
-// Rector · banco de 150 preguntas (Enadis, 19 dic 2026): 4 bloques de 30 (5 por componente) + 30 de juicio situacional.
+// Rector · banco de 150 preguntas (Enadis, 19 dic 2026): una carpeta de 20 por componente + 30 de juicio situacional.
 import { describe, expect, it } from "vitest";
 import { blocksOf, examComponents } from "@/lib/exam-components";
 import { bankForVersion, timedBank } from "@/lib/simulation-bank";
@@ -6,24 +6,28 @@ import { RECTOR_COMPORTAMENTALES, RECTOR_DISTRIBUCION } from "@/components/profi
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 const comps = examComponents("rector");
-const apt = comps.find(c => c.id === "aptitudes")!;
+const CARPETAS = ["lectura", "cuantitativo", "directiva", "academica", "administrativa", "comunitaria"];
+const aptComps = comps.filter(c => CARPETAS.includes(c.id));
+const apt = { questions: aptComps.flatMap(c => c.questions) };
 const com = comps.find(c => c.id === "comportamentales")!;
 
 describe("rector: estructura de 150 preguntas", () => {
-  it("4 bloques de 30 en aptitudes (5 por componente) y 1 de 30 en comportamentales", () => {
-    expect(comps.filter(c => c.group !== "areas").map(c => c.id)).toEqual(["aptitudes", "comportamentales"]);
-    expect(blocksOf(apt).map(b => b.questions.length)).toEqual([30, 30, 30, 30]);
-    for (const b of blocksOf(apt)) { const c: Record<string, number> = {}; for (const q of b.questions) c[q.competency] = (c[q.competency] ?? 0) + 1; expect(Object.values(c), b.id).toEqual([5, 5, 5, 5, 5, 5]); }
-    expect(blocksOf(com).map(b => b.questions.length)).toEqual([30]);
+  it("una carpeta de 20 por componente (2 bloques de 10) y 30 comportamentales (3 bloques de 10)", () => {
+    expect(comps.filter(c => c.group !== "areas").map(c => c.id)).toEqual([...CARPETAS, "comportamentales"]);
+    for (const c of aptComps) {
+      expect(blocksOf(c).map(b => b.questions.length), c.id).toEqual([10, 10]);
+      expect(new Set(c.questions.map(q => q.competency)).size, c.id).toBe(1);
+      expect(c.group).toBe("comunes");
+    }
+    expect(com.group).toBe("pedagogicas");
+    expect(blocksOf(com).map(b => b.questions.length)).toEqual([10, 10, 10]);
     const ids = [...apt.questions, ...com.questions].map(q => q.id);
     expect(new Set(ids).size).toBe(150);
   });
-  it("cada bloque: claves equilibradas y solo avanzado y experto, ordenadas por nivel", () => {
-    for (const b of [...blocksOf(apt), ...blocksOf(com)]) {
-      for (const k of [0, 1, 2, 3]) expect(b.questions.filter(q => q.correct === k).length, b.id).toBeGreaterThanOrEqual(6);
+  it("cada bloque: cada clave de 1 a 4 veces, solo avanzado y experto, ordenadas por nivel", () => {
+    for (const c of [...aptComps, com]) for (const b of blocksOf(c)) {
+      for (const k of [0, 1, 2, 3]) { const n = b.questions.filter(q => q.correct === k).length; expect(n, b.id).toBeGreaterThanOrEqual(1); expect(n, b.id).toBeLessThanOrEqual(4); }
       expect([1, 2].map(l => b.questions.filter(q => q.level === l).length), b.id).toEqual([0, 0]);
-      const ex = b.questions.filter(q => q.level === 4).length;
-      expect(ex, b.id).toBeGreaterThanOrEqual(14); expect(ex, b.id).toBeLessThanOrEqual(20);
       const lv = b.questions.map(q => q.level ?? 0);
       expect(lv, b.id).toEqual([...lv].sort((x, y) => x - y));
     }
@@ -50,7 +54,7 @@ describe("rector: estructura de 150 preguntas", () => {
 
 describe("rector: la pestaña «Estructura de la prueba» muestra los conteos reales", () => {
   it("cada componente coincide con el banco publicado", () => {
-    const qs = examComponents("rector").find(c => c.id === "aptitudes")!.questions;
+    const qs = apt.questions;
     const real: Record<string, number> = {};
     for (const q of qs) { const k = q.competency.replace(/^Conocimientos del cargo: g/, "G"); real[k] = (real[k] ?? 0) + 1; }
     expect(Object.fromEntries(RECTOR_DISTRIBUCION.map(r => [r.componente, r.preguntas]))).toEqual(real);

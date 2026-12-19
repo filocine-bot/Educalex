@@ -5,7 +5,7 @@ export * from "@/lib/exam-labels";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
 import { rectorPropias2026 } from "@/lib/bank-v3/rector-propias-2026";
 import { rectorBanco2026 } from "@/lib/bank-v3/rector-banco-2026";
-import { rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
+import { RECTOR_CARPETAS_ORDEN, rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
@@ -100,11 +100,21 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
       { id: "carrera", group: "pedagogicas", title: "Carrera y proceso", what: "Escalafón, requisitos e instrumentos del proceso.", questions: pick(own, /^Carrera y proceso$/) },
     ],
   };
-  // Rector (Enadis, 19 dic 2026): 4 bloques de 30 (5 por componente) de la prueba de aptitudes y competencias básicas + 30 de juicio situacional.
+  // Rector (Enadis, 19 dic 2026): 6 carpetas de 20 (una por componente) de la prueba de aptitudes y competencias básicas + 30 de juicio situacional.
+  // Rector (19 dic 2026, Enadis): una carpeta por componente, con su nombre, bajo el título general de la prueba.
+  const byId100 = new Map([...rector100Aptitudes, ...rector100Comportamentales].map(q => [q.id, q] as const));
+  const rectorCarpeta = (competency: string) => (RECTOR_CARPETAS_ORDEN[competency] ?? []).map(id => byId100.get(id)!).filter(Boolean);
+  const rectorComp = (id: string, title: string, competency: string, what: string): ExamComponent => ({ id, group: "comunes", title, what, questions: rectorCarpeta(competency), blockSize: 10, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" });
   const rector100: ExamComponent[] = [
-    { id: "aptitudes", group: "comunes", title: "Prueba de aptitudes y competencias básicas", what: "Lectura crítica, razonamiento cuantitativo y conocimientos del cargo en las cuatro áreas de gestión (directiva, académica, administrativa y financiera, y comunitaria), 120 preguntas (20 por componente) en 4 bloques de 30 con 5 de cada componente.", questions: rector100Aptitudes, blockSize: 30, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" },
-    { id: "comportamentales", group: "comunes", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, manejo de conflictos, ética y orientación al logro.", questions: rector100Comportamentales, blockSize: 30, basis: "competencias comportamentales del directivo docente (Resolución MEN 003842 de 2022) y protocolo de entrevista anunciado por el MEN (2026)" },
+    rectorComp("lectura", "Lectura crítica", "Lectura crítica", "Comprender, interpretar y evaluar textos del contexto escolar: informes, columnas, discursos y documentos institucionales."),
+    rectorComp("cuantitativo", "Razonamiento cuantitativo", "Razonamiento cuantitativo", "Tasas, porcentajes, promedios, tablas y gráficas para decidir con datos de la institución."),
+    rectorComp("directiva", "Gestión directiva", "Conocimientos del cargo: gestión directiva", "Gobierno escolar, PEI, plan de mejoramiento, liderazgo y clima institucional."),
+    rectorComp("academica", "Gestión académica", "Conocimientos del cargo: gestión académica", "Currículo, evaluación y promoción (SIEE), inclusión y prácticas pedagógicas."),
+    rectorComp("administrativa", "Gestión administrativa y financiera", "Conocimientos del cargo: gestión administrativa y financiera", "Fondo de Servicios Educativos, talento humano, matrícula y apoyo a la gestión."),
+    rectorComp("comunitaria", "Gestión comunitaria", "Conocimientos del cargo: gestión comunitaria", "Convivencia escolar, rutas de protección, familias, participación y relación con el entorno."),
+    { id: "comportamentales", group: "pedagogicas", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, manejo de conflictos, ética y orientación al logro.", questions: rectorCarpeta("Competencias comportamentales: juicio situacional"), blockSize: 10, basis: "competencias comportamentales del directivo docente (Guía 31 del MEN) y protocolo de entrevista anunciado por el MEN (2026)" },
   ];
+
   if (profile === "rector") return [...rector100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
   return [...(profile === "ascenso-reubicacion" ? [] : comunes), ...propio[profile], ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
 }

@@ -99,7 +99,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <thead><tr><th scope="col">Componente</th><th scope="col">Preguntas</th></tr></thead>
         <tbody>
           {RECTOR_DISTRIBUCION.map(r => <tr key={r.componente}><td>{r.componente}</td><td>{r.preguntas}</td></tr>)}
-          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (4 bloques de 30)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
+          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (6 carpetas de 20)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
           <tr><td>Competencias comportamentales: juicio situacional</td><td>{RECTOR_COMPORTAMENTALES}</td></tr>
           <tr className="is-total"><th scope="row">Total</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0) + RECTOR_COMPORTAMENTALES}</td></tr>
         </tbody>
