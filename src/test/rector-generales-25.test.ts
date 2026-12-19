@@ -37,3 +37,13 @@ describe("rector: bloques pedagógicos", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+describe("rector: lectura y cuantitativo sin preguntas básicas", () => {
+  const comps = examComponents("rector");
+  it("cada bloque reparte niveles 20/50/30 (sin nivel básico)", () => {
+    for (const id of ["lectura", "cuantitativo"]) {
+      const c = comps.find(x => x.id === id)!;
+      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 5, 13, 7]);
+    }
+  });
+});

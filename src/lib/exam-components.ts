@@ -22,7 +22,7 @@ import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
-import { RECTOR_DIDACTICA_ORDEN, RECTOR_EVALUACION_ORDEN } from "@/lib/bank-v3/rector-generales-2026";
+import { RECTOR_DIDACTICA_ORDEN, RECTOR_EVALUACION_ORDEN, RECTOR_LC_RETIRADAS, RECTOR_RC_RETIRADAS, rectorGeneralesCuantitativo, rectorGeneralesLectura } from "@/lib/bank-v3/rector-generales-2026";
 import { COORDINADOR_DIDACTICA_ORDEN, COORDINADOR_EVALUACION_ORDEN } from "@/lib/bank-v3/coordinador-generales-2026";
 import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
@@ -45,8 +45,10 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const pick = (qs: PracticeQuestion[], re: RegExp) => byLevel(qs.filter(q => re.test(q.competency)));
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
-    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)) : [])], /^Lectura crítica$/) },
-    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)) : [])], /^Razonamiento cuantitativo$/).filter(q => !(profile === "rector" && q.id === "nc-lc-3")) },
+    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)) : profile === "rector" ? rectorGeneralesLectura : [])], /^Lectura crítica$/).filter(q => !(profile === "rector" && RECTOR_LC_RETIRADAS.includes(q.id))) },
+    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)) : profile === "rector" ? rectorGeneralesCuantitativo : [])], /^Razonamiento cuantitativo$/).filter(q => !(profile === "rector" && (q.id === "nc-lc-3" || RECTOR_RC_RETIRADAS.includes(q.id)))) },
+    // Rector (18 dic 2026): las preguntas básicas retiradas de los bloques de 25 quedan como repaso.
+    ...(profile === "rector" ? [{ id: "repaso", group: "comunes" as const, title: "Repaso básico de lectura y cuantitativo", what: "Preguntas de nivel básico e intermedio para calentar antes de los bloques.", questions: [...pick(nucleo, /^Lectura crítica$/).filter(q => RECTOR_LC_RETIRADAS.includes(q.id)), ...pick(nucleo, /^Razonamiento cuantitativo$/).filter(q => RECTOR_RC_RETIRADAS.includes(q.id))] }] : []),
     { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Liderazgo, ética, trabajo en equipo y ciudadanía.", questions: pick(nucleo, /^Blandas/) },
   ];
   const propio: Record<SimulationProfile, ExamComponent[]> = {
