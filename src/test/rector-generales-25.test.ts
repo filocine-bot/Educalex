@@ -1,6 +1,7 @@
 // Rector · banco de 130 preguntas (archivo de Enadis, 19 dic 2026): 4 bloques de 25 + 30 de juicio situacional.
 import { describe, expect, it } from "vitest";
 import { blocksOf, examComponents } from "@/lib/exam-components";
+import { RECTOR_COMPORTAMENTALES, RECTOR_DISTRIBUCION } from "@/components/profile-structure";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 const comps = examComponents("rector");
@@ -42,5 +43,15 @@ describe("rector: estructura de 130 preguntas", () => {
       expect(ctx, q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
     }
     expect(longest / 130).toBeLessThan(0.4);
+  });
+});
+
+describe("rector: la pestaña «Estructura de la prueba» muestra los conteos reales", () => {
+  it("cada componente coincide con el banco publicado", () => {
+    const qs = examComponents("rector").find(c => c.id === "aptitudes")!.questions;
+    const real: Record<string, number> = {};
+    for (const q of qs) { const k = q.competency.replace(/^Conocimientos del cargo: g/, "G"); real[k] = (real[k] ?? 0) + 1; }
+    expect(Object.fromEntries(RECTOR_DISTRIBUCION.map(r => [r.componente, r.preguntas]))).toEqual(real);
+    expect(examComponents("rector").find(c => c.id === "comportamentales")!.questions).toHaveLength(RECTOR_COMPORTAMENTALES);
   });
 });

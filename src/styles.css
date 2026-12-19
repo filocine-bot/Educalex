@@ -2192,6 +2192,13 @@ html { scroll-padding-top: 170px; }
 .pst-pending h3 svg,.pst-block h3 svg{width:1.15rem;height:1.15rem;color:#8a6a00}
 .pst-block h3 small{font:600 .78rem Inter,sans-serif;color:#6b7280}
 .pst-pending ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem;font-size:.92rem}
+.pst-dist table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:.92rem;margin-bottom:.4rem}
+.pst-dist th,.pst-dist td{padding:.45rem .7rem;border-bottom:1px solid #e3e9f2;text-align:left}
+.pst-dist thead th{background:#102B50;color:#fff;font-weight:700}
+.pst-dist td:last-child,.pst-dist th:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.pst-dist .is-sub th,.pst-dist .is-sub td{background:#eef3fa;font-weight:700}
+.pst-dist .is-total th,.pst-dist .is-total td{background:#fff3c4;font-weight:800;color:#102B50}
+.pst-dist small{font-size:.8rem;color:#4b5565}
 .pst-source{display:flex;gap:.4rem;align-items:flex-start;font-size:.82rem;color:#4b5565;margin:0}
 .pst-source svg{flex:none;width:1rem}
 .pst-block{border-radius:14px;background:#f4f7fb;padding:.9rem 1rem}

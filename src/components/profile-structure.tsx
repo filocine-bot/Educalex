@@ -9,7 +9,18 @@ const COMMON: Chip[] = [
   { icon: HeartHandshake, text: "Competencias blandas: liderazgo, ética, trabajo en equipo y ciudadanía" },
 ];
 
-const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string; min: number; own: Chip[]; ownNote?: string; cases: string }> = {
+/** Distribución de la preparación de rector en EDUCALEX (banco de 130 de Enadis, 19 dic 2026). La verifica src/test/rector-generales-25.test.ts. */
+export const RECTOR_DISTRIBUCION: { componente: string; preguntas: number }[] = [
+  { componente: "Lectura crítica", preguntas: 15 },
+  { componente: "Razonamiento cuantitativo", preguntas: 15 },
+  { componente: "Gestión directiva", preguntas: 19 },
+  { componente: "Gestión académica", preguntas: 19 },
+  { componente: "Gestión administrativa y financiera", preguntas: 15 },
+  { componente: "Gestión comunitaria", preguntas: 17 },
+];
+export const RECTOR_COMPORTAMENTALES = 30;
+
+const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string; min: number; common?: Chip[]; own: Chip[]; ownNote?: string; cases: string }> = {
   "ingreso-docente": {
     cargo: "Docente de aula y docente orientador", min: 60,
     own: [{ icon: GraduationCap, text: "Conocimientos disciplinares del área del empleo" }, { icon: PenLine, text: "Competencias pedagógicas: enseñar, evaluar e incluir" }],
@@ -23,9 +34,10 @@ const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string
   },
   rector: {
     cargo: "Rector (directivo docente)", min: 70,
-    own: [{ icon: Users, text: "Gestión directiva" }, { icon: Landmark, text: "Gestión administrativa y financiera" }, { icon: GraduationCap, text: "Gestión académica" }],
-    ownNote: "División usada en el concurso 2022; confírmala en la guía 2026.",
-    cases: "Casos de institución: PEI, gobierno escolar, presupuesto y Fondo de Servicios Educativos, convivencia y mejoramiento institucional.",
+    common: [{ icon: BookOpenText, text: "Lectura crítica" }, { icon: Calculator, text: "Razonamiento cuantitativo" }],
+    own: [{ icon: Users, text: "Gestión directiva" }, { icon: GraduationCap, text: "Gestión académica" }, { icon: Landmark, text: "Gestión administrativa y financiera" }, { icon: HeartHandshake, text: "Gestión comunitaria" }],
+    ownNote: "Las cuatro áreas de gestión institucional de la Guía 34 del MEN; confirma la división oficial en la guía de la CNSC 2026.",
+    cases: "Casos de institución: PEI, gobierno escolar, presupuesto y Fondo de Servicios Educativos, convivencia, inclusión y mejoramiento institucional.",
   },
 };
 
@@ -51,7 +63,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
           <div className="pst-parts">
             <div className="pst-part">
               <h3>Componentes comunes</h3>
-              <ul>{COMMON.map(c => <li key={c.text}><c.icon aria-hidden="true" />{c.text}</li>)}</ul>
+              <ul>{(d.common ?? COMMON).map(c => <li key={c.text}><c.icon aria-hidden="true" />{c.text}</li>)}</ul>
             </div>
             <div className="pst-part is-own">
               <h3>Conocimientos disciplinares y competencias pedagógicas</h3>
@@ -68,6 +80,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <div className="pst-step-body">
           <div className="pst-step-top"><strong><Brain aria-hidden="true" /> Prueba psicotécnica</strong><span className="pst-tag">Clasificatoria</span></div>
           <p>Se aplica el mismo día y en la misma sesión que la prueba escrita.</p>
+          {profile === "rector" && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de competencias comportamentales (juicio situacional): liderazgo, comunicación, negociación, ética y orientación al logro.</p>}
         </div>
       </li>
       <li className="pst-arrow" aria-hidden="true"><ArrowDown /></li>
@@ -80,6 +93,20 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
       </li>
     </ol>
 
+    {profile === "rector" && <div className="pst-block pst-dist">
+      <h3><ClipboardList aria-hidden="true" /> Cómo se distribuye tu preparación en EDUCALEX</h3>
+      <table>
+        <thead><tr><th scope="col">Componente</th><th scope="col">Preguntas</th></tr></thead>
+        <tbody>
+          {RECTOR_DISTRIBUCION.map(r => <tr key={r.componente}><td>{r.componente}</td><td>{r.preguntas}</td></tr>)}
+          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (4 bloques de 25)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
+          <tr><td>Competencias comportamentales: juicio situacional</td><td>{RECTOR_COMPORTAMENTALES}</td></tr>
+          <tr className="is-total"><th scope="row">Total</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0) + RECTOR_COMPORTAMENTALES}</td></tr>
+        </tbody>
+      </table>
+      <small>Es la distribución de la práctica de EDUCALEX, no la oficial de la CNSC.</small>
+    </div>}
+
     <div className="pst-pending">
       <h3><Clock3 aria-hidden="true" /> Todavía no es oficial</h3>
       <ul>
@@ -87,7 +114,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <li><strong>Peso de cada componente y de cada prueba:</strong> lo define el Acuerdo de tu convocatoria.</li>
       </ul>
     </div>
-    <p className="pst-source"><Info aria-hidden="true" /> Fuentes: Decreto 2038 de 2016 y Anexo Técnico del concurso docente 2026 (CNSC), numerales 2 y 2.1. Revisado el 22 de noviembre de 2026; confírmalo en www.cnsc.gov.co.</p>
+    <p className="pst-source"><Info aria-hidden="true" /> Fuentes: Decreto 2038 de 2016 y Anexo Técnico del concurso docente 2026 (CNSC), numerales 2 y 2.1. Revisado el {profile === "rector" ? "19 de diciembre" : "22 de noviembre"} de 2026; confírmalo en www.cnsc.gov.co.</p>
   </section>;
 }
 
