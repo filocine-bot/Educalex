@@ -36,3 +36,15 @@ describe("coordinador: bloques pedagógicos", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+describe("coordinador: lectura y cuantitativo sin preguntas básicas", () => {
+  const comps = examComponents("coordinador");
+  it("cada bloque reparte niveles 20/50/30 (sin nivel básico) y las retiradas quedan en el repaso", () => {
+    for (const id of ["lectura", "cuantitativo"]) {
+      const c = comps.find(x => x.id === id)!;
+      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 5, 13, 7]);
+      for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
+    }
+    expect(comps.find(x => x.id === "repaso")!.questions).toHaveLength(14);
+  });
+});
