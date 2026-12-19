@@ -143,7 +143,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const isRight = chosen !== null && chosen === q.correct;
     return <section className="game" aria-labelledby="game-question">
       <div className="game-hud" aria-label="Marcador">
-        <span><strong>{run.review ? "Repaso de errores" : `Nivel ${run.level.number} · ${run.level.name}`}</strong></span>
+        <span><strong>{run.review ? "Repaso de errores" : trialOnly && run.level.number === 1 ? "Prueba gratis · nivel concurso" : `Nivel ${run.level.number} · ${run.level.name}`}</strong></span>
         <span>Pregunta {run.index + 1} de {run.questions.length}</span>
         {!run.review && <span><Star aria-hidden="true" /> {run.points} puntos</span>}
         <span><Flame aria-hidden="true" /> Racha {run.streak}</span>
