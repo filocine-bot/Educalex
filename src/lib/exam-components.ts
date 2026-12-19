@@ -6,6 +6,7 @@ import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank"
 import { rectorPropias2026 } from "@/lib/bank-v3/rector-propias-2026";
 import { rectorBanco2026 } from "@/lib/bank-v3/rector-banco-2026";
 import { RECTOR_CARPETAS_ORDEN, rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
+import { COORD_CARPETAS_ORDEN, coord100Aptitudes, coord100Comportamentales } from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
@@ -115,7 +116,22 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
     { id: "comportamentales", group: "pedagogicas", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, manejo de conflictos, ética y orientación al logro.", questions: rectorCarpeta("Competencias comportamentales: juicio situacional"), blockSize: 10, basis: "competencias comportamentales del directivo docente (Guía 31 del MEN) y protocolo de entrevista anunciado por el MEN (2026)" },
   ];
 
+  // Coordinador (19 dic 2026, Enadis): la misma organización por carpetas que rector.
+  const byIdCoo = new Map([...coord100Aptitudes, ...coord100Comportamentales].map(q => [q.id, q] as const));
+  const cooCarpeta = (competency: string) => (COORD_CARPETAS_ORDEN[competency] ?? []).map(id => byIdCoo.get(id)!).filter(Boolean);
+  const cooComp = (id: string, title: string, competency: string, what: string): ExamComponent => ({ id, group: "comunes", title, what, questions: cooCarpeta(competency), blockSize: 10, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del coordinador (Resolución MEN 3842 de 2022)" });
+  const coord100: ExamComponent[] = [
+    cooComp("lectura", "Lectura crítica", "Lectura crítica", "Comprender, interpretar y evaluar informes, actas, columnas y documentos de la coordinación."),
+    cooComp("cuantitativo", "Razonamiento cuantitativo", "Razonamiento cuantitativo", "Tasas, porcentajes, promedios, horarios y tablas para decidir con datos de la institución."),
+    cooComp("directiva", "Gestión directiva", "Conocimientos del cargo: gestión directiva", "Gobierno escolar, PEI, autoevaluación, plan de mejoramiento y comunicación entre sedes."),
+    cooComp("academica", "Gestión académica", "Conocimientos del cargo: gestión académica", "Currículo, plan de estudios, SIEE, promoción, inclusión y proyectos pedagógicos."),
+    cooComp("comunitaria", "Gestión comunitaria y convivencia", "Conocimientos del cargo: gestión comunitaria y convivencia", "Ruta de atención integral, situaciones tipo I, II y III, protección, familias y manual de convivencia."),
+    cooComp("administrativa", "Gestión administrativa y talento humano", "Conocimientos del cargo: gestión administrativa y talento humano", "Asignación académica, horarios, jornada, permisos, acompañamiento, formación y bienestar docente."),
+    { id: "comportamentales", group: "pedagogicas", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, negociación, compromiso e iniciativa.", questions: cooCarpeta("Competencias comportamentales: juicio situacional"), blockSize: 10, basis: "competencias comportamentales del directivo docente (Guía 31 del MEN)" },
+  ];
+
   if (profile === "rector") return [...rector100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
+  if (profile === "coordinador") return [...coord100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
   return [...(profile === "ascenso-reubicacion" ? [] : comunes), ...propio[profile], ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
 }
 

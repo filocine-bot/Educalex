@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bankForVersion, legacyBankV2, PRACTICE_EXAM_VERSION, simulationBank } from "@/lib/simulation-bank";
+import { bankForVersion, legacyBankV2, PRACTICE_EXAM_VERSION, simulationBank, timedBank } from "@/lib/simulation-bank";
 import { resultScore } from "@/lib/simulation-scoring";
 
 // Las entregas guardadas antes del 19 nov 2026 (practice-v2) deben revisarse con el banco con que se respondieron.
@@ -22,7 +22,7 @@ describe("versiones del banco de práctica", () => {
   });
   it("cada versión usa su banco", () => {
     expect(bankForVersion("coordinador", "practice-v2")).toBe(legacyBankV2.coordinador);
-    expect(bankForVersion("coordinador", "practice-v3")).toBe(simulationBank.coordinador);
+    expect(bankForVersion("coordinador", "practice-v3")).toEqual(timedBank("coordinador"));
     expect(bankForVersion("coordinador", "practice-v1").questions).toHaveLength(8);
   });
 });

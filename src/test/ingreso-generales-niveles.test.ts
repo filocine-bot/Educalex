@@ -17,7 +17,7 @@ describe("ingreso: lectura y cuantitativo sin preguntas básicas", () => {
 
 describe("competencias blandas y bloques de 25 (Enadis, 18 dic 2026)", () => {
   const words = (s: string) => s.trim().split(/\s+/).length;
-  it.each(["ingreso-docente", "coordinador"] as const)("%s: blandas cumple la regla de extensión, sin municipios ni práctica adicional", p => {
+  it.each(["ingreso-docente"] as const)("%s: blandas cumple la regla de extensión, sin municipios ni práctica adicional", p => {
     const comps = examComponents(p);
     expect(comps.find(c => c.id === "convivencia")).toBeUndefined();
     for (const id of ["lectura", "cuantitativo"]) expect(comps.find(c => c.id === id)!.blockSize).toBe(25);

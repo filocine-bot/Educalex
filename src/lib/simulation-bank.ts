@@ -5,6 +5,7 @@ import { ingresoDocenteV3 } from "@/lib/bank-v3/ingreso-docente";
 import { ascensoReubicacionV3 } from "@/lib/bank-v3/ascenso-reubicacion";
 import { rectorV3 } from "@/lib/bank-v3/rector";
 import { RECTOR_SIMULACRO_IDS, rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
+import { COORD_SIMULACRO_IDS, coord100Aptitudes, coord100Comportamentales } from "@/lib/bank-v3/coordinador-100-2026";
 import { coordinadorV3 } from "@/lib/bank-v3/coordinador";
 
 export type { SimulationProfile, QuestionFigure, PracticeQuestion, PracticeBank } from "@/lib/simulation-types";
@@ -291,8 +292,12 @@ export function bankForVersion(profile: SimulationProfile, version: string | und
   return timedBank(profile);
 }
 
-/** Simulacro con tiempo de 40 preguntas. Rector (19 dic 2026): 40 del banco de 150, repartidas por componente. */
+/** Simulacro con tiempo de 40 preguntas. Rector y coordinador (19 dic 2026): 40 del banco de 150, repartidas por componente. */
 export function timedBank(profile: SimulationProfile): PracticeBank {
+  if (profile === "coordinador") {
+    const byIdC = new Map([...coord100Aptitudes, ...coord100Comportamentales].map(q => [q.id, q] as const));
+    return { title: simulationBank.coordinador.title, questions: COORD_SIMULACRO_IDS.map(id => byIdC.get(id)!) };
+  }
   if (profile !== "rector") return simulationBank[profile];
   const byId = new Map([...rector100Aptitudes, ...rector100Comportamentales].map(q => [q.id, q] as const));
   return { title: simulationBank.rector.title, questions: RECTOR_SIMULACRO_IDS.map(id => byId.get(id)!) };

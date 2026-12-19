@@ -19,6 +19,16 @@ export const RECTOR_DISTRIBUCION: { componente: string; preguntas: number }[] = 
   { componente: "Gestión comunitaria", preguntas: 20 },
 ];
 export const RECTOR_COMPORTAMENTALES = 30;
+/** Distribución de la preparación de coordinador (banco de 150, 19 dic 2026). La verifica src/test/coordinador-150.test.ts. */
+export const COORD_DISTRIBUCION: { componente: string; preguntas: number }[] = [
+  { componente: "Lectura crítica", preguntas: 20 },
+  { componente: "Razonamiento cuantitativo", preguntas: 20 },
+  { componente: "Gestión directiva", preguntas: 20 },
+  { componente: "Gestión académica", preguntas: 20 },
+  { componente: "Gestión comunitaria y convivencia", preguntas: 20 },
+  { componente: "Gestión administrativa y talento humano", preguntas: 20 },
+];
+export const COORD_COMPORTAMENTALES = 30;
 
 const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string; min: number; common?: Chip[]; own: Chip[]; ownNote?: string; cases: string }> = {
   "ingreso-docente": {
@@ -28,8 +38,9 @@ const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string
   },
   coordinador: {
     cargo: "Coordinador (directivo docente)", min: 70,
-    own: [{ icon: Users, text: "Gestión directiva" }, { icon: Landmark, text: "Gestión administrativa y financiera" }, { icon: GraduationCap, text: "Gestión académica" }],
-    ownNote: "División usada en el concurso 2022; confírmala en la guía 2026.",
+    common: [{ icon: BookOpenText, text: "Lectura crítica" }, { icon: Calculator, text: "Razonamiento cuantitativo" }],
+    own: [{ icon: Users, text: "Gestión directiva" }, { icon: GraduationCap, text: "Gestión académica" }, { icon: HeartHandshake, text: "Gestión comunitaria y convivencia" }, { icon: Landmark, text: "Gestión administrativa y talento humano" }],
+    ownNote: "Áreas de gestión institucional de la Guía 34 del MEN aplicadas a las funciones del coordinador; confirma la división oficial en la guía de la CNSC 2026.",
     cases: "Casos de institución: acompañamiento a docentes, convivencia, gobierno escolar y mejoramiento institucional.",
   },
   rector: {
@@ -47,6 +58,8 @@ export function ProfileStructure({ profile }: { profile: SimulationProfile }) {
 }
 
 function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador" | "rector" }) {
+  const DIST = profile === "coordinador" ? COORD_DISTRIBUCION : RECTOR_DISTRIBUCION;
+  const COMPORT = profile === "coordinador" ? COORD_COMPORTAMENTALES : RECTOR_COMPORTAMENTALES;
   const d = CNSC[profile];
   return <section className="pst" aria-labelledby="pst-title">
     <header className="pst-head">
@@ -80,7 +93,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <div className="pst-step-body">
           <div className="pst-step-top"><strong><Brain aria-hidden="true" /> Prueba psicotécnica</strong><span className="pst-tag">Clasificatoria</span></div>
           <p>Se aplica el mismo día y en la misma sesión que la prueba escrita.</p>
-          {profile === "rector" && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de competencias comportamentales (juicio situacional): liderazgo, comunicación, negociación, ética y orientación al logro.</p>}
+          {(profile === "rector" || profile === "coordinador") && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de competencias comportamentales (juicio situacional): liderazgo, comunicación, negociación, ética y orientación al logro.</p>}
         </div>
       </li>
       <li className="pst-arrow" aria-hidden="true"><ArrowDown /></li>
@@ -93,15 +106,15 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
       </li>
     </ol>
 
-    {profile === "rector" && <div className="pst-block pst-dist">
+    {(profile === "rector" || profile === "coordinador") && <div className="pst-block pst-dist">
       <h3><ClipboardList aria-hidden="true" /> Cómo se distribuye tu preparación en EDUCALEX</h3>
       <table>
         <thead><tr><th scope="col">Componente</th><th scope="col">Preguntas</th></tr></thead>
         <tbody>
-          {RECTOR_DISTRIBUCION.map(r => <tr key={r.componente}><td>{r.componente}</td><td>{r.preguntas}</td></tr>)}
-          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (6 carpetas de 20)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
-          <tr><td>Competencias comportamentales: juicio situacional</td><td>{RECTOR_COMPORTAMENTALES}</td></tr>
-          <tr className="is-total"><th scope="row">Total</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0) + RECTOR_COMPORTAMENTALES}</td></tr>
+          {DIST.map(r => <tr key={r.componente}><td>{r.componente}</td><td>{r.preguntas}</td></tr>)}
+          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (6 carpetas de 20)</th><td>{DIST.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
+          <tr><td>Competencias comportamentales: juicio situacional</td><td>{COMPORT}</td></tr>
+          <tr className="is-total"><th scope="row">Total</th><td>{DIST.reduce((a, r) => a + r.preguntas, 0) + COMPORT}</td></tr>
         </tbody>
       </table>
       <small>Es la distribución de la práctica de EDUCALEX, no la oficial de la CNSC.</small>
@@ -114,7 +127,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <li><strong>Peso de cada componente y de cada prueba:</strong> lo define el Acuerdo de tu convocatoria.</li>
       </ul>
     </div>
-    <p className="pst-source"><Info aria-hidden="true" /> Fuentes: Decreto 2038 de 2016 y Anexo Técnico del concurso docente 2026 (CNSC), numerales 2 y 2.1. Revisado el {profile === "rector" ? "19 de diciembre" : "22 de noviembre"} de 2026; confírmalo en www.cnsc.gov.co.</p>
+    <p className="pst-source"><Info aria-hidden="true" /> Fuentes: Decreto 2038 de 2016 y Anexo Técnico del concurso docente 2026 (CNSC), numerales 2 y 2.1. Revisado el {profile === "rector" || profile === "coordinador" ? "19 de diciembre" : "22 de noviembre"} de 2026; confírmalo en www.cnsc.gov.co.</p>
   </section>;
 }
 
