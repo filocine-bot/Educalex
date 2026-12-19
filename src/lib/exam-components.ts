@@ -45,7 +45,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
     { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)) : [])], /^Lectura crítica$/) },
-    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)) : [])], /^Razonamiento cuantitativo$/) },
+    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)) : [])], /^Razonamiento cuantitativo$/).filter(q => !(profile === "rector" && q.id === "nc-lc-3")) },
     { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Liderazgo, ética, trabajo en equipo y ciudadanía.", questions: pick(nucleo, /^Blandas/) },
   ];
   const propio: Record<SimulationProfile, ExamComponent[]> = {
