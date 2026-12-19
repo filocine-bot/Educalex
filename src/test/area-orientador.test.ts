@@ -1,4 +1,4 @@
-// Orientación escolar: 100 preguntas en 4 bloques de 25, con la regla de construcción de contextos de Enadis (18 dic 2026).
+// Docente orientador (psicoorientador): prueba gratis de 10 y carpetas del cargo en bloques de 10 (Enadis, 19 dic 2026).
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -7,14 +7,17 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Orientación escolar (ingreso)", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "orientador")!;
-  it("tiene 100 preguntas en 4 bloques de 25 con nombre de componente", () => {
-    expect(area.questions).toHaveLength(100);
-    expect(blocksOf(area).map(b => b.questions.length)).toEqual([25, 25, 25, 25]);
-    expect(new Set(area.questions.map(q => q.id)).size).toBe(100);
+  it("prueba gratis de 10, cuatro carpetas del cargo de 20 y 30 comportamentales, en bloques de 10 con nombre", () => {
+    expect(area.questions).toHaveLength(120);
+    expect(blocksOf(area).map(b => b.questions.length)).toEqual(Array(12).fill(10));
+    expect(new Set(area.questions.map(q => q.id)).size).toBe(120);
+    expect(area.blockNames?.[0]).toBe("Prueba gratis");
+    expect(area.blockNames).toHaveLength(12);
   });
-  it("niveles 20 % intermedio, 50 % avanzado y 30 % experto", () => {
-    const n = (l: number) => area.questions.filter(q => q.level === l).length;
-    expect([n(2), n(3), n(4)]).toEqual([20, 50, 30]);
+  it("la prueba gratis es aparte y el resto es avanzado o experto", () => {
+    const [free, ...rest] = blocksOf(area);
+    expect(free!.questions.every(q => q.id.startsWith("ori-g-"))).toBe(true);
+    for (const b of rest) expect(b.questions.every(q => (q.level ?? 0) >= 3), b.id).toBe(true);
   });
   it("situación problema, opciones homogéneas (±10 % en palabras) y fundamento con enlace", () => {
     for (const q of area.questions) {
@@ -35,7 +38,9 @@ describe("prueba por área Orientación escolar (ingreso)", () => {
       expect(l[q.correct]! / Math.max(...others), q.id).toBeLessThanOrEqual(1.15);
       expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
-    for (const b of blocksOf(area)) for (const k of [0, 1, 2, 3]) expect(b.questions.filter(q => q.correct === k).length).toBeGreaterThanOrEqual(6);
+    for (const b of blocksOf(area)) for (const k of [0, 1, 2, 3]) { const n = b.questions.filter(q => q.correct === k).length; expect(n, b.id).toBeGreaterThanOrEqual(1); expect(n, b.id).toBeLessThanOrEqual(4); }
+    const longest = area.questions.filter(q => { const l = q.options.map(o => o.length); return l[q.correct]! > Math.max(...l.filter((_, i) => i !== q.correct)); }).length;
+    expect(longest / area.questions.length).toBeLessThan(0.4);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "orientador" && c.group === "areas")).toBe(true);
@@ -43,10 +48,10 @@ describe("prueba por área Orientación escolar (ingreso)", () => {
   });
 });
 
-describe("orientación escolar: componentes y límite del cargo", () => {
+describe("docente orientador: carpetas del cargo", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "orientador")!;
-  it("reparte los siete componentes 15/20/10/15/15/15/10", () => {
-    const n = (s: string) => area.questions.filter(q => q.competency.includes(s)).length;
-    expect([n("Desarrollo humano"), n("Convivencia"), n("socioocupacional"), n("inclusiva"), n("Familias"), n("Proyectos transversales"), n("gestión institucional")]).toEqual([15, 20, 10, 15, 15, 15, 10]);
+  it("20 preguntas por carpeta del cargo y 30 comportamentales", () => {
+    const n = (s: string) => area.questions.filter(q => !q.id.startsWith("ori-g-") && q.competency.includes(s)).length;
+    expect([n("orientación y proyectos"), n("atención, inclusión y rutas"), n("registro, seguimiento"), n("familias y articulación"), n("Competencias comportamentales")]).toEqual([20, 20, 20, 20, 30]);
   });
 });
