@@ -4,7 +4,7 @@ import { examComponents } from "@/lib/exam-components";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60]] as const)
+for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60], ["evaluar", 60]] as const)
 describe(`ingreso docente: ${id} en un bloque de 25`, () => {
   const lc = examComponents("ingreso-docente").find(c => c.id === id)!;
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
@@ -29,5 +29,18 @@ describe("ingreso docente: didáctica y currículo", () => {
   it("reparte los niveles 20/50/30 y no nombra municipios", () => {
     expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length)).toEqual([5, 13, 7]);
     for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Magangué|Quibdó|Boyacá|Pasto|Florencia|Corozal|Tierralta/);
+  });
+});
+
+describe("ingreso docente: evaluación y normatividad", () => {
+  const comps = examComponents("ingreso-docente");
+  const c = comps.find(x => x.id === "evaluar")!;
+  it("reparte los niveles 20/50/30 y no nombra municipios", () => {
+    expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length)).toEqual([5, 13, 7]);
+    for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Cali\b|Bucaramanga|Tunja|Ibagué|Neiva|Tolú|Bogotá/);
+  });
+  it("los 4 bloques de 25 no repiten preguntas y la práctica adicional no las duplica", () => {
+    const ids = ["lectura", "cuantitativo", "ensenar", "evaluar", "convivencia"].flatMap(id => comps.find(x => x.id === id)!.questions.map(q => q.id));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

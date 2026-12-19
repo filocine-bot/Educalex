@@ -71,3 +71,33 @@ export const ingresoGeneralesDidactica: PracticeQuestion[] = [
   {"id": "ing-g-dc-2", "level": 3, "competency": "Didáctica y currículo", "context": "En primero, una docente enseña a escribir con planas de letras aisladas. En marzo, los niños copian con buena letra, pero ninguno se atreve a escribir una frase propia sobre lo que vive. La docente decide revisar su enfoque de alfabetización inicial.", "prompt": "¿Qué ajuste didáctico es más pertinente para que los niños escriban con sentido?", "options": ["Aumentar la cantidad de planas diarias hasta que dominen todas las letras del alfabeto.", "Postergar la escritura de frases hasta que los niños terminen de aprender a leer.", "Reemplazar las planas por dictados de palabras sueltas que se califican en cada clase.", "Proponer situaciones reales de escritura con propósito y reflexionar sobre cómo se escribe."], "correct": 3, "explanation": "La escritura se aprende escribiendo textos con propósito y destinatario, mientras se reflexiona sobre el sistema alfabético. Las planas y dictados aislados ejercitan el trazo, pero no la producción de sentido; postergar la escritura desconoce que leer y escribir se aprenden a la vez.", "reference": "MEN, Lineamientos curriculares de Lengua Castellana (1998); Derechos Básicos de Aprendizaje de Lenguaje, grado 1.° (2016). Aplicación didáctica original.", "documentId": "", "course": "/concursos/ingreso-docente"},
   {"id": "ing-g-dc-3", "level": 3, "competency": "Didáctica y currículo", "context": "Un docente de sociales cuenta con una sala de diez computadores para treinta estudiantes de octavo. Quiere usar un mapa digital interactivo para que analicen cómo creció la ciudad entre dos décadas y qué efectos tuvo ese crecimiento.", "prompt": "¿Qué organización de la clase aprovecha mejor el recurso para el aprendizaje?", "options": ["Proyectar el mapa desde el computador del docente mientras el grupo toma apuntes.", "Grupos de tres con roles y preguntas guía para comparar las dos décadas.", "Turnos individuales de diez minutos para que cada estudiante explore el mapa libremente.", "Usar los computadores solo con quienes terminen primero las actividades del cuaderno de clase."], "correct": 1, "explanation": "Con un computador por cada tres estudiantes, el trabajo en grupos con roles y preguntas guía convierte la herramienta en medio de análisis y discusión. Proyectar o explorar sin propósito reduce el recurso a observación pasiva, y usarlo como premio excluye a parte del grupo.", "reference": "MEN, Estándares Básicos de Competencias en Ciencias Sociales (2004); orientaciones del MEN sobre uso pedagógico de las TIC. Aplicación didáctica original.", "documentId": "", "course": "/concursos/ingreso-docente"},
 ];
+
+// Bloque 4 de competencias generales de ingreso (Enadis, 18 dic 2026): evaluación y normatividad, 25 preguntas existentes revisadas con la regla de extensión.
+// 13 de evaluación (formativa, SIEE y Decreto 1290) y 12 de normatividad (Ley 115, Decreto 1860, Ley 1620, Decreto 1421, Ley 1098 y Decreto 1278).
+export const INGRESO_EVALUACION_ORDEN: { id: string; nivel: 2 | 3 | 4 }[] = [
+  { id: "ing-9", nivel: 2 },
+  { id: "ing-42", nivel: 2 },
+  { id: "ing-n-ev-5", nivel: 2 },
+  { id: "ing-19", nivel: 2 },
+  { id: "ing-45", nivel: 2 },
+  { id: "nc-pe-7", nivel: 3 },
+  { id: "ing-5", nivel: 3 },
+  { id: "ing-6", nivel: 3 },
+  { id: "ing-55", nivel: 3 },
+  { id: "ing-56", nivel: 3 },
+  { id: "ing-83", nivel: 3 },
+  { id: "ing-63", nivel: 3 },
+  { id: "ing-64", nivel: 3 },
+  { id: "ing-15", nivel: 3 },
+  { id: "ing-62", nivel: 3 },
+  { id: "ing-49", nivel: 3 },
+  { id: "ing-66", nivel: 3 },
+  { id: "ing-20", nivel: 3 },
+  { id: "nc-pe-8", nivel: 4 },
+  { id: "ing-54", nivel: 4 },
+  { id: "ing-82", nivel: 4 },
+  { id: "ing-81", nivel: 4 },
+  { id: "ing-91", nivel: 4 },
+  { id: "ing-40", nivel: 4 },
+  { id: "ing-95", nivel: 4 },
+];

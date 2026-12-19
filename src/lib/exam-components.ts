@@ -22,7 +22,7 @@ import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
-import { INGRESO_DIDACTICA_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
+import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
 
 
@@ -51,9 +51,16 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         const byId = new Map([...nucleo, ...own, ...ingresoGeneralesDidactica].map(q => [q.id, q] as const));
         return INGRESO_DIDACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Didáctica y currículo", level: o.nivel }));
       })(), blockSize: 25 },
-      // Pendiente de reorganizar en el bloque 4 (evaluación y normatividad).
-      { id: "evaluar", group: "pedagogicas", title: "Pedagógica: evaluar", what: "Evaluación formativa, SIEE y retroalimentación.", questions: [...pick(nucleo, /evaluar/), ...pick(own, /^Evaluación$/), ...pick(own.filter(q => ["ing-72", "ing-74", "ing-76"].includes(q.id)), /./)] },
-      { id: "convivencia", group: "pedagogicas", title: "Convivencia, inclusión y normas", what: "Convivencia, participación, inclusión (Decreto 1421), carrera docente y normas curriculares.", questions: [...pick(own, /^(Convivencia|Participación escolar|Fundamentos normativos|Carrera docente)$/), ...pick(own.filter(q => ["ing-49", "ing-53", "ing-70", "ing-77"].includes(q.id)), /./), ...pick(own.filter(q => !INGRESO_DIDACTICA_ORDEN.some(o => o.id === q.id)), /^Inclusión$/)] },
+      // Bloque 4 de competencias generales (Enadis, 18 dic 2026): evaluación y normatividad, 25 preguntas ordenadas por nivel.
+      { id: "evaluar", group: "pedagogicas", title: "Evaluación y normatividad", what: "Evaluación formativa, SIEE y Decreto 1290; PEI, gobierno escolar, convivencia, inclusión y carrera docente.", questions: (() => {
+        const byId = new Map([...nucleo, ...own].map(q => [q.id, q] as const));
+        return INGRESO_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
+      })(), blockSize: 25 },
+      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
+      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: evaluación, convivencia y normas", what: "Más casos de evaluación, convivencia escolar, participación, inclusión, carrera docente y normas curriculares.", questions: (() => {
+        const used = new Set([...INGRESO_DIDACTICA_ORDEN, ...INGRESO_EVALUACION_ORDEN].map(o => o.id));
+        return [...pick(nucleo, /evaluar/), ...pick(own, /^(Evaluación|Inclusión|Convivencia|Participación escolar|Fundamentos normativos|Carrera docente)$/), ...pick(own.filter(q => ["ing-49", "ing-53", "ing-70", "ing-72", "ing-74", "ing-76", "ing-77"].includes(q.id)), /./)].filter(q => !used.has(q.id));
+      })() },
     ],
     coordinador: [
       { id: "academica", group: "pedagogicas", title: "Gestión académica", what: "Currículo, evaluación y SIEE, planeación y resultados.", questions: pick(own, /^Gestión académica$/) },
