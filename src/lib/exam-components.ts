@@ -25,7 +25,7 @@ import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-10
 import { orientadorEscolar } from "@/lib/bank-v3/areas/orientador-100";
 import { RECTOR_DIDACTICA_ORDEN, RECTOR_EVALUACION_ORDEN, RECTOR_LC_RETIRADAS, RECTOR_RC_RETIRADAS, rectorGeneralesCuantitativo, rectorGeneralesLectura } from "@/lib/bank-v3/rector-generales-2026";
 import { COORDINADOR_DIDACTICA_ORDEN, COORDINADOR_EVALUACION_ORDEN, COORDINADOR_GENERALES_NIVEL, COORDINADOR_LC_RETIRADAS, COORDINADOR_RC_RETIRADAS, coordinadorGeneralesCuantitativo, coordinadorGeneralesLectura } from "@/lib/bank-v3/coordinador-generales-2026";
-import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
+import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, INGRESO_LC_RETIRADAS, INGRESO_RC_RETIRADAS, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
 
 
@@ -44,8 +44,8 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const nucleo = [...extra.filter(q => /^(Lectura crítica|Razonamiento cuantitativo)$/.test(q.competency)), ...extra.filter(q => q.competency === "Competencias blandas").map(q => ({ ...q, competency: (profile === "rector" ? "Blandas · liderazgo directivo" : "Blandas · liderazgo y convivencia") })), ...(profile === "ascenso-reubicacion" ? [] : all(profile).filter(q => /^(Lectura crítica|Razonamiento cuantitativo|Blandas)/.test(q.competency))), ...all("nucleo-comun")];
   const own = [...all(profile), ...extra.filter(q => q.competency === "Gestión académica"), ...(profile === "ascenso-reubicacion" ? ascensoNuevas2026 : []), ...complementos2026.filter(c => c.profile === profile).map(c => c.question), ...(profile === "rector" ? rectorBanco2026.filter(q => !/^(Lectura crítica|Razonamiento cuantitativo|Competencias blandas|Gestión académica)$/.test(q.competency)) : [])];
   const pick = (qs: PracticeQuestion[], re: RegExp) => byLevel(qs.filter(q => re.test(q.competency)));
-  const retiradasLC = profile === "rector" ? RECTOR_LC_RETIRADAS : profile === "coordinador" ? COORDINADOR_LC_RETIRADAS : [];
-  const retiradasRC = profile === "rector" ? ["nc-lc-3", ...RECTOR_RC_RETIRADAS] : profile === "coordinador" ? COORDINADOR_RC_RETIRADAS : [];
+  const retiradasLC = profile === "rector" ? RECTOR_LC_RETIRADAS : profile === "coordinador" ? COORDINADOR_LC_RETIRADAS : profile === "ingreso-docente" ? INGRESO_LC_RETIRADAS : [];
+  const retiradasRC = profile === "rector" ? ["nc-lc-3", ...RECTOR_RC_RETIRADAS] : profile === "coordinador" ? COORDINADOR_RC_RETIRADAS : profile === "ingreso-docente" ? INGRESO_RC_RETIRADAS : [];
   const ajustaNivel = (q: PracticeQuestion): PracticeQuestion => { const n = profile === "coordinador" ? COORDINADOR_GENERALES_NIVEL[q.id] : undefined; return n ? { ...q, level: n } : q; };
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
