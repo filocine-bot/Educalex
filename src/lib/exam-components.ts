@@ -38,6 +38,31 @@ const COORDINADOR_RC_COMPARTIDAS = ["ing-g-rc-1", "ing-g-rc-4", "ing-g-rc-11"];
 const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
 
+/** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
+const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
+  matematicas: [["Pensamiento numérico y métrico", /numérico|métrico/], ["Pensamiento espacial y variacional", /espacial|variacional/], ["Pensamiento aleatorio, procesos y evaluación", /aleatorio|procesos|evaluación/]],
+  lengua: [["Comprensión, literatura y semiótica", /Literatura|Semiótica/], ["Producción textual, gramática y argumentación", /Tipología|Gramática|Argumentación/], ["Lingüística y didáctica de la lengua", /Lingüística|Didáctica/]],
+  naturales: [["Entorno vivo (biología)", /biología/], ["Procesos químicos", /químicos/], ["Procesos físicos", /físicos/], ["CTS, ambiente y didáctica", /CTS|Didáctica/]],
+  ingles: [["Avisos e imágenes con humor gráfico", /Imagen|Caricatura/], ["Textos continuos", /^Texto continuo/], ["Textos discontinuos y casos de aula", /discontinuo|ELT/]],
+  sociales: [["Pensamiento histórico", /histórico/], ["Espacio, territorio y ambiente", /Espacio/], ["Ético-político y económico", /Ético/], ["Conflicto, memoria, fuentes y método", /Conflicto|Fuentes/], ["Didáctica y evaluación", /Didáctica|Evaluación/]],
+  "educacion-fisica": [["Competencia motriz", /^Motriz/], ["Actividad física, salud y expresión corporal", /Actividad física|Expresiva|Axiológica/], ["Didáctica, evaluación e inclusión", /./]],
+  preescolar: [["Desarrollo infantil y pensamiento matemático", /Desarrollo|Pensamiento matemático/], ["Actividades rectoras y lenguaje", /Juego|Arte|Literatura|Exploración/], ["Currículo, evaluación e inclusión", /Currículo|Evaluación|Inclusión/], ["Familia, transiciones y protección", /./]],
+  primaria: [["Matemáticas", /^Matemáticas/], ["Lengua castellana", /^Lengua/], ["Ciencias naturales y tecnología", /^Ciencias naturales|Tecnología/], ["Sociales, ciudadanía, inglés y artística", /./]],
+};
+const tamanosCarpeta = (n: number) => { const k = Math.max(1, Math.floor(n / 10)); return Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0)); };
+export function conCarpetas(c: ExamComponent): ExamComponent {
+  const g = AREA_CARPETAS[c.id];
+  if (!g) return c;
+  const comp = (q: PracticeQuestion) => q.competency.replace(/^[^·]*· /, "");
+  const grupos = g.map(([name, re]) => ({ name, re, qs: [] as PracticeQuestion[] }));
+  for (const q of c.questions) (grupos.find(x => x.re.test(comp(q))) ?? grupos[grupos.length - 1]!).qs.push(q);
+  const names: string[] = [], sizes: number[] = [];
+  for (const x of grupos) tamanosCarpeta(x.qs.length).forEach((sz, i, arr) => { names.push(arr.length > 1 ? `${x.name} · bloque ${i + 1}` : `${x.name} · bloque 1`); sizes.push(sz); });
+  const { blockSize: _omit, ...rest } = c;
+  // La prueba gratis conserva las 10 preguntas de nivel 1 de siempre; también forman parte de sus carpetas.
+  return { ...rest, questions: grupos.flatMap(x => x.qs), blockNames: names, blockSizes: sizes, free: c.questions.slice(0, 10) };
+}
+
 /** Componentes de la prueba por cargo (Anexo Técnico 2026, numeral 2.1; ascenso: Resolución MEN 018987 de 2025). */
 export function examComponents(profile: SimulationProfile): ExamComponent[] {
   // Rector y Coordinador suman sus preguntas propias de contexto directivo a los componentes comunes y a gestión académica.
@@ -159,4 +184,5 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   ],
   coordinador: [],
   rector: [],
-};
+};AREA_TESTS["ingreso-docente"] = AREA_TESTS["ingreso-docente"].map(conCarpetas);
+

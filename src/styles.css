@@ -3019,3 +3019,28 @@ html.ps-open .cookie-banner{display:none!important}
 
 .exam-subgroup{margin-top:.8rem}
 .exam-subgroup h4.exam-group{font-size:.8rem}
+
+/* Carpetas por área (19 dic 2026): una carpeta por área; competencias al pasar el cursor. */
+.area-folders{margin-top:.6rem}
+.area-folders-hint{font-size:.9rem;color:#42526b;margin:.2rem 0 .7rem}
+.area-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem .9rem;padding-top:.5rem;align-items:start}
+.area-folder{position:relative;text-align:left;display:flex;flex-direction:column;gap:.25rem;background:linear-gradient(160deg,#FFE48A,#FFC928);border:1px solid #e9b10f;border-radius:0 12px 12px 12px;padding:.8rem .9rem;cursor:pointer;color:#102B50;box-shadow:0 4px 12px rgba(16,43,80,.12);transition:transform .18s,box-shadow .18s;z-index:0}
+.area-folder-tab{position:absolute;top:-11px;left:-1px;width:42%;height:12px;background:#FFD54F;border:1px solid #e9b10f;border-bottom:0;border-radius:8px 8px 0 0}
+.area-folder-head{display:flex;align-items:center;gap:.5rem}
+.area-folder-head svg{width:22px;height:22px;flex:none}
+.area-folder-head strong{font-size:1rem;line-height:1.2}
+.area-folder small{font-size:.8rem;color:#3b4a60}
+.area-folder-comps{list-style:none;margin:0;padding:.5rem;display:grid;gap:.25rem;position:absolute;left:-1px;right:-1px;top:calc(100% - 6px);background:#FFC928;border:1px solid #e9b10f;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 12px 22px rgba(16,43,80,.22);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s}
+.area-folder-comps li{display:flex;justify-content:space-between;gap:.5rem;background:rgba(255,255,255,.85);border-radius:6px;padding:.25rem .45rem;font-size:.78rem;line-height:1.25}
+.area-folder-comps b{color:#102B50}
+.area-folder:hover,.area-folder:focus-visible,.area-folder.is-on{transform:translateY(-3px);box-shadow:0 10px 22px rgba(16,43,80,.2);z-index:5}
+.area-folder:hover{border-radius:0 12px 0 0}
+.area-folder:hover .area-folder-comps,.area-folder:focus-visible .area-folder-comps{opacity:1;visibility:visible;transform:none}
+.area-folder.is-on .area-folder-comps{display:none}
+.area-folder{min-height:96px}
+.area-folder.is-on{background:linear-gradient(160deg,#173a6b,#102B50);border-color:#102B50;color:#fff}
+.area-folder.is-on .area-folder-tab{background:#173a6b;border-color:#102B50}
+.area-folder.is-on small{color:#dbe4f1}
+.area-folder:focus-visible{outline:3px solid #102B50;outline-offset:2px}
+.area-folder-panel{margin-top:1rem;scroll-margin-top:90px}
+.area-folder-empty{font-size:.9rem;color:#5a6b84;background:#f5f8fc;border:1px dashed #c9d5e6;border-radius:10px;padding:.8rem}

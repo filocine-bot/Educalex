@@ -14,6 +14,7 @@ import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type O
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
+import { AreaFolders } from "@/components/area-folders";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
@@ -100,8 +101,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
       {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <div className="exam-grid">{comps.filter(c => c.group === "areas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
-      {comps.filter(c => c.group === "areas" && carpetasOf(c)).map(a => <div key={a.id} className="exam-subgroup"><h4 className="exam-group">{a.title} · {carpetasOf(a)!.reduce((n, c) => n + c.count, 0)} preguntas</h4>
-        <div className="exam-grid">{carpetasOf(a)!.map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></div>)}</>}
+      <AreaFolders areas={comps.filter(c => c.group === "areas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
       <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">

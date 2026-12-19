@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BookOpen, Calculator, FlaskConical, Folder, FolderOpen, Globe2, HeartHandshake, Languages, Music, Baby, School, type LucideIcon } from "lucide-react";
+import { carpetasOf, type CarpetaComponent, type OutlineComponent } from "@/lib/public-bank-data";
+
+const AREA_ICON: Record<string, LucideIcon> = { matematicas: Calculator, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, sociales: Globe2, "educacion-fisica": Music, preescolar: Baby, primaria: School, orientador: HeartHandshake };
+const KEY = "educalex-area-elegida";
+
+/**
+ * Una carpeta por área (Enadis, 19 dic 2026). Al pasar el cursor (o enfocar) se ven sus competencias;
+ * al elegirla se abren sus carpetas. El área elegida se recuerda para entrar directo la próxima vez.
+ */
+export function AreaFolders({ areas, renderCarpeta }: { areas: OutlineComponent[]; renderCarpeta: (c: CarpetaComponent, area: OutlineComponent) => ReactNode }) {
+  const withCarpetas = areas.map(a => ({ a, cs: carpetasOf(a) ?? [] })).filter(x => x.cs.length > 0);
+  const [sel, setSel] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    try { const v = localStorage.getItem(KEY); if (v && withCarpetas.some(x => x.a.id === v)) setSel(v); } catch { /* sin almacenamiento */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (withCarpetas.length === 0) return null;
+  const choose = (id: string) => {
+    setSel(id);
+    try { localStorage.setItem(KEY, id); } catch { /* sin almacenamiento */ }
+    requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const cur = withCarpetas.find(x => x.a.id === sel);
+  return <div className="area-folders">
+    <p className="area-folders-hint">Elige tu área. Pasa el cursor sobre la carpeta para ver sus competencias.</p>
+    <div className="area-folder-grid" role="list">
+      {withCarpetas.map(({ a, cs }) => {
+        const Icon = AREA_ICON[a.id] ?? Folder;
+        const total = cs.reduce((n, c) => n + c.count, 0);
+        const on = a.id === sel;
+        return <button key={a.id} type="button" role="listitem" className={`area-folder${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => choose(a.id)}>
+          <span className="area-folder-tab" aria-hidden="true" />
+          <span className="area-folder-head">{on ? <FolderOpen aria-hidden="true" /> : <Icon aria-hidden="true" />}<strong>{a.title}</strong></span>
+          <small>{total} preguntas · {cs.length} {cs.length === 1 ? "carpeta" : "carpetas"}</small>
+          <ul className="area-folder-comps" aria-label={`Competencias de ${a.title}`}>
+            {cs.map(c => <li key={c.id}><span>{c.title}</span><b>{c.count}</b></li>)}
+          </ul>
+        </button>;
+      })}
+    </div>
+    <div ref={panel} className="area-folder-panel">
+      {cur
+        ? <><h4 className="exam-group">Carpetas de {cur.a.title} · {cur.cs.reduce((n, c) => n + c.count, 0)} preguntas</h4>
+          <div className="exam-grid">{cur.cs.map(c => renderCarpeta(c, cur.a))}</div></>
+        : <p className="area-folder-empty">Aún no eliges área: toca una carpeta para abrir sus competencias.</p>}
+    </div>
+  </div>;
+}

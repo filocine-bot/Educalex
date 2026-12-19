@@ -27,7 +27,7 @@ export function buildPublicBank(): PublicBank {
   }
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length })) }));
-    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
+    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
     out.timed[p] = { title: timedBank(p).title, count: timedBank(p).questions.length };
     out.competencyCounts[p] = Object.entries(timedBank(p).questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
   }

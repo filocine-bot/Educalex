@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
+import { AreaFolders } from "@/components/area-folders";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
@@ -184,8 +185,7 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
     {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
       <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
-      {g.items.filter(c => carpetasOf(c)).map(a => <div key={a.id} className="exam-subgroup"><h4 className="exam-group">{a.title} · {carpetasOf(a)!.reduce((n, c) => n + c.count, 0)} preguntas</h4>
-        <div className="exam-grid">{carpetasOf(a)!.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); })}</div></div>)}
+      <AreaFolders areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />
     </div>)}
     <h3 className="exam-group">Prueba completa</h3>
     <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas cronometradas, estilo examen", "timed")}</div>

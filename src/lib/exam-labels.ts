@@ -2,7 +2,7 @@
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 
 export type ComponentId = string;
-export type ExamComponent = { id: ComponentId; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; questions: PracticeQuestion[]; basis?: string; blockSize?: number; blockNames?: string[] };
+export type ExamComponent = { id: ComponentId; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; questions: PracticeQuestion[]; basis?: string; blockSize?: number; blockNames?: string[]; blockSizes?: number[]; free?: PracticeQuestion[] };
 export type Block = { id: string; label: string; from: number; to: number; questions: PracticeQuestion[] };
 
 export const GROUP_LABEL: Record<SimulationProfile, { comunes: string; propio: string; intro: string }> = {
@@ -20,6 +20,12 @@ export const AREA_FREE_MAX = 10;
 /** Bloques de 10 preguntas (o del tamaño que fije el componente, p. ej. 25 por eje en preescolar); un resto menor de 5 se suma al último bloque. */
 export function blocksOf(c: ExamComponent): Block[] {
   const out: Block[] = [];
+  // Carpetas por área (19 dic 2026): tamaños explícitos por bloque, sin fusionar el último.
+  if (c.blockSizes) {
+    let i = 0;
+    c.blockSizes.forEach((sz, j) => { const n = j + 1, name = c.blockNames?.[j]; out.push({ id: `${c.id}-${n}`, label: name ? `Bloque ${n}: ${name}` : `Bloque ${n}`, from: i + 1, to: i + sz, questions: c.questions.slice(i, i + sz) }); i += sz; });
+    return out;
+  }
   const size = c.blockSize ?? 10;
   for (let i = 0; i < c.questions.length; i += size) {
     const n = out.length + 1, name = c.blockNames?.[n - 1];
