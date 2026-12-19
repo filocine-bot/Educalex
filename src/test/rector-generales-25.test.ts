@@ -4,7 +4,7 @@ import { examComponents } from "@/lib/exam-components";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80]] as const)
+for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60], ["evaluar", 60]] as const)
 describe(`rector: ${id} en un bloque de 25`, () => {
   const c = examComponents("rector").find(x => x.id === id)!;
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
@@ -24,3 +24,16 @@ describe(`rector: ${id} en un bloque de 25`, () => {
   });
 });
 
+
+describe("rector: bloques pedagógicos", () => {
+  const comps = examComponents("rector");
+  it("didáctica y evaluación reparten niveles 20/50/30, sin municipios ni repeticiones", () => {
+    for (const id of ["ensenar", "evaluar"]) {
+      const c = comps.find(x => x.id === id)!;
+      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([5, 13, 7]);
+      for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
+    }
+    const ids = comps.filter(c => c.group !== "areas").flatMap(c => c.questions.map(q => q.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

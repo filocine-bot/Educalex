@@ -22,6 +22,7 @@ import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
+import { RECTOR_DIDACTICA_ORDEN, RECTOR_EVALUACION_ORDEN } from "@/lib/bank-v3/rector-generales-2026";
 import { COORDINADOR_DIDACTICA_ORDEN, COORDINADOR_EVALUACION_ORDEN } from "@/lib/bank-v3/coordinador-generales-2026";
 import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
@@ -82,10 +83,21 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         return pick(own, /^(Gestión académica|Acompañamiento docente|Inclusión y PIAR|Gestión directiva y administrativa|Convivencia y mediación)$/).filter(q => !used.has(q.id));
       })() },
     ],
+    // Rector (Enadis, 18 dic 2026): bloques 3 y 4 de competencias generales, 25 preguntas cada uno, ordenadas por nivel.
     rector: [
-      { id: "directiva", group: "pedagogicas", title: "Gestión directiva", what: "PEI, gobierno escolar, liderazgo, Guía 34 y PMI.", questions: pick(own, /^(PEI y gobierno escolar|Liderazgo|Guía 34 y PMI)$/) },
-      { id: "administrativa", group: "pedagogicas", title: "Gestión administrativa y financiera", what: "Fondo de Servicios Educativos, presupuesto y talento humano.", questions: pick(own, /^(Gestión financiera y talento humano|Gestión institucional)$/) },
-      { id: "convivencia", group: "pedagogicas", title: "Gestión académica y convivencia", what: "Gestión académica, evaluación, convivencia escolar y acompañamiento institucional.", questions: pick(own, /^(Gestión académica|Convivencia escolar)$/) },
+      { id: "ensenar", group: "pedagogicas", title: "Didáctica y currículo", what: "Liderazgo pedagógico, gestión curricular, uso de resultados, transiciones entre grados e inclusión.", questions: (() => {
+        const byId = new Map(own.map(q => [q.id, q] as const));
+        return RECTOR_DIDACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Didáctica y currículo", level: o.nivel }));
+      })(), blockSize: 25 },
+      { id: "evaluar", group: "pedagogicas", title: "Evaluación y normatividad", what: "SIEE y Decreto 1290; Guía 34 y plan de mejoramiento; PEI, gobierno escolar, convivencia y Fondo de Servicios Educativos.", questions: (() => {
+        const byId = new Map(own.map(q => [q.id, q] as const));
+        return RECTOR_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
+      })(), blockSize: 25 },
+      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
+      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: gestión directiva, administrativa y convivencia", what: "Gobierno escolar, Guía 34, Fondo de Servicios Educativos, talento humano, convivencia y gestión institucional.", questions: (() => {
+        const used = new Set([...RECTOR_DIDACTICA_ORDEN, ...RECTOR_EVALUACION_ORDEN].map(o => o.id));
+        return pick(own, /^(PEI y gobierno escolar|Liderazgo|Guía 34 y PMI|Gestión financiera y talento humano|Gestión institucional|Gestión académica|Convivencia escolar)$/).filter(q => !used.has(q.id));
+      })() },
     ],
     // Ascenso (Enadis, 18 dic 2026): 100 preguntas en 4 bloques de 25 (5 contexto, 6 reflexión y planeación, 8 praxis, 6 ambiente).
     // La competencia de cada pregunta se muestra como su criterio, así el resultado agrupa los temas por criterio.
