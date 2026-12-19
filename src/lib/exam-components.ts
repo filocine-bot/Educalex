@@ -67,7 +67,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
     "ascenso-reubicacion": [
       { id: "practica", group: "pedagogicas", title: "Prueba pedagógica: 4 criterios", what: "Contexto de la práctica, reflexión y planeación, praxis pedagógica y ambiente en el aula, en 4 bloques de 25.", questions: (() => {
         const byId = new Map([...own, ...ascensoPractica2026].map(q => [q.id, q] as const));
-        return ASCENSO_PRACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: ASCENSO_CRITERIOS[o.criterio] }));
+        return ASCENSO_PRACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: ASCENSO_CRITERIOS[o.criterio], level: o.nivel }));
       })(), blockSize: 25, blockNames: ["Simulacro 1", "Simulacro 2", "Simulacro 3", "Simulacro 4"] },
       { id: "carrera", group: "pedagogicas", title: "Carrera y proceso", what: "Escalafón, requisitos e instrumentos del proceso.", questions: pick(own, /^Carrera y proceso$/) },
     ],
