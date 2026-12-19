@@ -206,6 +206,12 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
   const blocks = area.blocks;
   const free = publicBank.areaFree[profile]?.[area.id] ?? [];
   const rest = area.count - free.length;
+  // Carpetas con nombre (docente orientador, 19 dic 2026): los bloques «Carpeta · bloque N» se agrupan para mostrar cuántas preguntas tiene cada una.
+  const carpetas = blocks.filter(b => / · bloque \d+$/.test(b.label)).reduce<{ name: string; count: number }[]>((acc, b) => {
+    const name = b.label.replace(/^Bloque \d+: /, "").replace(/ · bloque \d+$/, ""); const hit = acc.find(c => c.name === name);
+    if (hit) hit.count += b.count; else acc.push({ name, count: b.count });
+    return acc;
+  }, []);
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
@@ -218,6 +224,7 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />
     {rest > 0 && <div className="area-more">
       <Lock aria-hidden="true" /><p><strong>{rest} preguntas más de {area.title}</strong><span>{owned ? "Están en tu simulacro, en «Pruebas por área disciplinar»." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>
+      {carpetas.length > 1 && <ul className="area-carpetas">{carpetas.map(c => <li key={c.name}><span>{c.name}</span><strong>{c.count}</strong></li>)}</ul>}
       {owned && <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold">Continuar <ArrowRight aria-hidden="true" /></Link>}
     </div>}
   </section>;
