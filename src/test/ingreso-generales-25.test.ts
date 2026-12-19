@@ -4,7 +4,7 @@ import { examComponents } from "@/lib/exam-components";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80]] as const)
+for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60]] as const)
 describe(`ingreso docente: ${id} en un bloque de 25`, () => {
   const lc = examComponents("ingreso-docente").find(c => c.id === id)!;
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
@@ -21,5 +21,13 @@ describe(`ingreso docente: ${id} en un bloque de 25`, () => {
       expect(Math.max(...w), q.id).toBeLessThanOrEqual(18);
       expect(Math.max(...w) / Math.min(...w), q.id).toBeLessThanOrEqual(1.1);
     }
+  });
+});
+
+describe("ingreso docente: didáctica y currículo", () => {
+  const c = examComponents("ingreso-docente").find(x => x.id === "ensenar")!;
+  it("reparte los niveles 20/50/30 y no nombra municipios", () => {
+    expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length)).toEqual([5, 13, 7]);
+    for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Magangué|Quibdó|Boyacá|Pasto|Florencia|Corozal|Tierralta/);
   });
 });
