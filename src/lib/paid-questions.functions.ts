@@ -40,8 +40,8 @@ export const getTimedExam = createServerFn({ method: "POST" })
   .inputValidator(input => z.object({ profile: PROFILE }).parse(input))
   .handler(async ({ data, context }) => {
     if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
-    const { simulationBank } = await import("@/lib/simulation-bank");
-    const b = simulationBank[data.profile];
+    const { timedBank } = await import("@/lib/simulation-bank");
+    const b = timedBank(data.profile);
     return { title: b.title, questions: b.questions };
   });
 

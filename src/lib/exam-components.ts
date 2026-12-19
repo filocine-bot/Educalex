@@ -5,7 +5,7 @@ export * from "@/lib/exam-labels";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
 import { rectorPropias2026 } from "@/lib/bank-v3/rector-propias-2026";
 import { rectorBanco2026 } from "@/lib/bank-v3/rector-banco-2026";
-import { RECTOR_100_BLOQUES, rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
+import { rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
@@ -100,9 +100,9 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
       { id: "carrera", group: "pedagogicas", title: "Carrera y proceso", what: "Escalafón, requisitos e instrumentos del proceso.", questions: pick(own, /^Carrera y proceso$/) },
     ],
   };
-  // Rector (archivo de Enadis, 19 dic 2026): 4 bloques de 25 de la prueba de aptitudes y competencias básicas + 30 de juicio situacional.
+  // Rector (Enadis, 19 dic 2026): 4 bloques de 30 (5 por componente) de la prueba de aptitudes y competencias básicas + 30 de juicio situacional.
   const rector100: ExamComponent[] = [
-    { id: "aptitudes", group: "comunes", title: "Prueba de aptitudes y competencias básicas", what: "Lectura crítica, razonamiento cuantitativo y conocimientos del cargo en las cuatro áreas de gestión (directiva, académica, administrativa y financiera, y comunitaria), en 4 bloques de 25.", questions: rector100Aptitudes, blockSize: 25, blockNames: RECTOR_100_BLOQUES, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" },
+    { id: "aptitudes", group: "comunes", title: "Prueba de aptitudes y competencias básicas", what: "Lectura crítica, razonamiento cuantitativo y conocimientos del cargo en las cuatro áreas de gestión (directiva, académica, administrativa y financiera, y comunitaria), 120 preguntas (20 por componente) en 4 bloques de 30 con 5 de cada componente.", questions: rector100Aptitudes, blockSize: 30, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" },
     { id: "comportamentales", group: "comunes", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, manejo de conflictos, ética y orientación al logro.", questions: rector100Comportamentales, blockSize: 30, basis: "competencias comportamentales del directivo docente (Resolución MEN 003842 de 2022) y protocolo de entrevista anunciado por el MEN (2026)" },
   ];
   if (profile === "rector") return [...rector100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);

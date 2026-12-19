@@ -4,7 +4,7 @@
 import { bankMetaOf, levelsFor, questionsFor, type GameBankKey, type BankMeta } from "@/lib/game-engine";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { AREA_FREE_MAX } from "@/lib/exam-labels";
-import { simulationBank, type PracticeQuestion, type SimulationProfile } from "@/lib/simulation-bank";
+import { timedBank, type PracticeQuestion, type SimulationProfile } from "@/lib/simulation-bank";
 
 export const PUBLIC_PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"];
 const BANKS: GameBankKey[] = [...PUBLIC_PROFILES, "nucleo-comun"];
@@ -28,8 +28,8 @@ export function buildPublicBank(): PublicBank {
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length })) }));
     out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
-    out.timed[p] = { title: simulationBank[p].title, count: simulationBank[p].questions.length };
-    out.competencyCounts[p] = Object.entries(simulationBank[p].questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
+    out.timed[p] = { title: timedBank(p).title, count: timedBank(p).questions.length };
+    out.competencyCounts[p] = Object.entries(timedBank(p).questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
   }
   return out;
 }

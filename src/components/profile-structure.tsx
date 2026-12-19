@@ -9,14 +9,14 @@ const COMMON: Chip[] = [
   { icon: HeartHandshake, text: "Competencias blandas: liderazgo, ética, trabajo en equipo y ciudadanía" },
 ];
 
-/** Distribución de la preparación de rector en EDUCALEX (banco de 130 de Enadis, 19 dic 2026). La verifica src/test/rector-generales-25.test.ts. */
+/** Distribución de la preparación de rector en EDUCALEX (banco de 150 de Enadis, 19 dic 2026). La verifica src/test/rector-generales-25.test.ts. */
 export const RECTOR_DISTRIBUCION: { componente: string; preguntas: number }[] = [
-  { componente: "Lectura crítica", preguntas: 15 },
-  { componente: "Razonamiento cuantitativo", preguntas: 15 },
-  { componente: "Gestión directiva", preguntas: 19 },
-  { componente: "Gestión académica", preguntas: 19 },
-  { componente: "Gestión administrativa y financiera", preguntas: 15 },
-  { componente: "Gestión comunitaria", preguntas: 17 },
+  { componente: "Lectura crítica", preguntas: 20 },
+  { componente: "Razonamiento cuantitativo", preguntas: 20 },
+  { componente: "Gestión directiva", preguntas: 20 },
+  { componente: "Gestión académica", preguntas: 20 },
+  { componente: "Gestión administrativa y financiera", preguntas: 20 },
+  { componente: "Gestión comunitaria", preguntas: 20 },
 ];
 export const RECTOR_COMPORTAMENTALES = 30;
 
@@ -99,7 +99,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <thead><tr><th scope="col">Componente</th><th scope="col">Preguntas</th></tr></thead>
         <tbody>
           {RECTOR_DISTRIBUCION.map(r => <tr key={r.componente}><td>{r.componente}</td><td>{r.preguntas}</td></tr>)}
-          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (4 bloques de 25)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
+          <tr className="is-sub"><th scope="row">Prueba de aptitudes y competencias básicas (4 bloques de 30)</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0)}</td></tr>
           <tr><td>Competencias comportamentales: juicio situacional</td><td>{RECTOR_COMPORTAMENTALES}</td></tr>
           <tr className="is-total"><th scope="row">Total</th><td>{RECTOR_DISTRIBUCION.reduce((a, r) => a + r.preguntas, 0) + RECTOR_COMPORTAMENTALES}</td></tr>
         </tbody>
