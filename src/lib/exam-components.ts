@@ -27,6 +27,9 @@ import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "
 
 
 const all = (bank: Parameters<typeof levelsFor>[0]) => levelsFor(bank).flatMap(l => l.questions);
+// Coordinador (18 dic 2026): sus bloques de 25 de lectura crítica y razonamiento cuantitativo comparten con ingreso estos casos de contexto institucional.
+const COORDINADOR_LC_COMPARTIDAS = ["ing-g-lc-3", "ing-g-lc-6", "ing-g-lc-11", "ing-g-lc-13"];
+const COORDINADOR_RC_COMPARTIDAS = ["ing-g-rc-1", "ing-g-rc-4", "ing-g-rc-11"];
 const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
 
@@ -40,8 +43,8 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const pick = (qs: PracticeQuestion[], re: RegExp) => byLevel(qs.filter(q => re.test(q.competency)));
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
-    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : [])], /^Lectura crítica$/) },
-    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : [])], /^Razonamiento cuantitativo$/) },
+    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)) : [])], /^Lectura crítica$/) },
+    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)) : [])], /^Razonamiento cuantitativo$/) },
     { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Liderazgo, ética, trabajo en equipo y ciudadanía.", questions: pick(nucleo, /^Blandas/) },
   ];
   const propio: Record<SimulationProfile, ExamComponent[]> = {
