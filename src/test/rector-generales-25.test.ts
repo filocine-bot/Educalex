@@ -27,10 +27,10 @@ describe(`rector: ${id} en un bloque de 25`, () => {
 
 describe("rector: bloques pedagógicos", () => {
   const comps = examComponents("rector");
-  it("didáctica y evaluación reparten niveles 20/50/30, sin municipios ni repeticiones", () => {
+  it("didáctica y evaluación solo avanzado y experto (Enadis, 19 dic 2026), sin municipios ni repeticiones", () => {
     for (const id of ["ensenar", "evaluar"]) {
       const c = comps.find(x => x.id === id)!;
-      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([5, 13, 7]);
+      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 13, 12]);
       for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
     }
     const ids = comps.filter(c => c.group !== "areas").flatMap(c => c.questions.map(q => q.id));
@@ -43,7 +43,7 @@ describe("rector: lectura y cuantitativo sin preguntas básicas", () => {
   it("cada bloque reparte niveles 20/50/30 (sin nivel básico)", () => {
     for (const id of ["lectura", "cuantitativo"]) {
       const c = comps.find(x => x.id === id)!;
-      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 5, 13, 7]);
+      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 0, 13, 12]);
     }
   });
 });
