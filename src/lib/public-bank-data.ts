@@ -12,3 +12,19 @@ export const outlineOf = (p: SimulationProfile): OutlineComponent[] => publicBan
 export const areaOutlineOf = (p: SimulationProfile): OutlineComponent[] => outlineOf(p).filter(c => c.group === "areas");
 export const trialOf = (b: GameBankKey) => publicBank.trial[b]!;
 export const applyOutcomePublic = (b: GameBankKey, current: ProfileProgress, outcome: LevelOutcome) => applyOutcomeWith(trialOf(b).meta, current, outcome);
+
+/** Carpetas con nombre dentro de una prueba por área (docente orientador, 19 dic 2026): agrupa los bloques «Carpeta · bloque N». */
+export type CarpetaComponent = OutlineComponent & { src: string };
+export function carpetasOf(c: OutlineComponent): CarpetaComponent[] | null {
+  const name = (label: string) => label.replace(/^Bloque \d+: /, "").replace(/ · bloque \d+$/, "");
+  if (!c.blocks.some(b => / · bloque \d+$/.test(b.label))) return null;
+  const out: CarpetaComponent[] = [];
+  for (const b of c.blocks) {
+    const n = name(b.label);
+    if (n === "Prueba gratis") continue; // la prueba gratis va abierta en la pestaña «Pruebas por área»
+    let hit = out.find(x => x.title === n);
+    if (!hit) { hit = { ...c, id: `${c.id}--${out.length + 1}`, title: n, what: "", count: 0, blocks: [], src: c.id }; out.push(hit); }
+    hit.blocks.push(b); hit.count += b.count;
+  }
+  return out;
+}

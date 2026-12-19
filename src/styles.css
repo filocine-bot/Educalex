@@ -3016,3 +3016,6 @@ html.ps-open .cookie-banner{display:none!important}
 .area-carpetas{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.35rem;width:100%}
 .area-carpetas li{display:flex;justify-content:space-between;gap:.6rem;background:#fff;border:1px solid #e3e9f2;border-radius:8px;padding:.4rem .6rem;font-size:.88rem}
 .area-carpetas strong{color:#102B50}
+
+.exam-subgroup{margin-top:.8rem}
+.exam-subgroup h4.exam-group{font-size:.8rem}

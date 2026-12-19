@@ -7,7 +7,7 @@ import { PracticeGame } from "@/components/practice-game";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
-import { areaOutlineOf, outlineOf, publicBank } from "@/lib/public-bank-data";
+import { areaOutlineOf, carpetasOf, outlineOf, publicBank } from "@/lib/public-bank-data";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
 import { dilemmas } from "@/lib/dilemmas";
@@ -183,7 +183,9 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
     <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
     {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
-      <div className="exam-grid">{g.items.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
+      <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
+      {g.items.filter(c => carpetasOf(c)).map(a => <div key={a.id} className="exam-subgroup"><h4 className="exam-group">{a.title} · {carpetasOf(a)!.reduce((n, c) => n + c.count, 0)} preguntas</h4>
+        <div className="exam-grid">{carpetasOf(a)!.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); })}</div></div>)}
     </div>)}
     <h3 className="exam-group">Prueba completa</h3>
     <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas cronometradas, estilo examen", "timed")}</div>

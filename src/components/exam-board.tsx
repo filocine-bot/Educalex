@@ -10,7 +10,7 @@ import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
 import { AREA_GROUP_LABEL, CASOS_SIMULADOS, GROUP_LABEL } from "@/lib/exam-labels";
-import { outlineOf, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
+import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
@@ -73,7 +73,9 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     }
     setLoadingBlock(b.id);
     try {
-      const r = await fetchBlock({ data: { profile, component: c.id, block: c.blocks.findIndex(x => x.id === b.id) } });
+      const srcId = (c as Partial<CarpetaComponent>).src ?? c.id;
+      const full = comps.find(x => x.id === srcId) ?? c;
+      const r = await fetchBlock({ data: { profile, component: srcId, block: full.blocks.findIndex(x => x.id === b.id) } });
       go({ kind: "quiz", c, b, questions: r.questions });
     } catch (e) { setErr((e as Error).message || "No se pudo abrir el bloque. Revisa tu conexión e inténtalo de nuevo."); }
     finally { setLoadingBlock(""); }
@@ -97,7 +99,9 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
       <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
       {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
-      <div className="exam-grid">{comps.filter(c => c.group === "areas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
+      <div className="exam-grid">{comps.filter(c => c.group === "areas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
+      {comps.filter(c => c.group === "areas" && carpetasOf(c)).map(a => <div key={a.id} className="exam-subgroup"><h4 className="exam-group">{a.title} · {carpetasOf(a)!.reduce((n, c) => n + c.count, 0)} preguntas</h4>
+        <div className="exam-grid">{carpetasOf(a)!.map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></div>)}</>}
       <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">
