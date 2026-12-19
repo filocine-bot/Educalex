@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, BookOpen, FlaskConical, Languages, Globe2, Calculator, CheckCircle2, Clock3, GraduationCap, HeartHandshake, Lock, PenLine, RotateCcw, Scale, Users, XCircle, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, ListChecks, MessageCircleQuestion, Sparkles, FlaskConical, Languages, Globe2, Calculator, CheckCircle2, Clock3, GraduationCap, HeartHandshake, Lock, PenLine, RotateCcw, Scale, Users, XCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
 import { useMyPremium } from "@/components/premium-purchase";
@@ -17,6 +17,7 @@ import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
+import robotMini from "@/assets/educatia-robot-mini.webp";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 const ICONS: Record<string, LucideIcon> = { matematicas: Calculator, sociales: Globe2, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, lectura: BookOpen, cuantitativo: Calculator, blandas: Users, ensenar: GraduationCap, evaluar: PenLine, incluir: HeartHandshake, convivencia: Scale, academica: GraduationCap, acompanamiento: HeartHandshake, directiva: Users, administrativa: Calculator, practica: GraduationCap, reflexion: PenLine, carrera: Scale };
@@ -85,6 +86,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     {view.kind === "board" && <>
       {/* Sin la preparación completa, la página abre con la prueba gratis (antes solo mostraba bloques cerrados). */}
       {!unlocked && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>}
+      <ExamPromo profile={profile} comps={comps} />
       <div className="exam-board-head">
         <h2>Prepárate por componentes de la prueba</h2>
         <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
@@ -96,6 +98,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
       {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <div className="exam-grid">{comps.filter(c => c.group === "areas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
+      <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">
         <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>40 preguntas cronometradas, estilo examen</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
@@ -124,11 +127,49 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
   </div>;
 }
 
+/** Presentación de la preparación con datos reales del perfil (sin cifras de ventas ni testimonios). */
+function ExamPromo({ profile, comps }: { profile: SimulationProfile; comps: OutlineComponent[] }) {
+  const total = comps.reduce((n, c) => n + c.count, 0);
+  return <section className="exam-promo" aria-label="Qué incluye la preparación">
+    <div className="exam-promo-copy">
+      <p className="exam-promo-kicker"><Sparkles aria-hidden="true" /> {CONCURSO_NAME[profile]}</p>
+      <h2>Entrena con casos como los de la prueba y llega seguro al examen</h2>
+      <p>Preguntas originales con contexto, organizadas por componentes de la prueba. Después de cada respuesta ves la explicación y la norma que la sustenta.</p>
+      <ul className="exam-promo-list">
+        <li><CheckCircle2 aria-hidden="true" /> {profile === "ascenso-reubicacion" ? "Los cuatro criterios de la prueba pedagógica" : "Componentes comunes y del cargo"}</li>
+        <li><CheckCircle2 aria-hidden="true" /> Bloques de práctica de menor a mayor dificultad</li>
+        <li><CheckCircle2 aria-hidden="true" /> Temas por reforzar al terminar cada bloque</li>
+      </ul>
+    </div>
+    <dl className="exam-promo-stats">
+      <div><dt>Preguntas de práctica</dt><dd>{total}</dd></div>
+      <div><dt>Componentes</dt><dd>{comps.length}</dd></div>
+      <div><dt>Simulacro con tiempo</dt><dd>40</dd></div>
+      <div><dt>Explicación y norma</dt><dd>100 %</dd></div>
+    </dl>
+    <ol className="exam-steps" aria-label="Cómo funciona">
+      <li><ListChecks aria-hidden="true" /><span><strong>1. Elige un componente</strong> Empieza por el que más te cuesta.</span></li>
+      <li><PenLine aria-hidden="true" /><span><strong>2. Practica por bloques</strong> Responde y aprende de cada explicación.</span></li>
+      <li><BarChart3 aria-hidden="true" /><span><strong>3. Mide tu avance</strong> Guarda tu mejor resultado y repite.</span></li>
+    </ol>
+  </section>;
+}
+
+/** EducatIA dentro de la página: el botón flotante se oculta en los simulacros para no tapar las opciones. */
+function EducatiaCard() {
+  return <aside className="exam-educatia" aria-label="EducatIA, asistente de EDUCALEX">
+    <img src={robotMini} width={64} height={64} alt="" aria-hidden="true" />
+    <div><strong>¿Una duda sobre una norma o una respuesta?</strong><span>Pregúntale a EducatIA, el asistente con voz de EDUCALEX. Te explica con ejemplos y te dice dónde está la norma.</span></div>
+    <Link to="/docente-ia" className="exam-educatia-btn"><MessageCircleQuestion aria-hidden="true" /> Pregúntale a EducatIA</Link>
+  </aside>;
+}
+
 function Tile({ c, locked, onOpen }: { c: OutlineComponent; locked: boolean; onOpen: () => void }) {
   const Icon = ICONS[c.id] ?? BookOpen;
   const n = c.blocks.length;
   return <button type="button" id={`prueba-${c.id}`} className={`exam-tile tone-${c.group}${locked ? " is-locked" : ""}`} onClick={onOpen}>
     <Icon aria-hidden="true" /><strong>{c.title}</strong><small>{c.count} preguntas · {n} {n === 1 ? "bloque" : "bloques"}</small>
+    {c.what && <span className="exam-tile-what">{c.what}</span>}
     {locked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}
   </button>;
 }

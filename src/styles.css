@@ -2965,3 +2965,41 @@ body:has(.purchase-summary) .cookie-banner{display:none}
 .purchase-summary .ps-todo{margin:0}
 /* El aviso de cookies se oculta mientras el resumen está abierto (también en navegadores sin :has) */
 html.ps-open .cookie-banner{display:none!important}
+
+/* Simulacros · presentación tipo marketing (18 dic 2026): franja de valor, cifras reales, pasos, tarjetas con descripción y EducatIA en la página */
+.exam-promo{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:1.2rem 1.6rem;margin:1.6rem 0 1.4rem;padding:1.6rem 1.7rem;border-radius:22px;color:#fff;background:radial-gradient(circle at 92% 8%,rgba(255,201,40,.28),transparent 42%),linear-gradient(135deg,#0d2546 0%,#143a6b 60%,#1b4f8a 100%);box-shadow:0 18px 40px -18px rgba(13,37,70,.55);overflow:hidden}
+.exam-promo-kicker{display:inline-flex;align-items:center;gap:.4rem;margin:0 0 .5rem;padding:.3rem .75rem;border-radius:999px;background:rgba(255,201,40,.16);color:#FFC928;font:700 .78rem Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.exam-promo-kicker svg{width:1rem;height:1rem}
+.exam-promo h2{margin:0 0 .55rem;font:800 clamp(1.35rem,2.6vw,1.9rem)/1.18 Poppins,sans-serif;color:#fff}
+.exam-promo-copy>p{margin:0 0 .8rem;color:#dbe6f5;font-size:.98rem;max-width:40rem}
+.exam-promo-list{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
+.exam-promo-list li{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.93rem}
+.exam-promo-list svg{flex:none;width:1.15rem;height:1.15rem;color:#FFC928}
+.exam-promo-stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0;align-self:center}
+.exam-promo-stats div{display:flex;flex-direction:column-reverse;gap:.15rem;padding:.85rem .9rem;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(2px)}
+.exam-promo-stats dd{margin:0;font:800 clamp(1.5rem,3vw,2.1rem)/1 Poppins,sans-serif;color:#FFC928}
+.exam-promo-stats dt{font-size:.8rem;color:#dbe6f5;font-weight:600}
+.exam-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.2rem 0 0;padding:0;list-style:none}
+.exam-steps li{display:flex;align-items:flex-start;gap:.6rem;padding:.75rem .85rem;border-radius:14px;background:#fff;color:#102B50}
+.exam-steps svg{flex:none;width:2.1rem;height:2.1rem;padding:.42rem;border-radius:10px;background:#FFC928;color:#102B50}
+.exam-steps span{display:grid;gap:.1rem;font-size:.84rem;color:#3b4658}
+.exam-steps strong{font-size:.93rem;color:#102B50}
+.exam-tile{align-content:start}
+.exam-tile .exam-tile-what{grid-column:1/-1;margin-top:.45rem;font-size:.78rem;line-height:1.35;color:#5a6577}
+.exam-grid{grid-template-columns:repeat(3,1fr);gap:.75rem}
+.exam-tile{padding:.9rem 2rem .9rem .9rem;border-radius:16px;box-shadow:0 6px 18px -12px rgba(16,43,80,.45);transition:transform .15s,box-shadow .15s,border-color .15s}
+.exam-tile:hover{transform:translateY(-2px);box-shadow:0 12px 24px -14px rgba(16,43,80,.55)}
+.exam-group{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0 .1rem}
+.exam-group::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#FFC928,transparent)}
+.exam-educatia{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;margin:1.4rem 0 .4rem;padding:1rem 1.2rem;border-radius:18px;background:linear-gradient(120deg,#fff8dc,#fff);border:2px solid #FFC928}
+.exam-educatia img{width:64px;height:64px;border-radius:999px;background:#fff;box-shadow:0 0 0 3px #102B50}
+.exam-educatia div{display:grid;gap:.2rem}
+.exam-educatia strong{font:800 1.05rem Poppins,sans-serif;color:#102B50}
+.exam-educatia span{font-size:.88rem;color:#3b4658}
+.exam-educatia-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:46px;padding:0 1.1rem;border-radius:999px;background:#102B50;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.exam-educatia-btn:hover{background:#1b4f8a}
+.exam-educatia-btn:focus-visible{outline:3px solid #FFC928;outline-offset:3px}
+.exam-educatia-btn svg{width:1.15rem;height:1.15rem}
+@media (max-width:900px){.exam-promo{grid-template-columns:1fr}.exam-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.exam-promo{padding:1.15rem 1rem;border-radius:18px}.exam-steps{grid-template-columns:1fr}.exam-promo-stats dd{font-size:1.45rem}.exam-educatia{grid-template-columns:auto 1fr}.exam-educatia-btn{grid-column:1/-1;justify-content:center}.exam-tile .exam-tile-what{display:none}}
+@media (max-width:480px){.exam-grid{grid-template-columns:1fr!important}}
