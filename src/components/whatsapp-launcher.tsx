@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { LEGAL_OWNER } from "@/lib/legal-content";
 import { WhatsappIcon } from "@/components/brand-icons";
 
-const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", rector: "rector", coordinador: "coordinador" };
+const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", rector: "rector y director rural", coordinador: "coordinador" };
 
 /** Mensaje que llega escrito según la sección desde donde escribe la persona. */
 export function whatsappMessage(path: string): string {
