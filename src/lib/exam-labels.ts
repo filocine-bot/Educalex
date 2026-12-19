@@ -8,7 +8,7 @@ export type Block = { id: string; label: string; from: number; to: number; quest
 export const GROUP_LABEL: Record<SimulationProfile, { comunes: string; propio: string; intro: string }> = {
   "ingreso-docente": { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y conocimientos disciplinares y competencias pedagógicas del docente." },
   coordinador: { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas (funciones del cargo de coordinador)", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y funciones del coordinador." },
-  rector: { comunes: "Componentes comunes", propio: "Conocimientos disciplinares y competencias pedagógicas (funciones del cargo de rector)", intro: "Prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1): componentes comunes y funciones del rector." },
+  rector: { comunes: "Pruebas escritas del concurso", propio: "Conocimientos disciplinares y competencias pedagógicas (funciones del cargo de rector)", intro: "Organizada como la CNSC (Anexo Técnico 2026, numeral 2.1): prueba de aptitudes y competencias básicas en 4 bloques de 25 (lectura crítica, razonamiento cuantitativo y las cuatro áreas de gestión) y un bloque de 30 de competencias comportamentales." },
   "ascenso-reubicacion": { comunes: "", propio: "Prueba pedagógica escrita", intro: "Evaluación para ascenso y reubicación (MEN, Decreto Ley 1278): prueba pedagógica escrita sobre tu práctica." },
 };
 

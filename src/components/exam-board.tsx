@@ -94,8 +94,8 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       {!unlocked && payBox}
       {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
       {comps.some(c => c.group === "comunes") && <div className="exam-grid">{comps.filter(c => c.group === "comunes").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
-      <h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
-      <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
+      {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
+      <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
       {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <div className="exam-grid">{comps.filter(c => c.group === "areas").map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></>}
       <EducatiaCard />
