@@ -9,7 +9,7 @@ import { PracticeGame } from "@/components/practice-game";
 import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
-import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { AREA_GROUP_LABEL, CASOS_SIMULADOS, GROUP_LABEL } from "@/lib/exam-labels";
 import { outlineOf, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
@@ -110,6 +110,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     {view.kind === "component" && <section aria-labelledby="comp-title">
       <h2 id="comp-title" className="exam-comp-title">{view.c.title}</h2>
       <p className="exam-comp-what">{view.c.what} {view.c.count} preguntas, de menor a mayor dificultad.</p>
+      <p className="sim-note">{CASOS_SIMULADOS}</p>
       {!unlocked ? payBox : <ol className="exam-blocks">{view.c.blocks.map(b => { const k = keyOf(b); const left = MAX_PAID_ATTEMPTS - used(b); const done = !unlimited && left <= 0; return <li key={b.id}>
         <div><strong>{b.label}</strong><small>Preguntas {b.from} a {b.to}{best[k] !== undefined && <> · mejor resultado {best[k]}/{b.count}</>}{!unlimited && <> · intentos {used(b)} de {MAX_PAID_ATTEMPTS}</>}</small></div>
         {done ? <span className="game-lock"><Lock aria-hidden="true" /> Sin intentos</span> : <Button variant="navy" disabled={loadingBlock !== ""} onClick={() => void startBlock(view.c, b)}>{loadingBlock === b.id ? "Abriendo…" : best[k] !== undefined ? "Repetir" : "Empezar"}</Button>}

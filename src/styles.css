@@ -3010,3 +3010,5 @@ html.ps-open .cookie-banner{display:none!important}
 @media (max-width:900px){.exam-promo{grid-template-columns:1fr}.exam-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.exam-promo{padding:1.15rem 1rem;border-radius:18px}.exam-steps{grid-template-columns:1fr}.exam-promo-stats dd{font-size:1.45rem}.exam-educatia{grid-template-columns:auto 1fr}.exam-educatia-btn{grid-column:1/-1;justify-content:center}.exam-tile .exam-tile-what{display:none}}
 @media (max-width:480px){.exam-grid{grid-template-columns:1fr!important}}
+
+.sim-note{font-size:.85rem;color:#4b5565;background:#f4f7fb;border-left:3px solid #d9a400;padding:.45rem .7rem;border-radius:6px;margin:.4rem 0}

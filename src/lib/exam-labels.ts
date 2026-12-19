@@ -29,3 +29,6 @@ export function blocksOf(c: ExamComponent): Block[] {
   if (last && prev && last.questions.length < 10) { prev.questions.push(...last.questions); prev.to = last.to; out.pop(); }
   return out;
 }
+
+/** Aviso único al iniciar cada prueba (Enadis, 19 dic 2026): reemplaza la frase «texto elaborado para este ejercicio» de cada contexto. */
+export const CASOS_SIMULADOS = "Los casos, textos y datos de las preguntas son simulados: los elaboró EDUCALEX para practicar y no corresponden a instituciones ni personas reales.";

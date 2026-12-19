@@ -1,3 +1,4 @@
+import { CASOS_SIMULADOS } from "@/lib/exam-labels";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Flag, Send, Timer, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,7 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
   const question = bank.questions[index];
   if (phase === "done" && result) return <ResultDetail result={result} questions={bank.questions} title={bank.title} onRepeat={() => { setPhase("ready"); setResult(null); }} />;
   if (phase === "ready") return <section className="practice-setup" aria-label="Preparar práctica">
-    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{meta.title}: {meta.count} situaciones pedagógicas</h2>
+    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{meta.title}: {meta.count} situaciones pedagógicas</h2><p className="sim-note">{CASOS_SIMULADOS}</p>
     <ul className="practice-instructions"><li>Una respuesta por pregunta, con opciones A–D. Cada acierto suma un punto, sin penalización por error.</li><li>Puedes cambiar tus respuestas y marcar preguntas para revisar antes de entregar.</li><li>La calificación y las explicaciones aparecen únicamente después de entregar. Al agotarse el tiempo se entregan las respuestas registradas.</li><li>No es una prueba oficial CNSC/ICFES ni reproduce su formato, requisitos o claves.</li><li>El intento en curso se pierde al salir de esta página; si ingresas, las entregas se guardan en tu cuenta. Sin cuenta, son temporales y se pierden al recargar.</li></ul>
     <label className="practice-duration">Tiempo de práctica<select value={minutes} onChange={event => setMinutes(Number(event.target.value))}>{durationOptions.map(duration => <option key={duration} value={duration}>{duration === 0 ? "Sin límite" : `${duration} minutos`}</option>)}</select></label>
     <Button size="lg" disabled={loading} onClick={() => void start()}><Play /> {loading ? "Abriendo el simulacro…" : "Comenzar práctica"}</Button>{loadErr && <p role="alert" className="exam-err">{loadErr}</p>}

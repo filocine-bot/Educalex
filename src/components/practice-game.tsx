@@ -12,6 +12,7 @@ import { applyOutcomePublic, trialOf } from "@/lib/public-bank-data";
 import { useGameProgress } from "@/lib/game-progress";
 import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
 import { TrialOffer } from "@/components/trial-offer";
+import { CASOS_SIMULADOS } from "@/lib/exam-labels";
 import { trackMk } from "@/lib/marketing-track";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -131,6 +132,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   if (!ready && trialOnly && firstLevel) return <section className="game trial-start" aria-labelledby="trial-start-title" aria-busy="true">
     <h2 id="trial-start-title">Prueba gratis · {firstLevel.questions.length} preguntas</h2>
     <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
+    <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" disabled><span className="load-spin load-spin-sm" aria-hidden="true" /> Preparando la prueba…</button>
     <div className="load-wait load-wait-inline" role="status" aria-live="polite"><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>
   </section>;
@@ -221,6 +223,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   if (trialOnly && basicLevel) return <section className="game trial-start" aria-labelledby="trial-start-title">
     <h2 id="trial-start-title">Prueba gratis · {basicLevel.questions.length} preguntas</h2>
     <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
+    <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" onClick={() => void start(basicLevel)}><Play aria-hidden="true" /> Iniciar prueba gratis</button>
     {!signedIn && <small><Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> si quieres guardar tu progreso.</small>}
   </section>;
