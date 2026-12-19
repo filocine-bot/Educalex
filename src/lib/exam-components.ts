@@ -22,6 +22,7 @@ import { ascensoNaturales } from "@/lib/bank-v3/areas/ascenso-naturales";
 import { ascensoIngles } from "@/lib/bank-v3/areas/ascenso-ingles";
 import { preescolarDisciplinar } from "@/lib/bank-v3/areas/preescolar-disciplinar-100";
 import { primariaDisciplinar } from "@/lib/bank-v3/areas/primaria-disciplinar-100";
+import { COORDINADOR_DIDACTICA_ORDEN, COORDINADOR_EVALUACION_ORDEN } from "@/lib/bank-v3/coordinador-generales-2026";
 import { INGRESO_DIDACTICA_ORDEN, INGRESO_EVALUACION_ORDEN, ingresoGeneralesCuantitativo, ingresoGeneralesDidactica, ingresoGeneralesLectura } from "@/lib/bank-v3/ingreso-generales-2026";
 import { ASCENSO_CRITERIOS, ASCENSO_PRACTICA_ORDEN, ascensoPractica2026 } from "@/lib/bank-v3/ascenso-practica-2026";
 
@@ -65,11 +66,21 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         return [...pick(nucleo, /evaluar/), ...pick(own, /^(Evaluación|Inclusión|Convivencia|Participación escolar|Fundamentos normativos|Carrera docente)$/), ...pick(own.filter(q => ["ing-49", "ing-53", "ing-70", "ing-72", "ing-74", "ing-76", "ing-77"].includes(q.id)), /./)].filter(q => !used.has(q.id));
       })() },
     ],
+    // Coordinador (Enadis, 18 dic 2026): bloques 3 y 4 de competencias generales, 25 preguntas cada uno, ordenadas por nivel.
     coordinador: [
-      { id: "academica", group: "pedagogicas", title: "Gestión académica", what: "Currículo, evaluación y SIEE, planeación y resultados.", questions: pick(own, /^Gestión académica$/) },
-      { id: "acompanamiento", group: "pedagogicas", title: "Acompañamiento e inclusión", what: "Acompañamiento docente, inclusión y PIAR.", questions: pick(own, /^(Acompañamiento docente|Inclusión y PIAR)$/) },
-      { id: "directiva", group: "pedagogicas", title: "Gestión directiva y administrativa", what: "Gobierno escolar, planeación y procesos administrativos.", questions: pick(own, /^Gestión directiva y administrativa$/) },
-      { id: "convivencia", group: "pedagogicas", title: "Convivencia y mediación", what: "Ruta de Atención Integral, comité y mediación.", questions: pick(own, /^Convivencia y mediación$/) },
+      { id: "ensenar", group: "pedagogicas", title: "Didáctica y currículo", what: "Gestión curricular, acompañamiento pedagógico a docentes, articulación entre áreas y grados, e inclusión.", questions: (() => {
+        const byId = new Map(own.map(q => [q.id, q] as const));
+        return COORDINADOR_DIDACTICA_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Didáctica y currículo", level: o.nivel }));
+      })(), blockSize: 25 },
+      { id: "evaluar", group: "pedagogicas", title: "Evaluación y normatividad", what: "SIEE y Decreto 1290; PIAR, Fondo de Servicios Educativos, asignación académica y convivencia escolar.", questions: (() => {
+        const byId = new Map(own.map(q => [q.id, q] as const));
+        return COORDINADOR_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
+      })(), blockSize: 25 },
+      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
+      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: gestión directiva, administrativa y convivencia", what: "Guía 34, plan de mejoramiento, Fondo de Servicios Educativos, talento humano, convivencia y mediación.", questions: (() => {
+        const used = new Set([...COORDINADOR_DIDACTICA_ORDEN, ...COORDINADOR_EVALUACION_ORDEN].map(o => o.id));
+        return pick(own, /^(Gestión académica|Acompañamiento docente|Inclusión y PIAR|Gestión directiva y administrativa|Convivencia y mediación)$/).filter(q => !used.has(q.id));
+      })() },
     ],
     rector: [
       { id: "directiva", group: "pedagogicas", title: "Gestión directiva", what: "PEI, gobierno escolar, liderazgo, Guía 34 y PMI.", questions: pick(own, /^(PEI y gobierno escolar|Liderazgo|Guía 34 y PMI)$/) },

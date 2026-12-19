@@ -4,7 +4,7 @@ import { examComponents } from "@/lib/exam-components";
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 
-for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80]] as const)
+for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60], ["evaluar", 60]] as const)
 describe(`coordinador: ${id} en un bloque de 25`, () => {
   const c = examComponents("coordinador").find(x => x.id === id)!;
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
@@ -21,5 +21,18 @@ describe(`coordinador: ${id} en un bloque de 25`, () => {
       expect(Math.max(...w), q.id).toBeLessThanOrEqual(18);
       expect(Math.max(...w) / Math.min(...w), q.id).toBeLessThanOrEqual(1.1);
     }
+  });
+});
+
+describe("coordinador: bloques pedagógicos", () => {
+  const comps = examComponents("coordinador");
+  it("didáctica y evaluación reparten niveles 20/50/30, sin municipios ni repeticiones", () => {
+    for (const id of ["ensenar", "evaluar"]) {
+      const c = comps.find(x => x.id === id)!;
+      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([5, 13, 7]);
+      for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Pasto|Bucaramanga|Arauca|Ibagué|Cúcuta|Valledupar|Villavicencio/);
+    }
+    const ids = comps.filter(c => c.group !== "areas").flatMap(c => c.questions.map(q => q.id));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
