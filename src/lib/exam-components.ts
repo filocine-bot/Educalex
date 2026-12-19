@@ -49,8 +49,8 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   const ajustaNivel = (q: PracticeQuestion): PracticeQuestion => { const n = profile === "coordinador" ? COORDINADOR_GENERALES_NIVEL[q.id] : undefined; return n ? { ...q, level: n } : q; };
   const comunes: ExamComponent[] = [
     // Ingreso docente (18 dic 2026): bloque de 25 de lectura crítica = 11 del núcleo y del banco de ingreso + 14 nuevas.
-    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: byLevel(pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? [...ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)), ...coordinadorGeneralesLectura] : profile === "rector" ? rectorGeneralesLectura : [])], /^Lectura crítica$/).filter(q => !(retiradasLC.includes(q.id))).map(ajustaNivel)) },
-    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: byLevel(pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? [...ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)), ...coordinadorGeneralesCuantitativo] : profile === "rector" ? rectorGeneralesCuantitativo : [])], /^Razonamiento cuantitativo$/).filter(q => !(retiradasRC.includes(q.id))).map(ajustaNivel)) },
+    { id: "lectura", group: "comunes", title: "Lectura crítica", what: "Comprender, interpretar y evaluar textos.", questions: byLevel(pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesLectura : profile === "coordinador" ? [...ingresoGeneralesLectura.filter(q => COORDINADOR_LC_COMPARTIDAS.includes(q.id)), ...coordinadorGeneralesLectura] : profile === "rector" ? rectorGeneralesLectura : [])], /^Lectura crítica$/).filter(q => !(retiradasLC.includes(q.id))).map(ajustaNivel)), blockSize: 25 },
+    { id: "cuantitativo", group: "comunes", title: "Razonamiento cuantitativo", what: "Datos, porcentajes y problemas escolares.", questions: byLevel(pick([...nucleo, ...(profile === "ingreso-docente" ? ingresoGeneralesCuantitativo : profile === "coordinador" ? [...ingresoGeneralesCuantitativo.filter(q => COORDINADOR_RC_COMPARTIDAS.includes(q.id)), ...coordinadorGeneralesCuantitativo] : profile === "rector" ? rectorGeneralesCuantitativo : [])], /^Razonamiento cuantitativo$/).filter(q => !(retiradasRC.includes(q.id))).map(ajustaNivel)), blockSize: 25 },
     // Rector y coordinador (18 dic 2026): las preguntas básicas retiradas de los bloques de 25 se eliminaron de la página (decisión de Enadis).
     { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Liderazgo, ética, trabajo en equipo y ciudadanía.", questions: pick(nucleo, /^Blandas/) },
   ];
@@ -66,11 +66,6 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         const byId = new Map([...nucleo, ...own].map(q => [q.id, q] as const));
         return INGRESO_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
       })(), blockSize: 25 },
-      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
-      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: evaluación, convivencia y normas", what: "Más casos de evaluación, convivencia escolar, participación, inclusión, carrera docente y normas curriculares.", questions: (() => {
-        const used = new Set([...INGRESO_DIDACTICA_ORDEN, ...INGRESO_EVALUACION_ORDEN].map(o => o.id));
-        return [...pick(nucleo, /evaluar/), ...pick(own, /^(Evaluación|Inclusión|Convivencia|Participación escolar|Fundamentos normativos|Carrera docente)$/), ...pick(own.filter(q => ["ing-49", "ing-53", "ing-70", "ing-72", "ing-74", "ing-76", "ing-77"].includes(q.id)), /./)].filter(q => !used.has(q.id));
-      })() },
     ],
     // Coordinador (Enadis, 18 dic 2026): bloques 3 y 4 de competencias generales, 25 preguntas cada uno, ordenadas por nivel.
     coordinador: [
@@ -82,11 +77,6 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         const byId = new Map(own.map(q => [q.id, q] as const));
         return COORDINADOR_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
       })(), blockSize: 25 },
-      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
-      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: gestión directiva, administrativa y convivencia", what: "Guía 34, plan de mejoramiento, Fondo de Servicios Educativos, talento humano, convivencia y mediación.", questions: (() => {
-        const used = new Set([...COORDINADOR_DIDACTICA_ORDEN, ...COORDINADOR_EVALUACION_ORDEN].map(o => o.id));
-        return pick(own, /^(Gestión académica|Acompañamiento docente|Inclusión y PIAR|Gestión directiva y administrativa|Convivencia y mediación)$/).filter(q => !used.has(q.id));
-      })() },
     ],
     // Rector (Enadis, 18 dic 2026): bloques 3 y 4 de competencias generales, 25 preguntas cada uno, ordenadas por nivel.
     rector: [
@@ -98,11 +88,6 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
         const byId = new Map(own.map(q => [q.id, q] as const));
         return RECTOR_EVALUACION_ORDEN.map(o => ({ ...byId.get(o.id)!, competency: "Evaluación y normatividad", level: o.nivel }));
       })(), blockSize: 25 },
-      // Preguntas que no entraron en los 4 bloques: quedan como práctica adicional.
-      { id: "convivencia", group: "pedagogicas", title: "Práctica adicional: gestión directiva, administrativa y convivencia", what: "Gobierno escolar, Guía 34, Fondo de Servicios Educativos, talento humano, convivencia y gestión institucional.", questions: (() => {
-        const used = new Set([...RECTOR_DIDACTICA_ORDEN, ...RECTOR_EVALUACION_ORDEN].map(o => o.id));
-        return pick(own, /^(PEI y gobierno escolar|Liderazgo|Guía 34 y PMI|Gestión financiera y talento humano|Gestión institucional|Gestión académica|Convivencia escolar)$/).filter(q => !used.has(q.id));
-      })() },
     ],
     // Ascenso (Enadis, 18 dic 2026): 100 preguntas en 4 bloques de 25 (5 contexto, 6 reflexión y planeación, 8 praxis, 6 ambiente).
     // La competencia de cada pregunta se muestra como su criterio, así el resultado agrupa los temas por criterio.

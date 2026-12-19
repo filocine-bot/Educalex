@@ -66,7 +66,8 @@ describe("rector: banco nuevo del concurso (bloques aprobados)", () => {
     const retiradas = [...RECTOR_LC_RETIRADAS, ...RECTOR_RC_RETIRADAS];
     const ids = examComponents("rector").flatMap(c => c.questions.map(q => q.id));
     // Las preguntas básicas retiradas de los bloques de 25 se eliminaron de la página (Enadis, 18 dic 2026).
-    for (const q of rectorBanco2026) expect(ids.filter(id => id === q.id), q.id).toHaveLength(retiradas.includes(q.id) ? 0 : 1);
+    // Desde el 18 dic 2026 la «práctica adicional» se eliminó: cada pregunta del banco aparece a lo sumo una vez.
+    for (const q of rectorBanco2026) expect(ids.filter(id => id === q.id).length, q.id).toBeLessThanOrEqual(retiradas.includes(q.id) ? 0 : 1);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });

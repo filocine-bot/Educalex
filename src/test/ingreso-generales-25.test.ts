@@ -40,7 +40,7 @@ describe("ingreso docente: evaluación y normatividad", () => {
     for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Cali\b|Bucaramanga|Tunja|Ibagué|Neiva|Tolú|Bogotá/);
   });
   it("los 4 bloques de 25 no repiten preguntas y la práctica adicional no las duplica", () => {
-    const ids = ["lectura", "cuantitativo", "ensenar", "evaluar", "convivencia"].flatMap(id => comps.find(x => x.id === id)!.questions.map(q => q.id));
+    const ids = ["lectura", "cuantitativo", "ensenar", "evaluar"].flatMap(id => comps.find(x => x.id === id)!.questions.map(q => q.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
