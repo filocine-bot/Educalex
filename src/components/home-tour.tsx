@@ -98,7 +98,7 @@ const steps: TourStep[] = [
     target: card(3),
   },
   {
-    title: "Concurso para rector",
+    title: "Concurso para rector y director rural",
     body: <><p>Dirección, gestión institucional y liderazgo educativo. Sus temas:</p><ul>
       <li><strong>Componentes comunes:</strong> lectura crítica, razonamiento cuantitativo y competencias blandas.</li>
       <li><strong>Funciones del cargo:</strong> gestión directiva, gestión administrativa y financiera, y gestión académica y convivencia.</li></ul></>,

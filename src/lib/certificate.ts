@@ -4,7 +4,7 @@ import { LEVEL_NAMES } from "@/lib/game-rules";
 export const CERT_BANK_NAMES: Record<GameBankKey, string> = {
   "ingreso-docente": "Ingreso a la carrera docente",
   "ascenso-reubicacion": "Ascenso y reubicación salarial",
-  rector: "Concurso para rector",
+  rector: "Concurso para rector y director rural",
   coordinador: "Concurso para coordinador",
   "nucleo-comun": "Núcleo común (lectura crítica, razonamiento cuantitativo, competencias blandas y pedagógicas)",
 };

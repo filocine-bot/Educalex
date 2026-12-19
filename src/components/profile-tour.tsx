@@ -9,7 +9,7 @@ const NAME: Record<SimulationProfile, string> = {
   "ingreso-docente": "Ingreso a la carrera docente",
   "ascenso-reubicacion": "Ascenso y reubicación",
   coordinador: "Concurso para coordinador",
-  rector: "Concurso para rector",
+  rector: "Concurso para rector y director rural",
 };
 
 /** Pulsa una pestaña del perfil por su texto, para mostrar su contenido durante el recorrido. */
