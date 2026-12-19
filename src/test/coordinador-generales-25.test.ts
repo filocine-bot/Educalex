@@ -26,10 +26,10 @@ describe(`coordinador: ${id} en un bloque de 25`, () => {
 
 describe("coordinador: bloques pedagógicos", () => {
   const comps = examComponents("coordinador");
-  it("didáctica y evaluación reparten niveles 20/50/30, sin municipios ni repeticiones", () => {
+  it("didáctica y evaluación solo avanzado y experto (Enadis, 19 dic 2026), sin municipios ni repeticiones", () => {
     for (const id of ["ensenar", "evaluar"]) {
       const c = comps.find(x => x.id === id)!;
-      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([5, 13, 7]);
+      expect([2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 13, 12]);
       for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Pasto|Bucaramanga|Arauca|Ibagué|Cúcuta|Valledupar|Villavicencio/);
     }
     const ids = comps.filter(c => c.group !== "areas").flatMap(c => c.questions.map(q => q.id));
@@ -39,10 +39,10 @@ describe("coordinador: bloques pedagógicos", () => {
 
 describe("coordinador: lectura y cuantitativo sin preguntas básicas", () => {
   const comps = examComponents("coordinador");
-  it("cada bloque reparte niveles 20/50/30 (sin nivel básico) y las retiradas ya no aparecen", () => {
+  it("cada bloque solo avanzado y experto y las retiradas ya no aparecen", () => {
     for (const id of ["lectura", "cuantitativo"]) {
       const c = comps.find(x => x.id === id)!;
-      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 5, 13, 7]);
+      expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 0, 13, 12]);
       for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
     }
     expect(comps.find(x => x.id === "repaso")).toBeUndefined();
