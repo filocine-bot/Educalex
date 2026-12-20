@@ -1,4 +1,4 @@
-// Rector · banco de 150 preguntas (Enadis, 19 dic 2026): una carpeta de 20 por componente + 30 de juicio situacional.
+// Rector · banco de 180 preguntas (Enadis, 19 dic 2026), Anexo Técnico 2026: LC 15, RC 15, blandas 20, cuatro gestiones de 25 y psicotécnica 30.
 import { describe, expect, it } from "vitest";
 import { blocksOf, examComponents } from "@/lib/exam-components";
 import { bankForVersion, timedBank } from "@/lib/simulation-bank";
@@ -6,23 +6,24 @@ import { RECTOR_COMPORTAMENTALES, RECTOR_DISTRIBUCION } from "@/components/profi
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 const comps = examComponents("rector");
-const CARPETAS = ["lectura", "cuantitativo", "directiva", "academica", "administrativa", "comunitaria"];
+const CARPETAS = ["lectura", "cuantitativo", "blandas", "directiva", "academica", "administrativa", "comunitaria"];
 const aptComps = comps.filter(c => CARPETAS.includes(c.id));
 const apt = { questions: aptComps.flatMap(c => c.questions) };
 const com = comps.find(c => c.id === "comportamentales")!;
 
-describe("rector: estructura de 150 preguntas", () => {
-  it("una carpeta de 20 por componente (2 bloques de 10) y 30 comportamentales (3 bloques de 10)", () => {
+describe("rector: estructura de 180 preguntas", () => {
+  it("LC y RC de 15 (un bloque), blandas 20 (10 + 10), gestiones de 25 (13 + 12) y psicotécnica 30 (3 bloques de 10)", () => {
     expect(comps.filter(c => c.group !== "areas").map(c => c.id)).toEqual([...CARPETAS, "comportamentales"]);
+    const SZ: Record<string, number[]> = { lectura: [15], cuantitativo: [15], blandas: [10, 10] };
     for (const c of aptComps) {
-      expect(blocksOf(c).map(b => b.questions.length), c.id).toEqual([10, 10]);
-      expect(new Set(c.questions.map(q => q.competency)).size, c.id).toBe(1);
+      expect(blocksOf(c).map(b => b.questions.length), c.id).toEqual(SZ[c.id] ?? [13, 12]);
+      expect(new Set(c.questions.map(q => q.competency)).size, c.id).toBe(c.id === "blandas" ? 4 : 1);
       expect(c.group).toBe("comunes");
     }
     expect(com.group).toBe("pedagogicas");
     expect(blocksOf(com).map(b => b.questions.length)).toEqual([10, 10, 10]);
     const ids = [...apt.questions, ...com.questions].map(q => q.id);
-    expect(new Set(ids).size).toBe(150);
+    expect(new Set(ids).size).toBe(180);
   });
   it("cada bloque: cada clave de 1 a 4 veces, solo avanzado y experto, ordenadas por nivel", () => {
     for (const c of [...aptComps, com]) for (const b of blocksOf(c)) {
@@ -48,7 +49,7 @@ describe("rector: estructura de 150 preguntas", () => {
       if (Lk > Math.max(...others)) longest++;
       expect(ctx, q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Tierralta|Magangué|Neiva|Tunja|Sogamoso|Pamplona|Soledad|Bucaramanga|Cartagena|Ibagué/);
     }
-    expect(longest / 150).toBeLessThan(0.4);
+    expect(longest / 180).toBeLessThan(0.4);
   });
 });
 
@@ -56,21 +57,21 @@ describe("rector: la pestaña «Estructura de la prueba» muestra los conteos re
   it("cada componente coincide con el banco publicado", () => {
     const qs = apt.questions;
     const real: Record<string, number> = {};
-    for (const q of qs) { const k = q.competency.replace(/^Conocimientos del cargo: g/, "G"); real[k] = (real[k] ?? 0) + 1; }
+    for (const q of qs) { const k = q.competency.replace(/^Conocimientos del cargo: g/, "G").replace(/^Competencias blandas · .*/, "Competencias blandas"); real[k] = (real[k] ?? 0) + 1; }
     expect(Object.fromEntries(RECTOR_DISTRIBUCION.map(r => [r.componente, r.preguntas]))).toEqual(real);
     expect(examComponents("rector").find(c => c.id === "comportamentales")!.questions).toHaveLength(RECTOR_COMPORTAMENTALES);
   });
 });
 
 describe("rector: simulacro con tiempo (19 dic 2026)", () => {
-  it("40 preguntas del banco: 5 por componente y 10 comportamentales, sin repetir la prueba gratis", () => {
+  it("40 preguntas del banco: 3 de LC, 3 de RC, 4 de blandas, 6 por gestión y 6 de psicotécnica", () => {
     const t = timedBank("rector").questions;
     expect(t).toHaveLength(40);
     expect(new Set(t.map(q => q.id)).size).toBe(40);
-    const c: Record<string, number> = {}; for (const q of t) c[q.competency] = (c[q.competency] ?? 0) + 1;
-    expect(Object.values(c).sort()).toEqual([10, 5, 5, 5, 5, 5, 5].sort());
+    const c: Record<string, number> = {}; for (const q of t) { const k = q.competency.replace(/^Competencias blandas · .*/, "blandas"); c[k] = (c[k] ?? 0) + 1; }
+    expect(Object.values(c).sort()).toEqual([3, 3, 4, 6, 6, 6, 6, 6].sort());
     for (const k of [0, 1, 2, 3]) expect(t.filter(q => q.correct === k).length).toBeGreaterThanOrEqual(8);
-    expect(t.every(q => q.id.startsWith("rec-100-"))).toBe(true);
+    expect(t.every(q => /^rec-(100|180)-/.test(q.id))).toBe(true);
     expect(bankForVersion("rector", "practice-v3").questions.map(q => q.id)).toEqual(t.map(q => q.id));
   });
 });
