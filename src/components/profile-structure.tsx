@@ -13,13 +13,13 @@ const COMMON: Chip[] = [
 export const RECTOR_DISTRIBUCION: { componente: string; preguntas: number }[] = [
   { componente: "Lectura crítica", preguntas: 15 },
   { componente: "Razonamiento cuantitativo", preguntas: 15 },
-  { componente: "Competencias blandas", preguntas: 20 },
+  { componente: "Competencias blandas", preguntas: 80 },
   { componente: "Gestión directiva", preguntas: 25 },
   { componente: "Gestión académica", preguntas: 25 },
   { componente: "Gestión administrativa y financiera", preguntas: 25 },
   { componente: "Gestión comunitaria", preguntas: 25 },
 ];
-export const RECTOR_COMPORTAMENTALES = 30;
+export const RECTOR_COMPORTAMENTALES = 140;
 /** Distribución de la preparación de coordinador (banco de 150, 19 dic 2026). La verifica src/test/coordinador-150.test.ts. */
 export const COORD_DISTRIBUCION: { componente: string; preguntas: number }[] = [
   { componente: "Lectura crítica", preguntas: 20 },
@@ -94,7 +94,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
         <div className="pst-step-body">
           <div className="pst-step-top"><strong><Brain aria-hidden="true" /> Prueba psicotécnica</strong><span className="pst-tag">Clasificatoria</span></div>
           <p>Se aplica el mismo día y en la misma sesión que la prueba escrita.</p>
-          {profile === "rector" && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de la prueba psicotécnica: actitudes y motivaciones frente a las funciones del cargo.</p>}
+          {profile === "rector" && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de la prueba psicotécnica, en siete carpetas de 20: liderazgo, relaciones interpersonales y comunicación, trabajo en equipo, negociación y mediación, compromiso social e institucional, iniciativa y orientación al logro.</p>}
           {profile === "coordinador" && <p>En EDUCALEX la practicas con {COORD_COMPORTAMENTALES} situaciones de competencias comportamentales (juicio situacional): liderazgo, comunicación, negociación, ética y orientación al logro.</p>}
         </div>
       </li>
