@@ -11,6 +11,7 @@ import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
 import { ingresoMatematicas } from "@/lib/bank-v3/areas/ingreso-matematicas";
+import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingreso-comun-2026";
 import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130, socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
 import { ingresoNaturales } from "@/lib/bank-v3/areas/ingreso-naturales";
@@ -85,7 +86,9 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   if (profile === "ingreso-docente") {
     comunes[0] = { ...comunes[0]!, questions: [...comunes[0]!.questions, ...socialesComunLectura] };
     comunes[1] = { ...comunes[1]!, questions: [...comunes[1]!.questions, ...socialesComunCuantitativo] };
-    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: socialesComunPsicotecnica, blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
+    // Competencias blandas a 40 y psicotécnica a 40 (Enadis, 19 dic 2026).
+    comunes[2] = { ...comunes[2]!, questions: [...comunes[2]!.questions, ...ingresoBlandas2026], blockSize: 10 };
+    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: [...socialesComunPsicotecnica, ...ingresoPsicotecnica2026], blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
   }
   const propio: Record<SimulationProfile, ExamComponent[]> = {
     "ingreso-docente": [
