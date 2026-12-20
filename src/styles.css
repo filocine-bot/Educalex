@@ -3044,3 +3044,44 @@ html.ps-open .cookie-banner{display:none!important}
 .area-folder:focus-visible{outline:3px solid #102B50;outline-offset:2px}
 .area-folder-panel{margin-top:1rem;scroll-margin-top:90px}
 .area-folder-empty{font-size:.9rem;color:#5a6b84;background:#f5f8fc;border:1px dashed #c9d5e6;border-radius:10px;padding:.8rem}
+
+/* Infografía «Lo que compras» · rector y coordinador (19 dic 2026) */
+.pinfo{margin:1.25rem 0;padding:1.4rem;border-radius:1.25rem;background:linear-gradient(160deg,#0f2747 0%,#173b6a 100%);color:#fff;box-shadow:0 18px 40px -22px rgba(15,39,71,.6)}
+.pinfo.is-compact{margin:.5rem 0;padding:1rem;border-radius:1rem}
+.pinfo-kicker{display:inline-block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#0f2747;background:#ffc928;border-radius:999px;padding:.2rem .7rem;margin:0 0 .5rem}
+.pinfo-head h3{font-family:var(--font-display,inherit);font-size:1.35rem;font-weight:800;margin:0 0 .3rem;color:#fff}
+.pinfo.is-compact .pinfo-head h3{font-size:1.05rem}
+.pinfo-total{margin:0 0 1rem;color:#d9e4f2;font-size:.92rem}
+.pinfo-total strong{font-size:1.7rem;color:#ffc928;margin-right:.3rem;font-weight:800}
+.pinfo-free,.pinfo-timed{display:flex;align-items:center;gap:.8rem;border-radius:.9rem;padding:.75rem 1rem;margin:.6rem 0}
+.pinfo-free{background:#e8f7ee;color:#14532d}
+.pinfo-timed{background:#fff1f0;color:#7f1d1d}
+.pinfo-free svg,.pinfo-timed svg{width:1.6rem;height:1.6rem;flex:none}
+.pinfo-free div,.pinfo-timed div{display:flex;flex-direction:column;flex:1}
+.pinfo-free span,.pinfo-timed span{font-size:.85rem;opacity:.9}
+.pinfo-free b{font-size:1.2rem}
+.pinfo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.7rem;margin:.8rem 0}
+.pinfo.is-compact .pinfo-grid{grid-template-columns:1fr 1fr}
+.pinfo-card{background:#fff;color:#0f2747;border-radius:.9rem;padding:.8rem .9rem;border-top:5px solid #ffc928}
+.pinfo-card.tone-blandas{border-top-color:#38bdf8}.pinfo-card.tone-cargo{border-top-color:#a78bfa}.pinfo-card.tone-comportamentales{border-top-color:#22c55e}
+.pinfo-card-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.45rem}
+.pinfo-card-head svg{width:1.2rem;height:1.2rem;flex:none;color:#173b6a}
+.pinfo-card-head strong{flex:1;font-size:.92rem;line-height:1.2}
+.pinfo-card-head b{background:#0f2747;color:#ffc928;border-radius:999px;padding:.1rem .6rem;font-size:.85rem}
+.pinfo-card ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.pinfo-card li{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;border-bottom:1px dashed #dbe3ee;padding-bottom:.2rem}
+.pinfo-card li em{font-style:normal;font-weight:700}
+.pinfo-foot{display:grid;grid-template-columns:1fr 1.4fr;gap:.7rem;margin-top:.6rem}
+.pinfo.is-compact .pinfo-foot{grid-template-columns:1fr}
+.pinfo-price,.pinfo-pay{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:.9rem;padding:.8rem 1rem}
+.pinfo-price span,.pinfo-pay>span{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#ffc928;font-weight:800}
+.pinfo-price strong{display:block;font-size:1.9rem;font-weight:800;line-height:1.1}
+.pinfo-price small{color:#d9e4f2}
+.pinfo-pay p{display:flex;align-items:center;gap:.4rem;margin:.35rem 0;font-size:.88rem}
+.pinfo-pay svg{width:1rem;height:1rem;flex:none}
+.pinfo-methods{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:.3rem 0;padding:0}
+.pinfo-methods li{display:flex;align-items:center;gap:.3rem;background:#fff;color:#0f2747;border-radius:999px;padding:.2rem .7rem;font-size:.82rem;font-weight:700}
+.pinfo-note{margin:.8rem 0 0;font-size:.82rem;color:#d9e4f2}
+.pinfo-cta{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1rem}
+.pinfo-cta .trial-recover{color:#ffc928}
+@media (max-width:640px){.pinfo-foot{grid-template-columns:1fr}.pinfo.is-compact .pinfo-grid{grid-template-columns:1fr}}

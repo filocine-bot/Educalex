@@ -2,7 +2,7 @@
 // Todos los botones de pago pasan por aquí: la persona ve qué compra, confirma su correo y acepta
 // Términos y Política de datos. Al confirmar se ejecuta EXACTAMENTE el mismo pago de antes
 // (mismo producto, misma referencia, misma firma); solo se deja escrito el correo en Wompi.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, CreditCard, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +10,9 @@ import { useAccount } from "@/components/account-session";
 import { getProduct, purchasable } from "@/lib/payments";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { SimulationProfile } from "@/lib/simulation-types";
+// La infografía de rector y coordinador se carga solo al abrir el resumen (no pesa en el resto del sitio).
+const PurchaseInfographic = lazy(() => import("@/components/purchase-infographic").then(m => ({ default: m.PurchaseInfographic })));
+const INFOGRAPHIC_PROFILES: SimulationProfile[] = ["rector", "coordinador"];
 
 type Request = { product: string; go: (email: string | null) => void };
 let current: Request | null = null;
@@ -80,7 +83,7 @@ export function PurchaseSummaryHost() {
         <p className="ps-name">Preparación completa · {name}</p>
         <p className="ps-price"><strong>{cop(product.priceCOP!)}</strong> COP · un solo pago · sin suscripción · tu acceso no vence</p>
       </div>
-      <div className="ps-includes">
+      {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact /></Suspense> : <div className="ps-includes">
         <p className="ps-h">Qué incluye</p>
         {profile ? (includes ? <ul>
           {includes.components.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Componentes de la prueba: {includes.components.join(", ")}</li>}
@@ -89,7 +92,7 @@ export function PurchaseSummaryHost() {
           <li><CheckCircle2 aria-hidden="true" /> Simulacro con tiempo de 40 preguntas, estilo examen</li>
         </ul> : <p className="ps-muted">Cargando el detalle…</p>) : <p>{product.description}</p>}
         {profile && includes && includes.areas.length > 0 && <p className="ps-area-note">Si tu área no aparece, <a href="https://wa.me/573018747379?text=Hola%2C%20quiero%20saber%20si%20mi%20%C3%A1rea%20est%C3%A1%20incluida%20en%20EDUCALEX." target="_blank" rel="noopener noreferrer">escríbenos antes de comprar</a>.</p>}
-      </div>
+      </div>}
       <div className="ps-email">
         <p className="ps-h">Correo donde llegará tu acceso</p>
         {signedEmail ? <p>Tu acceso quedará en tu cuenta: <strong>{signedEmail}</strong></p> : <>

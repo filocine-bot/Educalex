@@ -17,6 +17,7 @@ import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { AreaFolders } from "@/components/area-folders";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
+import { INFOGRAPHIC_PROFILES, PurchaseInfographic } from "@/components/purchase-infographic";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 import robotMini from "@/assets/educatia-robot-mini.webp";
 
@@ -94,7 +95,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
         <h2>Prepárate por componentes de la prueba</h2>
         <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
       </div>
-      {!unlocked && payBox}
+      {!unlocked && (INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
       {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
       {comps.some(c => c.group === "comunes" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "comunes" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
       <AreaFolders kind="componente" areas={comps.filter(c => c.group === "comunes")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} />
