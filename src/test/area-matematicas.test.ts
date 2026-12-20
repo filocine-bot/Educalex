@@ -1,4 +1,4 @@
-// Matemáticas (19 dic 2026): todo en la carpeta del área: 10 gratis, generales 110 (LC 15, RC 15, blandas 40, psicotécnica 40), 4 pensamientos × 30 y enseñanza 3 × 20.
+// Matemáticas (20 dic 2026), nivel experto: 10 gratis, LC 40, RC 40, blandas 60, 4 pensamientos × 32, enseñanza 3 × 24 y psicotécnica 60.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -8,20 +8,20 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Matemáticas (ingreso)", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "matematicas")!;
-  it("tiene 300 preguntas en un solo lugar: gratis, generales, pensamientos, enseñanza y psicotécnica", () => {
-    expect(area.questions).toHaveLength(300);
-    expect(new Set(area.questions.map(q => q.id)).size).toBe(300);
+  it("tiene 410 preguntas en un solo lugar: gratis, generales, pensamientos, enseñanza y psicotécnica", () => {
+    expect(area.questions).toHaveLength(410);
+    expect(new Set(area.questions.map(q => q.id)).size).toBe(410);
     const b = blocksOf(area);
     expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
     expect(b[0]!.questions.every(q => q.id.startsWith("mat-g-"))).toBe(true);
     const comp = outlineOf("ingreso-docente").find(c => c.id === "matematicas")!;
     const carpetas = carpetasOf(comp)!;
     expect(carpetas.map(c => [c.title, c.count])).toEqual([
-      ["Lectura crítica", 15], ["Razonamiento cuantitativo", 15], ["Competencias blandas", 40],
-      ["Pensamiento numérico y sistemas numéricos", 30], ["Pensamiento espacial y métrico", 30],
-      ["Pensamiento aleatorio y sistemas de datos", 30], ["Pensamiento variacional y sistemas algebraicos", 30],
-      ["Planeación y didáctica del área", 20], ["Evaluación formativa", 20],
-      ["Inclusión, ruralidad y convivencia en el aula", 20], ["Prueba psicotécnica", 40]
+      ["Lectura crítica", 40], ["Razonamiento cuantitativo", 40], ["Competencias blandas", 60],
+      ["Pensamiento numérico y sistemas numéricos", 32], ["Pensamiento espacial y métrico", 32],
+      ["Pensamiento aleatorio y sistemas de datos", 32], ["Pensamiento variacional y sistemas algebraicos", 32],
+      ["Planeación y didáctica del área", 24], ["Evaluación formativa", 24],
+      ["Inclusión, ruralidad y convivencia en el aula", 24], ["Prueba psicotécnica", 60]
     ]);
     for (const bl of b.slice(1)) {
       const base = bl.label.replace(/^Bloque \d+: /, "").replace(/ · bloque \d+$/, "");
@@ -32,7 +32,7 @@ describe("prueba por área Matemáticas (ingreso)", () => {
     let longest = 0;
     for (const q of area.questions) {
       const ctx = q.context ?? "";
-      expect(words(ctx), q.id).toBeGreaterThanOrEqual(8);
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(25);
       expect(words(ctx), q.id).toBeLessThanOrEqual(/«/.test(ctx) ? 90 : q.figure ? 80 : 60);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
@@ -50,10 +50,10 @@ describe("prueba por área Matemáticas (ingreso)", () => {
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
   });
-  it("el perfil de ingreso para Matemáticas suma 510 preguntas (160 comunes, 50 pedagógicas y 300 del área)", () => {
+  it("el perfil de ingreso para Matemáticas suma 620 preguntas (160 comunes, 50 pedagógicas y 410 del área)", () => {
     const comps = examComponents("ingreso-docente");
     const n = comps.filter(c => c.group !== "areas").reduce((a, c) => a + c.questions.length, 0);
-    expect(n + area.questions.length).toBe(510);
+    expect(n + area.questions.length).toBe(620);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "matematicas" && c.group === "areas")).toBe(true);

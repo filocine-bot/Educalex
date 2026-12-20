@@ -10,8 +10,7 @@ import * as COORD400 from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
-import { matematicasComunBlandas, matematicasComunCuantitativo, matematicasComunLectura, matematicasComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-matematicas-comun";
-import { MATEMATICAS_BLOQUES, MATEMATICAS_TAMANOS, ingresoMatematicas190 } from "@/lib/bank-v3/areas/ingreso-matematicas-190";
+import { MATEMATICAS410_BLOQUES, MATEMATICAS410_TAMANOS, ingresoMatematicas410 } from "@/lib/bank-v3/areas/ingreso-matematicas-410";
 import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingreso-comun-2026";
 import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130, socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
@@ -41,15 +40,7 @@ const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0
 
 
 /** Matemáticas (Enadis, 19 dic 2026): todo en la carpeta del área, en el orden de su banco: gratis, generales, pensamientos, enseñanza y psicotécnica. */
-const MATEMATICAS_AREA = (() => {
-  const free = ingresoMatematicas190.slice(0, 10), resto = ingresoMatematicas190.slice(10);
-  const n = (c: string, k: number) => Array.from({ length: k }, (_, i) => `${c} · bloque ${i + 1}`);
-  return {
-    questions: [...free, ...matematicasComunLectura, ...matematicasComunCuantitativo, ...matematicasComunBlandas, ...resto, ...matematicasComunPsicotecnica],
-    blockNames: ["Prueba gratis", ...n("Lectura crítica", 1), ...n("Razonamiento cuantitativo", 1), ...n("Competencias blandas", 4), ...MATEMATICAS_BLOQUES.slice(1), ...n("Prueba psicotécnica", 4)],
-    blockSizes: [10, matematicasComunLectura.length, matematicasComunCuantitativo.length, 10, 10, 10, 10, ...MATEMATICAS_TAMANOS.slice(1), 10, 10, 10, 10],
-  };
-})();
+const MATEMATICAS_AREA = { questions: ingresoMatematicas410, blockNames: MATEMATICAS410_BLOQUES, blockSizes: MATEMATICAS410_TAMANOS };
 
 /** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
 const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
