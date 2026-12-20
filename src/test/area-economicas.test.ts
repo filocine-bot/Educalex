@@ -1,4 +1,5 @@
-// Ciencias económicas y políticas (20 dic 2026), nivel experto: 410 en la carpeta del área. Contextos extensos de la autora (hasta 110 palabras).
+// Ciencias económicas y políticas (20 dic 2026), nivel experto: 410 en la carpeta del área.
+// Regla maestra DCE (20 dic 2026): contexto propio de 60-90 palabras y psicotécnica con enunciado único.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -29,10 +30,14 @@ describe("prueba por área Ciencias económicas y políticas (ingreso)", () => {
   });
   it("cumple la regla de construcción y cita su fundamento con enlace", () => {
     let longest = 0;
+    const keys = [0, 0, 0, 0];
+    const contexts = new Set<string>();
     for (const q of area.questions) {
       const ctx = q.context ?? "";
-      expect(words(ctx), q.id).toBeGreaterThanOrEqual(25);
-      expect(words(ctx), q.id).toBeLessThanOrEqual(110);
+      keys[q.correct]!++;
+      contexts.add(ctx);
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(60);
+      expect(words(ctx), q.id).toBeLessThanOrEqual(90);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
       expect(new Set(q.options).size, q.id).toBe(4);
@@ -48,6 +53,10 @@ describe("prueba por área Ciencias económicas y políticas (ingreso)", () => {
       expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
+    for (const k of keys) expect(k).toBeGreaterThanOrEqual(100);
+    expect(contexts.size).toBe(410);
+    for (const q of area.questions.filter(x => x.competency.startsWith("Prueba psicotécnica")))
+      expect(q.prompt).toBe("¿Cuál es la actuación MÁS pertinente en esta situación?");
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "economicas" && c.group === "areas")).toBe(true);
