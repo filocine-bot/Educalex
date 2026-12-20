@@ -1,4 +1,4 @@
-// Matemáticas (20 dic 2026), nivel experto: 10 gratis, LC 40, RC 40, blandas 60, 4 pensamientos × 32, enseñanza 3 × 24 y psicotécnica 60.
+// Matemáticas (20 dic 2026), nivel experto, regla maestra DCE (contexto propio de 60-90 palabras): 10 gratis, LC 40, RC 40, blandas 60, 4 pensamientos × 32, enseñanza 3 × 24 y psicotécnica 60.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -30,10 +30,14 @@ describe("prueba por área Matemáticas (ingreso)", () => {
   });
   it("cumple la regla de construcción y cita su fundamento con enlace", () => {
     let longest = 0;
+    const keys = [0, 0, 0, 0];
+    const contexts = new Set<string>();
     for (const q of area.questions) {
       const ctx = q.context ?? "";
-      expect(words(ctx), q.id).toBeGreaterThanOrEqual(25);
-      expect(words(ctx), q.id).toBeLessThanOrEqual(/«/.test(ctx) ? 90 : q.figure ? 80 : 60);
+      keys[q.correct]!++;
+      contexts.add(ctx);
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(60);
+      expect(words(ctx), q.id).toBeLessThanOrEqual(90);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
       expect(new Set(q.options).size, q.id).toBe(4);
@@ -49,6 +53,11 @@ describe("prueba por área Matemáticas (ingreso)", () => {
       expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
+    for (const k of keys) expect(k).toBeGreaterThanOrEqual(100);
+    expect(contexts.size).toBe(410);
+    // Psicotécnica con enunciado único de la regla maestra.
+    for (const q of area.questions.filter(x => x.competency.startsWith("Prueba psicotécnica")))
+      expect(q.prompt).toBe("¿Cuál es la actuación MÁS pertinente en esta situación?");
   });
   it("el perfil de ingreso para Matemáticas suma 620 preguntas (160 comunes, 50 pedagógicas y 410 del área)", () => {
     const comps = examComponents("ingreso-docente");
