@@ -28,7 +28,7 @@ export function PurchaseInfographic({ profile, pay, compact = false }: { profile
     <div className="pinfo-grid">
       {comps.map(c => { const Icon = ICON[c.id] ?? BookOpen; const cs = carpetasOf(c) ?? [];
         return <div key={c.id} className={`pinfo-card tone-${c.id}`}>
-          <div className="pinfo-card-head"><Icon aria-hidden="true" /><strong>{c.title.replace(/^Prueba psicotécnica: /, "Prueba psicotécnica · ")}</strong><b>{count(c)}</b></div>
+          <div className="pinfo-card-head"><Icon aria-hidden="true" /><strong>{compact ? c.title.replace(/^Prueba psicotécnica: .*/, "Prueba psicotécnica") : c.title.replace(/^Prueba psicotécnica: /, "Prueba psicotécnica · ")}</strong><b>{count(c)}</b></div>
           <ul>{cs.map(x => <li key={x.id}><span>{x.title}</span><em>{x.count}</em></li>)}</ul>
         </div>; })}
     </div>

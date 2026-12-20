@@ -3090,3 +3090,5 @@ html.ps-open .cookie-banner{display:none!important}
 .pinfo.is-compact .pinfo-card-head strong{font-size:.85rem}
 .pinfo.is-compact .pinfo-free,.pinfo.is-compact .pinfo-timed{padding:.6rem .75rem}
 @media (max-width:520px){.pinfo.is-compact .pinfo-grid{grid-template-columns:minmax(0,1fr)}}
+.pinfo-card-head b{flex:none}
+.pinfo-card-head strong{min-width:0}
