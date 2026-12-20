@@ -17,7 +17,7 @@ import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130, socialesComunCu
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
 import { ingresoNaturales } from "@/lib/bank-v3/areas/ingreso-naturales";
 import { ingresoIngles } from "@/lib/bank-v3/areas/ingreso-ingles";
-import { ingresoEducacionFisica } from "@/lib/bank-v3/areas/ingreso-educacion-fisica";
+import { EDFISICA_BLOQUES, EDFISICA_TAMANOS, ingresoEducacionFisica410 } from "@/lib/bank-v3/areas/ingreso-educacion-fisica-410";
 import { ascensoEducacionFisica } from "@/lib/bank-v3/areas/ascenso-educacion-fisica";
 import { ascensoMatematicas } from "@/lib/bank-v3/areas/ascenso-matematicas";
 import { ascensoLengua } from "@/lib/bank-v3/areas/ascenso-lengua";
@@ -40,12 +40,22 @@ const COORDINADOR_RC_COMPARTIDAS = ["ing-g-rc-1", "ing-g-rc-4", "ing-g-rc-11"];
 const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
 
+/** Matemáticas (Enadis, 19 dic 2026): todo en la carpeta del área, en el orden de su banco: gratis, generales, pensamientos, enseñanza y psicotécnica. */
+const MATEMATICAS_AREA = (() => {
+  const free = ingresoMatematicas190.slice(0, 10), resto = ingresoMatematicas190.slice(10);
+  const n = (c: string, k: number) => Array.from({ length: k }, (_, i) => `${c} · bloque ${i + 1}`);
+  return {
+    questions: [...free, ...matematicasComunLectura, ...matematicasComunCuantitativo, ...matematicasComunBlandas, ...resto, ...matematicasComunPsicotecnica],
+    blockNames: ["Prueba gratis", ...n("Lectura crítica", 1), ...n("Razonamiento cuantitativo", 1), ...n("Competencias blandas", 4), ...MATEMATICAS_BLOQUES.slice(1), ...n("Prueba psicotécnica", 4)],
+    blockSizes: [10, matematicasComunLectura.length, matematicasComunCuantitativo.length, 10, 10, 10, 10, ...MATEMATICAS_TAMANOS.slice(1), 10, 10, 10, 10],
+  };
+})();
+
 /** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
 const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
   lengua: [["Literatura, semiótica y lingüística", /Literatura|Semiótica|Lingüística/], ["Producción textual, argumentación y didáctica", /./]],
   naturales: [["Entorno vivo y procesos químicos", /biología|químicos/], ["Procesos físicos, CTS y didáctica", /./]],
   ingles: [["Avisos, imágenes y textos discontinuos", /Imagen|Caricatura|discontinuo/], ["Textos continuos y casos de aula", /./]],
-  "educacion-fisica": [["Competencia motriz", /^Motriz/], ["Actividad física, salud y expresión corporal", /Actividad física|Expresiva|Axiológica/], ["Didáctica, evaluación e inclusión", /./]],
   preescolar: [["Desarrollo infantil y pensamiento matemático", /Desarrollo|Pensamiento matemático/], ["Actividades rectoras y lenguaje", /Juego|Arte|Literatura|Exploración/], ["Currículo, evaluación e inclusión", /Currículo|Evaluación|Inclusión/], ["Familia, transiciones y protección", /./]],
   primaria: [["Matemáticas", /^Matemáticas/], ["Lengua castellana", /^Lengua/], ["Ciencias naturales y tecnología", /^Ciencias naturales|Tecnología/], ["Sociales, ciudadanía, inglés y artística", /./]],
 };
@@ -84,12 +94,12 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   // Carpeta común de Ingreso docente (Anexo Técnico 2026, num. 2.1 y 2.2; Enadis, 19 dic 2026): las preguntas de lectura crítica,
   // razonamiento cuantitativo y psicotécnica del banco de Sociales pasan a los componentes comunes, para todas las áreas.
   if (profile === "ingreso-docente") {
-    // Banco de Matemáticas de Enadis (19 dic 2026): sus 110 preguntas generales también pasan a la carpeta común (más de 400 por área).
-    comunes[0] = { ...comunes[0]!, questions: [...comunes[0]!.questions, ...socialesComunLectura, ...matematicasComunLectura], blockSizes: [comunes[0]!.questions.length, socialesComunLectura.length, matematicasComunLectura.length] };
-    comunes[1] = { ...comunes[1]!, questions: [...comunes[1]!.questions, ...socialesComunCuantitativo, ...matematicasComunCuantitativo], blockSizes: [comunes[1]!.questions.length, socialesComunCuantitativo.length, matematicasComunCuantitativo.length] };
-    // Competencias blandas y psicotécnica: 40 de base + 40 del banco de Matemáticas (Enadis, 19 dic 2026).
-    comunes[2] = { ...comunes[2]!, questions: [...comunes[2]!.questions, ...ingresoBlandas2026, ...matematicasComunBlandas], blockSize: 10 };
-    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: [...socialesComunPsicotecnica, ...ingresoPsicotecnica2026, ...matematicasComunPsicotecnica], blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
+    comunes[0] = { ...comunes[0]!, questions: [...comunes[0]!.questions, ...socialesComunLectura] };
+    comunes[1] = { ...comunes[1]!, questions: [...comunes[1]!.questions, ...socialesComunCuantitativo] };
+    // Competencias blandas a 40 y psicotécnica a 40 (Enadis, 19 dic 2026). Las preguntas generales de los bancos de cada área
+    // (Matemáticas, Educación física) se muestran dentro de la carpeta del área, no aquí: todo en un solo lugar.
+    comunes[2] = { ...comunes[2]!, questions: [...comunes[2]!.questions, ...ingresoBlandas2026], blockSize: 10 };
+    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: [...socialesComunPsicotecnica, ...ingresoPsicotecnica2026], blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
   }
   const propio: Record<SimulationProfile, ExamComponent[]> = {
     "ingreso-docente": [
@@ -166,12 +176,12 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
 /** Pruebas por área disciplinar (30 preguntas cada una). Se agregan las áreas a medida que se terminan y revisan. */
 export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   "ingreso-docente": [
-    { id: "matematicas", group: "areas", title: "Matemáticas", what: "Prueba gratis y carpetas del saber específico (pensamientos numérico, espacial y métrico, aleatorio y variacional) y de la enseñanza del área (planeación y didáctica, evaluación formativa, inclusión y ruralidad).", questions: ingresoMatematicas190, blockNames: MATEMATICAS_BLOQUES, blockSizes: MATEMATICAS_TAMANOS, basis: "Lineamientos curriculares de Matemáticas (MEN, 1998), Estándares Básicos de Competencias en Matemáticas (MEN, 2006), Decreto 1075 de 2015 (SIEE y educación inclusiva) y Resolución MEN 3842 de 2022" },
+    { id: "matematicas", group: "areas", title: "Matemáticas", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, los cuatro pensamientos matemáticos, la enseñanza del área (planeación, evaluación, inclusión) y prueba psicotécnica.", ...MATEMATICAS_AREA, basis: "Lineamientos curriculares de Matemáticas (MEN, 1998), Estándares Básicos de Competencias en Matemáticas (MEN, 2006), Decreto 1075 de 2015 (SIEE y educación inclusiva), Anexo Técnico CNSC 2026 y Resolución MEN 3842 de 2022" },
     { id: "lengua", group: "areas", title: "Lengua castellana", what: "Lingüística, gramática textual, producción escrita, literatura, medios, argumentación y didáctica.", questions: byLevel(ingresoLengua), basis: "competencias de Lectura Crítica del ICFES, Lineamientos de Lengua Castellana (1998) y Estándares del MEN (2006)" },
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Biología, química, física, ciencia-tecnología-sociedad, educación ambiental y didáctica de las ciencias.", questions: byLevel(ingresoNaturales), basis: "competencias de Ciencias Naturales del ICFES, Lineamientos (1998) y Estándares del MEN (2006)" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Competencia lingüística, pragmática y sociolingüística, y didáctica del inglés. Preguntas en inglés.", questions: byLevel(ingresoIngles), basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006) y Lineamientos de Idiomas Extranjeros (1999)" },
     { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Prueba gratis y carpetas del saber específico (pensamiento social, interpretación y análisis de perspectivas, pensamiento reflexivo y sistémico) y de la enseñanza del área (planeación y didáctica, evaluación formativa, inclusión y ruralidad).", questions: ingresoSociales130, blockNames: SOCIALES_BLOQUES, blockSizes: SOCIALES_TAMANOS, basis: "marco de referencia de Sociales y Ciudadanas Saber 11 (Icfes, 2019), Estándares Básicos de Competencias en Ciencias Sociales (MEN, 2006), Lineamientos Curriculares de Ciencias Sociales (MEN, 2026) y Resolución MEN 3842 de 2022" },
-    { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ingresoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
+    { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, competencias motriz (desarrollo motriz, condición física, iniciación deportiva), expresiva y axiológica corporal, la enseñanza del área y prueba psicotécnica.", questions: ingresoEducacionFisica410, blockNames: EDFISICA_BLOQUES, blockSizes: EDFISICA_TAMANOS, basis: "Orientaciones pedagógicas para la Educación Física, Recreación y Deporte (MEN, Documento 15, 2010), Decreto 1075 de 2015 (SIEE y educación inclusiva), Anexo Técnico CNSC 2026 y Resolución MEN 3842 de 2022" },
     { id: "preescolar", group: "areas", title: "Preescolar", what: "Saberes disciplinares de educación inicial y preescolar: desarrollo infantil, actividades rectoras, lenguaje, pensamiento matemático, currículo, evaluación, inclusión, familia, transiciones y protección.", questions: preescolarDisciplinar, blockSize: 25, blockNames: ["Desarrollo infantil, fundamentos y pensamiento matemático", "Actividades rectoras y lenguaje", "Currículo, planeación, evaluación e inclusión", "Familia, transiciones, contexto y protección"], basis: "Ley 115 de 1994, Decreto 2247 de 1997, Ley 1804 de 2016, Decreto 1421 de 2017, Bases Curriculares para la Educación Inicial y Preescolar (MEN, 2017) y DBA de Transición" },
     { id: "primaria", group: "areas", title: "Primaria", what: "Saberes disciplinares de básica primaria (1.° a 5.°): los cinco pensamientos matemáticos, lengua castellana, ciencias naturales y tecnología, ciencias sociales, competencias ciudadanas, inglés y educación artística, con situaciones problema, tablas, gráficas y preguntas de afirmación-razón.", questions: primariaDisciplinar, blockSize: 25, blockNames: ["Matemáticas", "Lengua castellana", "Ciencias naturales y tecnología", "Sociales, ciudadanía, inglés y otras áreas"], basis: "Estándares Básicos de Competencias (MEN, 2006), DBA, Lineamientos curriculares, Guías 6, 22 y 30 del MEN y marcos de referencia Saber 3.°, 5.° y 9.° del Icfes" },
     { id: "orientador", group: "areas", title: "Docente orientador (psicoorientador)", what: "Prueba gratis y carpetas del cargo: gestión académica (orientación y proyectos; atención, inclusión y rutas), gestión administrativa (registro, seguimiento y normatividad), gestión comunitaria (familias y articulación interinstitucional) y competencias comportamentales.", questions: orientadorEscolar, blockSize: 10, blockNames: ORIENTADOR_BLOQUES, basis: "competencias y funciones del docente orientador en la Resolución MEN 003842 de 2022, Ley 1620 de 2013, Decreto 1421 de 2017, Ley 1098 de 2006 y Guía 31 del MEN" },

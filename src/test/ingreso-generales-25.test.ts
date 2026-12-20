@@ -9,7 +9,7 @@ describe(`ingreso docente: ${id} en un bloque de 25`, () => {
   const lcAll = examComponents("ingreso-docente").find(c => c.id === id)!;
   // Bloque 1: las 25 de siempre. Bloque 2 (19 dic 2026): 15 del banco de Sociales de Enadis, carpeta común.
   const lc = { ...lcAll, questions: lcAll.questions.slice(0, 25) };
-  it.runIf(id === "lectura" || id === "cuantitativo")("su bloque 2 trae las 15 preguntas comunes del banco de Sociales", () => { expect(lcAll.questions.slice(25, 40)).toHaveLength(15); expect(lcAll.questions.slice(25, 40).every(q => q.id.startsWith("soc-130-"))).toBe(true); expect(lcAll.questions.slice(40).every(q => q.id.startsWith("mat-com-"))).toBe(true); });
+  it.runIf(id === "lectura" || id === "cuantitativo")("su bloque 2 trae las 15 preguntas comunes del banco de Sociales", () => { expect(lcAll.questions.slice(25, 40)).toHaveLength(15); expect(lcAll.questions.slice(25, 40).every(q => q.id.startsWith("soc-130-"))).toBe(true); expect(lcAll.questions).toHaveLength(40); });
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
     expect(lc.questions).toHaveLength(25);
     expect(new Set(lc.questions.map(q => q.id)).size).toBe(25);

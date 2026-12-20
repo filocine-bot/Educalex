@@ -53,8 +53,8 @@ describe("prueba por área Ciencias sociales (ingreso)", () => {
     const comps = examComponents("ingreso-docente");
     const n = (id: string) => comps.find(c => c.id === id)!.questions.filter(q => q.id.startsWith("soc-130-")).length;
     expect([n("lectura"), n("cuantitativo"), n("psicotecnica")]).toEqual([15, 15, 30]);
-    expect(comps.find(c => c.id === "blandas")!.questions).toHaveLength(80);
-    expect(comps.find(c => c.id === "psicotecnica")!.questions).toHaveLength(80);
+    expect(comps.find(c => c.id === "blandas")!.questions).toHaveLength(40);
+    expect(comps.find(c => c.id === "psicotecnica")!.questions).toHaveLength(40);
     expect(area.questions.some(q => /Lectura crítica|Razonamiento cuantitativo|comportamentales/.test(q.competency) && !q.id.startsWith("soc-g-"))).toBe(false);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {

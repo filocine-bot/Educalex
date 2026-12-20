@@ -33,8 +33,8 @@ describe.each(AREA_TESTS_BASE_INGRESO.filter(a => a.id !== "educacion-fisica" &&
 });
 
 // Educación física: banco de Enadis Vargas, 40 preguntas en 10 casos de 4, con cuatro opciones (A, B, C, D).
-describe.each(["ingreso-docente", "ascenso-reubicacion"] as const)("prueba por área Educación física (%s)", profile => {
-  const area = (profile === "ingreso-docente" ? AREA_TESTS_BASE_INGRESO : AREA_TESTS[profile]).find(a => a.id === "educacion-fisica")!;
+describe.each(["ascenso-reubicacion"] as const)("prueba por área Educación física (%s)", profile => {
+  const area = AREA_TESTS[profile].find(a => a.id === "educacion-fisica")!;
   it("tiene 40 preguntas, 4 bloques de 10 y cuatro opciones distintas", () => {
     expect(area.questions).toHaveLength(40);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([10, 10, 10, 10]);
