@@ -5,8 +5,8 @@ export * from "@/lib/exam-labels";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-bank";
 import { rectorPropias2026 } from "@/lib/bank-v3/rector-propias-2026";
 import { rectorBanco2026 } from "@/lib/bank-v3/rector-banco-2026";
-import { RECTOR_BLANDAS_BLOQUES, RECTOR_CARPETAS_ORDEN, RECTOR_PSICO_BLOQUES, rector100Aptitudes, rector100Comportamentales } from "@/lib/bank-v3/rector-100-2026";
-import { COORD_CARPETAS_ORDEN, coord100Aptitudes, coord100Comportamentales } from "@/lib/bank-v3/coordinador-100-2026";
+import * as RECTOR400 from "@/lib/bank-v3/rector-100-2026";
+import * as COORD400 from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
@@ -135,32 +135,26 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
       { id: "carrera", group: "pedagogicas", title: "Carrera y proceso", what: "Escalafón, requisitos e instrumentos del proceso.", questions: pick(own, /^Carrera y proceso$/) },
     ],
   };
-  // Rector (Enadis, 19 dic 2026): 6 carpetas de 20 (una por componente) de la prueba de aptitudes y competencias básicas + 30 de juicio situacional.
-  // Rector (19 dic 2026, Enadis): una carpeta por componente, con su nombre, bajo el título general de la prueba.
-  const byId100 = new Map([...rector100Aptitudes, ...rector100Comportamentales].map(q => [q.id, q] as const));
-  const rectorCarpeta = (competency: string) => (RECTOR_CARPETAS_ORDEN[competency] ?? []).map(id => byId100.get(id)!).filter(Boolean);
-  const rectorComp = (id: string, title: string, competency: string, what: string): ExamComponent => ({ id, group: "comunes", title, what, questions: rectorCarpeta(competency), blockSize: 10, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" });
-  const rector100: ExamComponent[] = [
-    // Organización por carpetas (Enadis, 19 dic 2026): componentes generales, competencias blandas, conocimientos del cargo y psicotécnica.
-    { id: "generales", group: "comunes", title: "Componentes generales", what: "Lectura crítica (textos del contexto escolar) y razonamiento cuantitativo (tasas, porcentajes, tablas y gráficas de la institución).", questions: [...rectorCarpeta("Lectura crítica"), ...rectorCarpeta("Razonamiento cuantitativo")], blockNames: ["Lectura crítica · bloque 1", "Razonamiento cuantitativo · bloque 1"], blockSizes: [15, 15], basis: "componentes de lectura crítica y razonamiento cuantitativo de la prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1)" },
-    { ...rectorComp("blandas", "Competencias blandas", "Competencias blandas", "Cuatro carpetas de 20 preguntas: liderazgo, ética, trabajo en equipo y ciudadanía en situaciones del cargo."), blockNames: RECTOR_BLANDAS_BLOQUES, blockSizes: RECTOR_BLANDAS_BLOQUES.map(() => 10), basis: "componente de competencias blandas de la prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1)" },
-    { id: "cargo", group: "comunes", title: "Conocimientos del cargo", what: "Cuatro carpetas de 25 preguntas: gestión directiva, académica, administrativa y financiera, y comunitaria.", questions: [...rectorCarpeta("Conocimientos del cargo: gestión directiva"), ...rectorCarpeta("Conocimientos del cargo: gestión académica"), ...rectorCarpeta("Conocimientos del cargo: gestión administrativa y financiera"), ...rectorCarpeta("Conocimientos del cargo: gestión comunitaria")], blockNames: ["Gestión directiva · bloque 1", "Gestión directiva · bloque 2", "Gestión académica · bloque 1", "Gestión académica · bloque 2", "Gestión administrativa y financiera · bloque 1", "Gestión administrativa y financiera · bloque 2", "Gestión comunitaria · bloque 1", "Gestión comunitaria · bloque 2"], blockSizes: [13, 12, 13, 12, 13, 12, 13, 12], basis: "conocimientos del cargo en la prueba de aptitudes y competencias básicas (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del rector (Ley 715 de 2001, art. 10)" },
-    { id: "comportamentales", group: "pedagogicas", title: "Prueba psicotécnica: competencias comportamentales", what: "Siete carpetas de 20 situaciones del cargo: liderazgo; relaciones interpersonales y comunicación; trabajo en equipo; negociación y mediación; compromiso social e institucional; iniciativa; orientación al logro (Anexo Técnico 2026, numeral 2.2).", questions: rectorCarpeta("Competencias comportamentales: juicio situacional"), blockNames: RECTOR_PSICO_BLOQUES, blockSizes: RECTOR_PSICO_BLOQUES.map(() => 10), basis: "competencias comportamentales del directivo docente (Guía 31 del MEN) y protocolo de entrevista anunciado por el MEN (2026)" },
-  ];
-
-  // Coordinador (19 dic 2026, Enadis): la misma organización por carpetas que rector.
-  const byIdCoo = new Map([...coord100Aptitudes, ...coord100Comportamentales].map(q => [q.id, q] as const));
-  const cooCarpeta = (competency: string) => (COORD_CARPETAS_ORDEN[competency] ?? []).map(id => byIdCoo.get(id)!).filter(Boolean);
-  const cooComp = (id: string, title: string, competency: string, what: string): ExamComponent => ({ id, group: "comunes", title, what, questions: cooCarpeta(competency), blockSize: 10, basis: "estructura de la prueba de aptitudes y competencias básicas para directivos docentes (CNSC, Anexo Técnico 2026, numeral 2.1) y funciones del coordinador (Resolución MEN 3842 de 2022)" });
-  const coord100: ExamComponent[] = [
-    cooComp("lectura", "Lectura crítica", "Lectura crítica", "Comprender, interpretar y evaluar informes, actas, columnas y documentos de la coordinación."),
-    cooComp("cuantitativo", "Razonamiento cuantitativo", "Razonamiento cuantitativo", "Tasas, porcentajes, promedios, horarios y tablas para decidir con datos de la institución."),
-    cooComp("directiva", "Gestión directiva", "Conocimientos del cargo: gestión directiva", "Gobierno escolar, PEI, autoevaluación, plan de mejoramiento y comunicación entre sedes."),
-    cooComp("academica", "Gestión académica", "Conocimientos del cargo: gestión académica", "Currículo, plan de estudios, SIEE, promoción, inclusión y proyectos pedagógicos."),
-    cooComp("comunitaria", "Gestión comunitaria y convivencia", "Conocimientos del cargo: gestión comunitaria y convivencia", "Ruta de atención integral, situaciones tipo I, II y III, protección, familias y manual de convivencia."),
-    cooComp("administrativa", "Gestión administrativa y talento humano", "Conocimientos del cargo: gestión administrativa y talento humano", "Asignación académica, horarios, jornada, permisos, acompañamiento, formación y bienestar docente."),
-    { id: "comportamentales", group: "pedagogicas", title: "Competencias comportamentales: juicio situacional", what: "Situaciones del cargo con una respuesta más adecuada: liderazgo, comunicación, trabajo en equipo, negociación, compromiso e iniciativa.", questions: cooCarpeta("Competencias comportamentales: juicio situacional"), blockSize: 10, basis: "competencias comportamentales del directivo docente (Guía 31 del MEN)" },
-  ];
+  // Rector y coordinador (Enadis, 19 dic 2026): 400 preguntas cada uno, organizadas en carpetas según el Anexo Técnico CNSC 2026.
+  // Prueba de aptitudes y competencias básicas: componentes generales (40), competencias blandas (100) y conocimientos del cargo (120);
+  // prueba psicotécnica: siete carpetas de 20, una por competencia comportamental del directivo docente.
+  const directivo400 = (apt: PracticeQuestion[], psi: PracticeQuestion[], carpetas: Record<string, string[]>, nombres: { generales: string[]; blandas: string[]; cargo: string[]; psico: string[] }, cargoWhat: string, funciones: string): ExamComponent[] => {
+    const byId = new Map([...apt, ...psi].map(q => [q.id, q] as const));
+    const pick = (k: string) => (carpetas[k] ?? []).map(id => byId.get(id)!).filter(Boolean);
+    const anexo = "CNSC, Anexo Técnico 2026";
+    return [
+      { id: "generales", group: "comunes", title: "Componentes generales", what: "Lectura crítica (20) y razonamiento cuantitativo (20) con textos y datos del contexto escolar.", questions: pick("generales"), blockNames: nombres.generales, blockSizes: nombres.generales.map(() => 10), basis: `componentes de lectura crítica y razonamiento cuantitativo de la prueba de aptitudes y competencias básicas (${anexo}, numeral 2.1)` },
+      { id: "blandas", group: "comunes", title: "Competencias blandas", what: "Cuatro carpetas de 25 preguntas: liderazgo, ética, trabajo en equipo y ciudadanía en situaciones del cargo.", questions: pick("blandas"), blockNames: nombres.blandas, blockSizes: nombres.blandas.map((_, k) => (k % 2 === 0 ? 13 : 12)), basis: `componente de competencias blandas de la prueba de aptitudes y competencias básicas (${anexo}, numeral 2.1)` },
+      { id: "cargo", group: "comunes", title: "Conocimientos del cargo", what: cargoWhat, questions: pick("cargo"), blockNames: nombres.cargo, blockSizes: nombres.cargo.map(() => 10), basis: `conocimientos del cargo en la prueba de aptitudes y competencias básicas (${anexo}, numeral 2.1) y ${funciones}` },
+      { id: "comportamentales", group: "pedagogicas", title: "Prueba psicotécnica: competencias comportamentales", what: "Siete carpetas de 20 situaciones del cargo: liderazgo; relaciones interpersonales y comunicación; trabajo en equipo; negociación y mediación; compromiso social e institucional; iniciativa; orientación al logro (Anexo Técnico 2026, numeral 2.2).", questions: pick("comportamentales"), blockNames: nombres.psico, blockSizes: nombres.psico.map(() => 10), basis: "competencias comportamentales del directivo docente (MEN, Guía 31) evaluadas en la prueba psicotécnica (CNSC, Anexo Técnico 2026, numeral 2.2)" },
+    ];
+  };
+  const rector100 = directivo400(RECTOR400.rector100Aptitudes, RECTOR400.rector100Comportamentales, RECTOR400.RECTOR_CARPETAS,
+    { generales: RECTOR400.RECTOR_GENERALES_BLOQUES, blandas: RECTOR400.RECTOR_BLANDAS_BLOQUES, cargo: RECTOR400.RECTOR_CARGO_BLOQUES, psico: RECTOR400.RECTOR_PSICO_BLOQUES },
+    "Cuatro carpetas de 30 preguntas: gestión directiva, académica, administrativa y financiera, y comunitaria.", "funciones del rector (Ley 715 de 2001, art. 10)");
+  const coord100 = directivo400(COORD400.coord100Aptitudes, COORD400.coord100Comportamentales, COORD400.COORD_CARPETAS,
+    { generales: COORD400.COORD_GENERALES_BLOQUES, blandas: COORD400.COORD_BLANDAS_BLOQUES, cargo: COORD400.COORD_CARGO_BLOQUES, psico: COORD400.COORD_PSICO_BLOQUES },
+    "Cuatro carpetas de 30 preguntas: gestión directiva, académica, comunitaria y convivencia, y administrativa y talento humano.", "funciones del coordinador (Resolución MEN 3842 de 2022)");
 
   if (profile === "rector") return [...rector100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
   if (profile === "coordinador") return [...coord100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);

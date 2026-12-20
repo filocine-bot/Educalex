@@ -9,27 +9,27 @@ const COMMON: Chip[] = [
   { icon: HeartHandshake, text: "Competencias blandas: liderazgo, ética, trabajo en equipo y ciudadanía" },
 ];
 
-/** Distribución de la preparación de rector en EDUCALEX (banco de 150 de Enadis, 19 dic 2026). La verifica src/test/rector-generales-25.test.ts. */
+/** Distribución de rector y coordinador en EDUCALEX (bancos de 400, 19 dic 2026). La verifica src/test/directivos-400.test.ts. */
 export const RECTOR_DISTRIBUCION: { componente: string; preguntas: number }[] = [
-  { componente: "Lectura crítica", preguntas: 15 },
-  { componente: "Razonamiento cuantitativo", preguntas: 15 },
-  { componente: "Competencias blandas", preguntas: 80 },
-  { componente: "Gestión directiva", preguntas: 25 },
-  { componente: "Gestión académica", preguntas: 25 },
-  { componente: "Gestión administrativa y financiera", preguntas: 25 },
-  { componente: "Gestión comunitaria", preguntas: 25 },
+  { componente: "Lectura crítica", preguntas: 20 },
+  { componente: "Razonamiento cuantitativo", preguntas: 20 },
+  { componente: "Competencias blandas", preguntas: 100 },
+  { componente: "Gestión directiva", preguntas: 30 },
+  { componente: "Gestión académica", preguntas: 30 },
+  { componente: "Gestión administrativa y financiera", preguntas: 30 },
+  { componente: "Gestión comunitaria", preguntas: 30 },
 ];
 export const RECTOR_COMPORTAMENTALES = 140;
-/** Distribución de la preparación de coordinador (banco de 150, 19 dic 2026). La verifica src/test/coordinador-150.test.ts. */
 export const COORD_DISTRIBUCION: { componente: string; preguntas: number }[] = [
   { componente: "Lectura crítica", preguntas: 20 },
   { componente: "Razonamiento cuantitativo", preguntas: 20 },
-  { componente: "Gestión directiva", preguntas: 20 },
-  { componente: "Gestión académica", preguntas: 20 },
-  { componente: "Gestión comunitaria y convivencia", preguntas: 20 },
-  { componente: "Gestión administrativa y talento humano", preguntas: 20 },
+  { componente: "Competencias blandas", preguntas: 100 },
+  { componente: "Gestión directiva", preguntas: 30 },
+  { componente: "Gestión académica", preguntas: 30 },
+  { componente: "Gestión comunitaria y convivencia", preguntas: 30 },
+  { componente: "Gestión administrativa y talento humano", preguntas: 30 },
 ];
-export const COORD_COMPORTAMENTALES = 30;
+export const COORD_COMPORTAMENTALES = 140;
 
 const CNSC: Record<"ingreso-docente" | "coordinador" | "rector", { cargo: string; min: number; common?: Chip[]; own: Chip[]; ownNote?: string; cases: string }> = {
   "ingreso-docente": {
@@ -95,7 +95,7 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
           <div className="pst-step-top"><strong><Brain aria-hidden="true" /> Prueba psicotécnica</strong><span className="pst-tag">Clasificatoria</span></div>
           <p>Se aplica el mismo día y en la misma sesión que la prueba escrita.</p>
           {profile === "rector" && <p>En EDUCALEX la practicas con {RECTOR_COMPORTAMENTALES} situaciones de la prueba psicotécnica, en siete carpetas de 20: liderazgo, relaciones interpersonales y comunicación, trabajo en equipo, negociación y mediación, compromiso social e institucional, iniciativa y orientación al logro.</p>}
-          {profile === "coordinador" && <p>En EDUCALEX la practicas con {COORD_COMPORTAMENTALES} situaciones de competencias comportamentales (juicio situacional): liderazgo, comunicación, negociación, ética y orientación al logro.</p>}
+          {profile === "coordinador" && <p>En EDUCALEX la practicas con {COORD_COMPORTAMENTALES} situaciones de la prueba psicotécnica, en siete carpetas de 20: liderazgo, relaciones interpersonales y comunicación, trabajo en equipo, negociación y mediación, compromiso social e institucional, iniciativa y orientación al logro.</p>}
         </div>
       </li>
       <li className="pst-arrow" aria-hidden="true"><ArrowDown /></li>

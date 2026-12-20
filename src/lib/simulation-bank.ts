@@ -292,7 +292,7 @@ export function bankForVersion(profile: SimulationProfile, version: string | und
   return timedBank(profile);
 }
 
-/** Simulacro con tiempo de 40 preguntas. Rector y coordinador (19 dic 2026): 40 del banco de 150, repartidas por componente. */
+/** Simulacro con tiempo de 40 preguntas. Rector y coordinador (19 dic 2026): 40 del banco de 400, repartidas por carpeta. */
 export function timedBank(profile: SimulationProfile): PracticeBank {
   if (profile === "coordinador") {
     const byIdC = new Map([...coord100Aptitudes, ...coord100Comportamentales].map(q => [q.id, q] as const));
