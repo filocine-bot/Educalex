@@ -24,7 +24,7 @@ async function canOpen(supabase: SupabaseClient, userId: string, profile: z.infe
 /** Un bloque de 10 preguntas de un componente del simulacro. */
 export const getPaidBlock = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ profile: PROFILE, component: z.string().max(40), block: z.number().int().min(0).max(30) }).parse(input))
+  .inputValidator(input => z.object({ profile: PROFILE, component: z.string().max(40), block: z.number().int().min(0).max(99) }).parse(input))
   .handler(async ({ data, context }) => {
     if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
     const { examComponents, blocksOf } = await import("@/lib/exam-components");
