@@ -6,18 +6,19 @@ import { RECTOR_COMPORTAMENTALES, RECTOR_DISTRIBUCION } from "@/components/profi
 
 const words = (s: string) => s.trim().split(/\s+/).length;
 const comps = examComponents("rector");
-const CARPETAS = ["lectura", "cuantitativo", "blandas", "directiva", "academica", "administrativa", "comunitaria"];
+const CARPETAS = ["generales", "blandas", "cargo"];
 const aptComps = comps.filter(c => CARPETAS.includes(c.id));
 const apt = { questions: aptComps.flatMap(c => c.questions) };
 const com = comps.find(c => c.id === "comportamentales")!;
 
 describe("rector: estructura de 350 preguntas", () => {
-  it("LC y RC de 15 (un bloque), blandas 80 (8 bloques), gestiones de 25 (13 + 12) y psicotécnica 140 (14 bloques)", () => {
+  it("tres carpetas de aptitudes (generales 30, blandas 80, cargo 100) y psicotécnica 140 (14 bloques)", () => {
     expect(comps.filter(c => c.group !== "areas").map(c => c.id)).toEqual([...CARPETAS, "comportamentales"]);
-    const SZ: Record<string, number[]> = { lectura: [15], cuantitativo: [15], blandas: Array(8).fill(10) };
+    const SZ: Record<string, number[]> = { generales: [15, 15], blandas: Array(8).fill(10), cargo: [13, 12, 13, 12, 13, 12, 13, 12] };
     for (const c of aptComps) {
-      expect(blocksOf(c).map(b => b.questions.length), c.id).toEqual(SZ[c.id] ?? [13, 12]);
-      expect(new Set(c.questions.map(q => q.competency)).size, c.id).toBe(c.id === "blandas" ? 4 : 1);
+      expect(blocksOf(c).map(b => b.questions.length), c.id).toEqual(SZ[c.id]);
+      expect(new Set(c.questions.map(q => q.competency)).size, c.id).toBe({ generales: 2, blandas: 4, cargo: 4 }[c.id]);
+      for (const b of blocksOf(c)) expect(new Set(b.questions.map(q => q.competency)).size, b.id).toBe(1);
       expect(c.group).toBe("comunes");
     }
     expect(com.group).toBe("pedagogicas");
