@@ -10,7 +10,7 @@ import * as COORD400 from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
-import { ingresoMatematicas } from "@/lib/bank-v3/areas/ingreso-matematicas";
+import { MATEMATICAS_BLOQUES, MATEMATICAS_TAMANOS, ingresoMatematicas190 } from "@/lib/bank-v3/areas/ingreso-matematicas-190";
 import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingreso-comun-2026";
 import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130, socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
 import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
@@ -41,7 +41,6 @@ const byLevel = (qs: PracticeQuestion[]) => [...qs].sort((a, b) => (a.level ?? 0
 
 /** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
 const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
-  matematicas: [["Pensamiento numérico y métrico", /numérico|métrico/], ["Pensamiento espacial y variacional", /espacial|variacional/], ["Pensamiento aleatorio, procesos y evaluación", /aleatorio|procesos|evaluación/]],
   lengua: [["Literatura, semiótica y lingüística", /Literatura|Semiótica|Lingüística/], ["Producción textual, argumentación y didáctica", /./]],
   naturales: [["Entorno vivo y procesos químicos", /biología|químicos/], ["Procesos físicos, CTS y didáctica", /./]],
   ingles: [["Avisos, imágenes y textos discontinuos", /Imagen|Caricatura|discontinuo/], ["Textos continuos y casos de aula", /./]],
@@ -165,7 +164,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
 /** Pruebas por área disciplinar (30 preguntas cada una). Se agregan las áreas a medida que se terminan y revisan. */
 export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   "ingreso-docente": [
-    { id: "matematicas", group: "areas", title: "Matemáticas", what: "Pensamientos numérico, espacial, métrico, aleatorio y variacional, y su didáctica.", questions: byLevel(ingresoMatematicas), basis: "ejes de la guía CNSC–ICFES anterior y Estándares del MEN (2006)" },
+    { id: "matematicas", group: "areas", title: "Matemáticas", what: "Prueba gratis y carpetas del saber específico (pensamientos numérico, espacial y métrico, aleatorio y variacional) y de la enseñanza del área (planeación y didáctica, evaluación formativa, inclusión y ruralidad).", questions: ingresoMatematicas190, blockNames: MATEMATICAS_BLOQUES, blockSizes: MATEMATICAS_TAMANOS, basis: "Lineamientos curriculares de Matemáticas (MEN, 1998), Estándares Básicos de Competencias en Matemáticas (MEN, 2006), Decreto 1075 de 2015 (SIEE y educación inclusiva) y Resolución MEN 3842 de 2022" },
     { id: "lengua", group: "areas", title: "Lengua castellana", what: "Lingüística, gramática textual, producción escrita, literatura, medios, argumentación y didáctica.", questions: byLevel(ingresoLengua), basis: "competencias de Lectura Crítica del ICFES, Lineamientos de Lengua Castellana (1998) y Estándares del MEN (2006)" },
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Biología, química, física, ciencia-tecnología-sociedad, educación ambiental y didáctica de las ciencias.", questions: byLevel(ingresoNaturales), basis: "competencias de Ciencias Naturales del ICFES, Lineamientos (1998) y Estándares del MEN (2006)" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Competencia lingüística, pragmática y sociolingüística, y didáctica del inglés. Preguntas en inglés.", questions: byLevel(ingresoIngles), basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006) y Lineamientos de Idiomas Extranjeros (1999)" },
