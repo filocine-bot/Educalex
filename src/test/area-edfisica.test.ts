@@ -1,4 +1,5 @@
 // Educación física (19 dic 2026): banco de 400 de Enadis + 10 gratis, todo en la carpeta del área.
+// Regla maestra DCE (20 dic 2026): contexto propio de 60-90 palabras y psicotécnica con enunciado único.
 import { describe, expect, it } from "vitest";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { buildPublicBank } from "@/lib/public-bank";
@@ -30,10 +31,14 @@ describe("prueba por área Educación física (ingreso)", () => {
   });
   it("cumple la regla de construcción y cita su fundamento con enlace", () => {
     let longest = 0;
+    const keys = [0, 0, 0, 0];
+    const contexts = new Set<string>();
     for (const q of area.questions) {
       const ctx = q.context ?? "";
-      expect(words(ctx), q.id).toBeGreaterThanOrEqual(8);
-      expect(words(ctx), q.id).toBeLessThanOrEqual(/«/.test(ctx) ? 90 : q.figure ? 80 : 60);
+      keys[q.correct]!++;
+      contexts.add(ctx);
+      expect(words(ctx), q.id).toBeGreaterThanOrEqual(60);
+      expect(words(ctx), q.id).toBeLessThanOrEqual(90);
       expect(words(q.prompt), q.id).toBeLessThanOrEqual(25);
       expect(q.prompt.trim().endsWith("?"), q.id).toBe(true);
       expect(new Set(q.options).size, q.id).toBe(4);
@@ -46,9 +51,14 @@ describe("prueba por área Educación física (ingreso)", () => {
       expect(Math.min(...others) / l[q.correct]!, q.id).toBeGreaterThanOrEqual(0.75);
       expect(l[q.correct]! / Math.max(...others), q.id).toBeLessThanOrEqual(1.15);
       if (l[q.correct]! > Math.max(...others)) longest++;
-      expect(q.reference.length, q.id).toBeGreaterThan(20);
+      expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
+    for (const k of keys) expect(k).toBeGreaterThanOrEqual(100);
+    expect(contexts.size).toBe(410);
+    // Psicotécnica con enunciado único de la regla maestra.
+    for (const q of area.questions.filter(x => x.competency.startsWith("Prueba psicotécnica")))
+      expect(q.prompt).toBe("¿Cuál es la actuación MÁS pertinente en esta situación?");
   });
   it("el perfil de ingreso para Educación física suma 620 preguntas (160 comunes, 50 pedagógicas y 410 del área)", () => {
     const comps = examComponents("ingreso-docente");
