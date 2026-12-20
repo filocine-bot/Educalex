@@ -21,7 +21,7 @@ export function PurchaseInfographic({ profile, pay, compact = false }: { profile
   return <section className={`pinfo${compact ? " is-compact" : ""}`} aria-labelledby={`pinfo-${profile}`}>
     <header className="pinfo-head">
       <p className="pinfo-kicker">Lo que compras</p>
-      <h3 id={`pinfo-${profile}`}>Preparación completa · {CONCURSO_NAME[profile]}</h3>
+      {compact ? <h3 id={`pinfo-${profile}`} className="sr-only">Qué incluye</h3> : <h3 id={`pinfo-${profile}`}>Preparación completa · {CONCURSO_NAME[profile]}</h3>}
       <p className="pinfo-total"><strong>{total}</strong> preguntas de práctica, organizadas como la prueba de la CNSC (Anexo Técnico 2026)</p>
     </header>
     <div className="pinfo-free"><Gift aria-hidden="true" /><div><strong>Prueba gratis · 10 preguntas</strong><span>Sin pago, para conocer la plataforma antes de comprar.</span></div><b>$ 0</b></div>
@@ -34,7 +34,7 @@ export function PurchaseInfographic({ profile, pay, compact = false }: { profile
     </div>
     <div className="pinfo-timed"><Clock3 aria-hidden="true" /><div><strong>Simulacro con tiempo · 40 preguntas interactivas</strong><span>Estilo examen, cronometrado, con preguntas de todas las carpetas.</span></div></div>
     <div className="pinfo-foot">
-      <div className="pinfo-price"><span>Valor</span><strong>{cop(price)}</strong><small>COP · un solo pago · sin suscripción · tu acceso no vence</small></div>
+      {!compact && <div className="pinfo-price"><span>Valor</span><strong>{cop(price)}</strong><small>COP · un solo pago · sin suscripción · tu acceso no vence</small></div>}
       <div className="pinfo-pay">
         <span>Forma de pago</span>
         <p><ShieldCheck aria-hidden="true" /> Pago seguro con Wompi (Grupo Bancolombia)</p>
