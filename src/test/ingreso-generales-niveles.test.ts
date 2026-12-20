@@ -6,7 +6,8 @@ describe("ingreso: lectura y cuantitativo sin preguntas básicas", () => {
   const comps = examComponents("ingreso-docente");
   it("cada bloque de 25 reparte niveles 20/50/30 y claves equilibradas", () => {
     for (const id of ["lectura", "cuantitativo"]) {
-      const c = comps.find(x => x.id === id)!;
+      const c0 = comps.find(x => x.id === id)!;
+      const c = { ...c0, questions: c0.questions.filter(q => !q.id.startsWith("soc-130-")) };
       expect(c.questions).toHaveLength(25);
       expect([1, 2, 3, 4].map(l => c.questions.filter(q => q.level === l).length), id).toEqual([0, 5, 13, 7]);
       for (const k of [0, 1, 2, 3]) expect(c.questions.filter(q => q.correct === k).length, id).toBeGreaterThanOrEqual(6);

@@ -8,19 +8,19 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("prueba por área Ciencias sociales (ingreso)", () => {
   const area = AREA_TESTS["ingreso-docente"].find(a => a.id === "sociales")!;
-  it("tiene 200 preguntas: 10 gratis y 190 en carpetas por competencia", () => {
-    expect(area.questions).toHaveLength(200);
-    expect(new Set(area.questions.map(q => q.id)).size).toBe(200);
+  it("tiene 140 preguntas: 10 gratis, 100 de saber específico y 30 de enseñanza del área", () => {
+    expect(area.questions).toHaveLength(140);
+    expect(new Set(area.questions.map(q => q.id)).size).toBe(140);
     const b = blocksOf(area);
     expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
     expect(b[0]!.questions.every(q => q.id.startsWith("soc-g-"))).toBe(true);
     const comp = outlineOf("ingreso-docente").find(c => c.id === "sociales")!;
     const carpetas = carpetasOf(comp)!;
     expect(carpetas.map(c => [c.title, c.count])).toEqual([
-      ["Lectura crítica", 15], ["Razonamiento cuantitativo", 15], ["Pensamiento social", 35],
+      ["Pensamiento social", 35],
       ["Interpretación y análisis de perspectivas", 32], ["Pensamiento reflexivo y sistémico", 33],
       ["Planeación y didáctica del área", 12], ["Evaluación formativa", 8],
-      ["Inclusión, ruralidad y convivencia en el aula", 10], ["Competencias comportamentales", 30],
+      ["Inclusión, ruralidad y convivencia en el aula", 10]
     ]);
     for (const bl of b.slice(1)) {
       const base = bl.label.replace(/^Bloque \d+: /, "").replace(/ · bloque \d+$/, "");
@@ -48,6 +48,12 @@ describe("prueba por área Ciencias sociales (ingreso)", () => {
       expect(q.reference, q.id).toMatch(/https?:\/\//);
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
+  });
+  it("lectura crítica, razonamiento cuantitativo y psicotécnica del banco quedan en la carpeta común", () => {
+    const comps = examComponents("ingreso-docente");
+    const n = (id: string) => comps.find(c => c.id === id)!.questions.filter(q => q.id.startsWith("soc-130-")).length;
+    expect([n("lectura"), n("cuantitativo"), n("psicotecnica")]).toEqual([15, 15, 30]);
+    expect(area.questions.some(q => /Lectura crítica|Razonamiento cuantitativo|comportamentales/.test(q.competency) && !q.id.startsWith("soc-g-"))).toBe(false);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "sociales" && c.group === "areas")).toBe(true);

@@ -6,7 +6,10 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 for (const [id, lim] of [["lectura", 90], ["cuantitativo", 80], ["ensenar", 60], ["evaluar", 60]] as const)
 describe(`ingreso docente: ${id} en un bloque de 25`, () => {
-  const lc = examComponents("ingreso-docente").find(c => c.id === id)!;
+  const lcAll = examComponents("ingreso-docente").find(c => c.id === id)!;
+  // Bloque 1: las 25 de siempre. Bloque 2 (19 dic 2026): 15 del banco de Sociales de Enadis, carpeta común.
+  const lc = { ...lcAll, questions: lcAll.questions.slice(0, 25) };
+  it.runIf(id === "lectura" || id === "cuantitativo")("su bloque 2 trae las 15 preguntas comunes del banco de Sociales", () => { expect(lcAll.questions.slice(25)).toHaveLength(15); expect(lcAll.questions.slice(25).every(q => q.id.startsWith("soc-130-"))).toBe(true); });
   it("tiene 25 preguntas únicas, claves equilibradas", () => {
     expect(lc.questions).toHaveLength(25);
     expect(new Set(lc.questions.map(q => q.id)).size).toBe(25);
@@ -40,7 +43,7 @@ describe("ingreso docente: evaluación y normatividad", () => {
     for (const q of c.questions) expect(q.context ?? "", q.id).not.toMatch(/Montería|Sincelejo|Cereté|Lorica|Sahagún|Corozal|Cali\b|Bucaramanga|Tunja|Ibagué|Neiva|Tolú|Bogotá/);
   });
   it("los 4 bloques de 25 no repiten preguntas y la práctica adicional no las duplica", () => {
-    const ids = ["lectura", "cuantitativo", "ensenar", "evaluar"].flatMap(id => comps.find(x => x.id === id)!.questions.map(q => q.id));
+    const ids = ["lectura", "cuantitativo", "ensenar", "evaluar"].flatMap(id => comps.find(x => x.id === id)!.questions.filter(q => !q.id.startsWith("soc-130-")).map(q => q.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
