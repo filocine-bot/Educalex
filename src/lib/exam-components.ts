@@ -15,8 +15,8 @@ import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingre
 import { socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
 import { SOCIALES410_BLOQUES, SOCIALES410_TAMANOS, ingresoSociales410 } from "@/lib/bank-v3/areas/ingreso-sociales-410";
 import { ECONOMICAS410_BLOQUES, ECONOMICAS410_TAMANOS, ingresoEconomicas410 } from "@/lib/bank-v3/areas/ingreso-economicas-410";
-import { ingresoLengua } from "@/lib/bank-v3/areas/ingreso-lengua";
 import { ingresoNaturales } from "@/lib/bank-v3/areas/ingreso-naturales";
+import { LENGUA410_BLOQUES, LENGUA410_TAMANOS, ingresoLengua410 } from "@/lib/bank-v3/areas/ingreso-lengua-410";
 import { INGLES410_BLOQUES, INGLES410_TAMANOS, ingresoIngles410 } from "@/lib/bank-v3/areas/ingreso-ingles-410";
 import { EDFISICA_BLOQUES, EDFISICA_TAMANOS, ingresoEducacionFisica410 } from "@/lib/bank-v3/areas/ingreso-educacion-fisica-410";
 import { ascensoEducacionFisica } from "@/lib/bank-v3/areas/ascenso-educacion-fisica";
@@ -46,7 +46,6 @@ const MATEMATICAS_AREA = { questions: ingresoMatematicas410, blockNames: MATEMAT
 
 /** Carpetas por área (Enadis, 19 dic 2026): cada área se organiza en carpetas con nombre; cada carpeta, en bloques de 10 a 18 preguntas. */
 const AREA_CARPETAS: Record<string, [string, RegExp][]> = {
-  lengua: [["Literatura, semiótica y lingüística", /Literatura|Semiótica|Lingüística/], ["Producción textual, argumentación y didáctica", /./]],
   naturales: [["Entorno vivo y procesos químicos", /biología|químicos/], ["Procesos físicos, CTS y didáctica", /./]],
 };
 const tamanosCarpeta = (n: number) => { const k = Math.max(1, Math.floor(n / 10)); return Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0)); };
@@ -167,7 +166,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
 export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
   "ingreso-docente": [
     { id: "matematicas", group: "areas", title: "Matemáticas", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, los cuatro pensamientos matemáticos, la enseñanza del área (planeación, evaluación, inclusión) y prueba psicotécnica.", ...MATEMATICAS_AREA, basis: "Lineamientos curriculares de Matemáticas (MEN, 1998), Estándares Básicos de Competencias en Matemáticas (MEN, 2006), Decreto 1075 de 2015 (SIEE y educación inclusiva), Anexo Técnico CNSC 2026 y Resolución MEN 3842 de 2022" },
-    { id: "lengua", group: "areas", title: "Lengua castellana", what: "Lingüística, gramática textual, producción escrita, literatura, medios, argumentación y didáctica.", questions: byLevel(ingresoLengua), basis: "competencias de Lectura Crítica del ICFES, Lineamientos de Lengua Castellana (1998) y Estándares del MEN (2006)" },
+    { id: "lengua", group: "areas", title: "Lengua castellana", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, producción y comprensión textual, lingüística, otros sistemas simbólicos, literatura, ética de la comunicación, planeación, desarrollo y seguimiento de la práctica, y prueba psicotécnica.", questions: ingresoLengua410, blockNames: LENGUA410_BLOQUES, blockSizes: LENGUA410_TAMANOS, basis: "Lineamientos Curriculares de Lengua Castellana (MEN, 1998), Estándares Básicos de Competencias (MEN, 2006), DBA de Lenguaje, Decreto 1075 de 2015, Anexo Técnico CNSC 2026 y Resolución MEN 3842 de 2022" },
     { id: "naturales", group: "areas", title: "Ciencias naturales", what: "Biología, química, física, ciencia-tecnología-sociedad, educación ambiental y didáctica de las ciencias.", questions: byLevel(ingresoNaturales), basis: "competencias de Ciencias Naturales del ICFES, Lineamientos (1998) y Estándares del MEN (2006)" },
     { id: "ingles", group: "areas", title: "Inglés", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, disciplinar en inglés (textos, avisos y datos; competencia comunicativa; didáctica del inglés), competencias pedagógicas y prueba psicotécnica.", questions: ingresoIngles410, blockNames: INGLES410_BLOQUES, blockSizes: INGLES410_TAMANOS, basis: "competencia comunicativa del MCER, Guía 22 del MEN (2006), Lineamientos de Idiomas Extranjeros (1999), Decreto 1290 de 2009 y Anexo Técnico CNSC 2026" },
     { id: "sociales", group: "areas", title: "Ciencias sociales", what: "Todo en un solo lugar: prueba gratis, lectura crítica, razonamiento cuantitativo, competencias blandas, pensamiento social, interpretación y análisis de perspectivas, pensamiento reflexivo y sistémico, la enseñanza del área (planeación, evaluación, inclusión) y prueba psicotécnica.", questions: ingresoSociales410, blockNames: SOCIALES410_BLOQUES, blockSizes: SOCIALES410_TAMANOS, basis: "marco de referencia de Sociales y Ciudadanas Saber 11 (Icfes, 2019), Estándares Básicos de Competencias en Ciencias Sociales (MEN, 2006), Lineamientos Curriculares de Ciencias Sociales (MEN, 2026) y Resolución MEN 3842 de 2022" },

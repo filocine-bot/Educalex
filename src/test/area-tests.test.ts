@@ -4,7 +4,7 @@ import { AREA_TESTS, blocksOf, examComponents, AREA_TESTS_BASE_INGRESO } from "@
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 // Las áreas de 30 preguntas y 4 opciones. Educación física (40 preguntas, 3 opciones) tiene su propia prueba abajo.
-describe.each(AREA_TESTS_BASE_INGRESO.filter(a => a.id !== "educacion-fisica" && a.id !== "preescolar" && a.id !== "primaria" && a.id !== "orientador" && a.id !== "sociales" && a.id !== "matematicas" && a.id !== "economicas" && a.id !== "ingles").map(a => [a.title, a] as const))("prueba por área %s (ingreso)", (_, area) => {
+describe.each(AREA_TESTS_BASE_INGRESO.filter(a => a.id !== "educacion-fisica" && a.id !== "preescolar" && a.id !== "primaria" && a.id !== "orientador" && a.id !== "sociales" && a.id !== "matematicas" && a.id !== "economicas" && a.id !== "ingles" && a.id !== "lengua").map(a => [a.title, a] as const))("prueba por área %s (ingreso)", (_, area) => {
   it("tiene 30 preguntas, 3 bloques de 10 y estructura completa", () => {
     expect(area.questions).toHaveLength(30);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([10, 10, 10]);
