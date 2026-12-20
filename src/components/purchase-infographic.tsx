@@ -18,6 +18,15 @@ export function PurchaseInfographic({ profile, pay, compact = false }: { profile
   const count = (c: OutlineComponent) => carpetasOf(c)?.reduce((t, x) => t + x.count, 0) ?? c.count;
   const total = comps.reduce((t, c) => t + count(c), 0);
   const price = getProduct(`completo-${profile}`)?.priceCOP ?? 0;
+  if (compact) return <section className="pinfo-mini" aria-label="Qué incluye tu compra">
+    <p className="pinfo-mini-total"><strong>{total}</strong> preguntas de práctica <span>· organizadas como la prueba de la CNSC</span></p>
+    <ul className="pinfo-mini-list">
+      {comps.map(c => { const Icon = ICON[c.id] ?? BookOpen; const cs = carpetasOf(c) ?? [];
+        return <li key={c.id} className={`tone-${c.id}`}><Icon aria-hidden="true" /><div><strong>{c.title.replace(/^Prueba psicotécnica: .*/, "Prueba psicotécnica")}</strong><small>{cs.map(x => `${x.title} ${x.count}`).join(" · ")}</small></div><b>{count(c)}</b></li>; })}
+    </ul>
+    <div className="pinfo-mini-extra"><p><Gift aria-hidden="true" /> Prueba gratis <b>10</b></p><p><Clock3 aria-hidden="true" /> Simulacro con tiempo <b>40</b></p></div>
+    <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · el acceso llega a tu correo</p>
+  </section>;
   return <section className={`pinfo${compact ? " is-compact" : ""}`} aria-labelledby={`pinfo-${profile}`}>
     <header className="pinfo-head">
       <p className="pinfo-kicker">Lo que compras</p>

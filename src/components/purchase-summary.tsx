@@ -74,7 +74,7 @@ export function PurchaseSummaryHost() {
   const name = profile ? CONCURSO_NAME[profile] : product.title;
 
   return <Dialog open onOpenChange={o => { if (!o) close(); }}>
-    <DialogContent className="purchase-summary max-h-[92vh] overflow-y-auto sm:max-w-lg">
+    <DialogContent className={`purchase-summary max-h-[92vh] overflow-y-auto ${profile && INFOGRAPHIC_PROFILES.includes(profile) ? "ps-wide sm:max-w-4xl" : "sm:max-w-lg"}`}>
       <DialogHeader>
         <DialogTitle>Resumen de tu compra</DialogTitle>
         <DialogDescription>Revisa qué incluye y confirma tu correo antes de pagar.</DialogDescription>
