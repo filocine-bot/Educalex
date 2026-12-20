@@ -3135,3 +3135,27 @@ html.ps-open .cookie-banner{display:none!important}
   .purchase-summary.ps-wide .ps-email label{margin-top:.25rem}
   .purchase-summary.ps-wide .ps-h{margin-bottom:.2rem}
 }
+
+/* Resumen de compra · Ingreso docente (20 dic 2026) */
+.pingr{box-sizing:border-box;max-width:100%;margin:.5rem 0;padding:1rem;border-radius:1rem;background:linear-gradient(160deg,#0f2747 0%,#173b6a 100%);color:#fff}
+.pingr-total{margin:0 0 .8rem;color:#d9e4f2;font-size:.9rem}.pingr-total strong{font-size:1.7rem;color:#ffc928;margin-right:.3rem;font-weight:800}
+.pingr-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.pingr-card{background:#fff;color:#0f2747;border-radius:.9rem;padding:.8rem .9rem;border-top:5px solid #ffc928;margin-bottom:.7rem}
+.pingr-card.tone-pedag{border-top-color:#6e8fc2}.pingr-card.tone-area{border-top-color:#1c7a4a}
+.pingr-card-head{display:flex;align-items:center;gap:.5rem;margin:0 0 .45rem}.pingr-card-head svg{width:1.2rem;height:1.2rem;flex:none;color:#173b6a}
+.pingr-card-head strong{flex:1;font-size:.92rem;line-height:1.2}.pingr-card-head b{background:#0f2747;color:#ffc928;border-radius:999px;padding:.1rem .6rem;font-size:.85rem}
+.pingr-card ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.pingr-card li{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;border-bottom:1px dashed #dbe3ee;padding-bottom:.2rem}.pingr-card li em{font-style:normal;font-weight:700}
+.pingr-pick{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:700;margin-bottom:.5rem}
+.pingr-pick select{flex:1;min-width:0;border:1px solid #c9d5e6;border-radius:.6rem;padding:.35rem .5rem;font-size:.88rem;color:#0f2747;background:#fff}
+.pingr-note{margin:.5rem 0 0;font-size:.78rem;color:#44536b}
+.pingr-extra{display:flex;flex-wrap:wrap;gap:.6rem}.pingr-extra p{display:flex;align-items:center;gap:.4rem;margin:0;background:rgba(255,255,255,.1);border-radius:999px;padding:.3rem .8rem;font-size:.85rem}
+.pingr-extra svg,.pingr-pay svg{width:1rem;height:1rem;flex:none}.pingr-extra b{color:#ffc928}
+.pingr-pay{display:flex;align-items:center;gap:.4rem;margin:.6rem 0 0;font-size:.82rem;color:#d9e4f2}
+@media (max-width:640px){.pingr-row{grid-template-columns:1fr}}
+@media (min-width:768px){
+  .purchase-summary.ps-wide>.pingr{grid-column:1;grid-row:1 / span 20;align-self:start;margin:0}
+}
+.purchase-summary>.pingr{min-width:0;width:100%}
+.pingr-pick select{width:100%;max-width:100%}
+.pingr-card li span{min-width:0;overflow-wrap:anywhere}
