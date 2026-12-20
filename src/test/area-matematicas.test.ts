@@ -49,10 +49,10 @@ describe("prueba por área Matemáticas (ingreso)", () => {
     }
     expect(longest / area.questions.length).toBeLessThan(0.4);
   });
-  it("el perfil de ingreso para Matemáticas suma 400 preguntas", () => {
+  it("el perfil de ingreso para Matemáticas suma 510 preguntas (160 + 110 comunes, 50 pedagógicas y 190 del área)", () => {
     const comps = examComponents("ingreso-docente");
     const n = comps.filter(c => c.group !== "areas").reduce((a, c) => a + c.questions.length, 0);
-    expect(n + area.questions.length).toBe(400);
+    expect(n + area.questions.length).toBe(510);
   });
   it("aparece en el perfil de ingreso y solo 10 preguntas son gratis", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "matematicas" && c.group === "areas")).toBe(true);

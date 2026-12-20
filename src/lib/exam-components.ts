@@ -10,6 +10,7 @@ import * as COORD400 from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
+import { matematicasComunBlandas, matematicasComunCuantitativo, matematicasComunLectura, matematicasComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-matematicas-comun";
 import { MATEMATICAS_BLOQUES, MATEMATICAS_TAMANOS, ingresoMatematicas190 } from "@/lib/bank-v3/areas/ingreso-matematicas-190";
 import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingreso-comun-2026";
 import { SOCIALES_BLOQUES, SOCIALES_TAMANOS, ingresoSociales130, socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
@@ -83,11 +84,12 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
   // Carpeta común de Ingreso docente (Anexo Técnico 2026, num. 2.1 y 2.2; Enadis, 19 dic 2026): las preguntas de lectura crítica,
   // razonamiento cuantitativo y psicotécnica del banco de Sociales pasan a los componentes comunes, para todas las áreas.
   if (profile === "ingreso-docente") {
-    comunes[0] = { ...comunes[0]!, questions: [...comunes[0]!.questions, ...socialesComunLectura] };
-    comunes[1] = { ...comunes[1]!, questions: [...comunes[1]!.questions, ...socialesComunCuantitativo] };
-    // Competencias blandas a 40 y psicotécnica a 40 (Enadis, 19 dic 2026).
-    comunes[2] = { ...comunes[2]!, questions: [...comunes[2]!.questions, ...ingresoBlandas2026], blockSize: 10 };
-    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: [...socialesComunPsicotecnica, ...ingresoPsicotecnica2026], blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
+    // Banco de Matemáticas de Enadis (19 dic 2026): sus 110 preguntas generales también pasan a la carpeta común (más de 400 por área).
+    comunes[0] = { ...comunes[0]!, questions: [...comunes[0]!.questions, ...socialesComunLectura, ...matematicasComunLectura], blockSizes: [comunes[0]!.questions.length, socialesComunLectura.length, matematicasComunLectura.length] };
+    comunes[1] = { ...comunes[1]!, questions: [...comunes[1]!.questions, ...socialesComunCuantitativo, ...matematicasComunCuantitativo], blockSizes: [comunes[1]!.questions.length, socialesComunCuantitativo.length, matematicasComunCuantitativo.length] };
+    // Competencias blandas y psicotécnica: 40 de base + 40 del banco de Matemáticas (Enadis, 19 dic 2026).
+    comunes[2] = { ...comunes[2]!, questions: [...comunes[2]!.questions, ...ingresoBlandas2026, ...matematicasComunBlandas], blockSize: 10 };
+    comunes.push({ id: "psicotecnica", group: "comunes", title: "Prueba psicotécnica", what: "Competencias comportamentales del docente en situaciones de aula y de la institución (Resolución MEN 3842 de 2022).", questions: [...socialesComunPsicotecnica, ...ingresoPsicotecnica2026, ...matematicasComunPsicotecnica], blockSize: 10, basis: "Anexo Técnico CNSC 2026, numeral 2.2; Decreto Ley 1278 de 2002, arts. 4 a 6; Resolución MEN 3842 de 2022" });
   }
   const propio: Record<SimulationProfile, ExamComponent[]> = {
     "ingreso-docente": [
