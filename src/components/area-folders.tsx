@@ -12,7 +12,7 @@ const KEY_COMP = "educalex-carpeta-elegida";
  */
 export function AreaFolders({ areas, renderCarpeta, kind = "area" }: { areas: OutlineComponent[]; renderCarpeta: (c: CarpetaComponent, area: OutlineComponent) => ReactNode; kind?: "area" | "componente" }) {
   const withCarpetas = areas.map(a => ({ a, cs: carpetasOf(a) ?? [] })).filter(x => x.cs.length > 0);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(kind === "componente" && withCarpetas.length === 1 ? withCarpetas[0]!.a.id : null);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try { const v = localStorage.getItem(kind === "area" ? KEY : KEY_COMP); if (v && withCarpetas.some(x => x.a.id === v)) setSel(v); } catch { /* sin almacenamiento */ }
