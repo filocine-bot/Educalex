@@ -202,6 +202,30 @@ export const docKeyPointsExtra: Record<string, DocKeyPoints> = {
     ],
     forExam: ["STEM+ integra ciencias, tecnología, ingeniería y matemáticas con otras áreas en proyectos."],
   },
+  "lineamientos-ciudadana-socioemocional": {
+    points: [
+      { label: "Qué es", text: "Referente curricular del MEN para preescolar, básica y media; segunda versión, junio de 2026.", source: "MEN, 2026" },
+      { label: "Estructura", text: "Contextos y desafíos, marco conceptual, organización curricular y evaluación para el aprendizaje.", source: "Caps. 1 a 4" },
+      { label: "Modelo concéntrico", text: "Yo conmigo mismo, yo con los otros, yo con la sociedad y yo con el mundo.", source: "Secc. 2.6" },
+      { label: "Tres ejes pedagógicos", text: "Intencionalidad curricular explícita (incluida la Cátedra de Educación Emocional), pedagogías activas y evaluación formativa.", source: "Secc. 2.2.2" },
+      { label: "Qué no es", text: "No es una asignatura nueva ni un conjunto de actividades aisladas; respeta la autonomía de cada colegio.", source: "Secc. 1.1" },
+    ],
+    groups: [
+      { title: "Siete competencias ciudadanas", source: "Secc. 2.7.1", items: [
+        { name: "Convivencia pacífica y reconciliación" }, { name: "Justicia social y equidad" }, { name: "Participación democrática" }, { name: "Competencia histórica" },
+        { name: "Reconocimiento de la diversidad" }, { name: "Sostenibilidad y cuidado ambiental" }, { name: "Ciudadanía digital y mediática" },
+      ] },
+      { title: "Siete competencias socioemocionales", source: "Secc. 2.7.2", items: [
+        { name: "Conciencia emocional" }, { name: "Regulación emocional" }, { name: "Decisiones responsables y éticas" }, { name: "Empatía y reconocimiento del otro" },
+        { name: "Relación y resolución pacífica de conflictos" }, { name: "Emociones políticas en acción ciudadana" }, { name: "Resiliencia comunitaria para la paz" },
+      ] },
+      { title: "Progresión por niveles", source: "Secc. 3.2.1", ordered: true, items: [
+        { name: "Exploración", text: "Preescolar" }, { name: "Comprensión y participación", text: "Básica primaria" },
+        { name: "Análisis y corresponsabilidad", text: "Básica secundaria" }, { name: "Acción y liderazgo", text: "Media" },
+      ] },
+    ],
+    forExam: ["Relacionarlo con las Leyes 2383 de 2024 y 2491 de 2025, y con la Ley 1620 de 2013.", "Evaluar para el aprendizaje: autoevaluación, coevaluación y evidencias auténticas."],
+  },
 };
 
 /** Cómo se aplica cada norma en la institución: pasos concretos, con su fuente. */
@@ -442,6 +466,13 @@ export const docApply: Record<string, ApplyStep[]> = {
     { name: "Plantea un reto", text: "Un problema real del territorio, resuelto en equipo.", source: "MEN, 2026" },
     { name: "Integra áreas", text: "Ciencias, tecnología, ingeniería y matemáticas con otras áreas.", source: "MEN" },
     { name: "Participa", text: "Revisa los términos de cada edición de las Olimpiadas STEM+.", source: "MEN, 2026" },
+  ],
+  "lineamientos-ciudadana-socioemocional": [
+    { name: "Define fundamento y enfoque", text: "La visión de persona y sociedad, y el enfoque pedagógico del colegio.", source: "Secc. 3.2" },
+    { name: "Diagnostica", text: "Prácticas reales de enseñanza, evaluación y convivencia, y su coherencia con las metas.", source: "Secc. 3.2" },
+    { name: "Diseña en el PEI", text: "Progresión por niveles y metodologías activas: proyectos, retos, aprendizaje-servicio y gobierno escolar.", source: "Secc. 3.2 y 3.2.1" },
+    { name: "Evalúa para aprender", text: "Autoevaluación, coevaluación, dilemas y evidencias de proyectos y mediación.", source: "Cap. 4" },
+    { name: "Actualiza", text: "Ciclo continuo de diagnóstico, acción, análisis y ajuste.", source: "Secc. 3.2" },
   ],
 };
 const APPLY_ALIASES: Record<string, string> = { dua: "decreto-1421-2017", piar: "decreto-1421-2017", "protocolos-convivencia": "decreto-1965-2013", pmi: "guia-34" };
