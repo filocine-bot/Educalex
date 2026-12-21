@@ -374,7 +374,7 @@ export const libraryDocs: LibraryDoc[] = [
   {
     id: "educacion-rural", title: "Plan Especial de Educación Rural (PEER)", nombreOficial: "Plan Especial de Educación Rural — proyecto de resolución, memoria y anexos", tipo: "Plan de política pública", entidad: "Ministerio de Educación Nacional", anio: 2020,
     fuenteUrl: "https://www.mineducacion.gov.co/1759/w3-article-404773.html", fuenteConsultada: true,
-    descripcion: "Plan derivado del punto 1.3.2.2 del Acuerdo Final de Paz para mejorar la cobertura, la calidad y la permanencia en las zonas rurales, con horizonte hasta 2031.", notas: MEN_NOTE + "La página reúne el proyecto de resolución de adopción, su memoria justificativa y el documento del plan (diciembre de 2020). El número de la resolución definitiva está pendiente de cotejo.", categoria: "Políticas educativas", shelf: R, related: ["/formacion/educacion-rural"],
+    descripcion: "Plan derivado del punto 1.3.2.2 del Acuerdo Final de Paz para mejorar la cobertura, la calidad y la permanencia en las zonas rurales, con horizonte hasta 2031.", notas: MEN_NOTE + "La página reúne el proyecto de resolución de adopción, su memoria justificativa y el documento del plan (diciembre de 2020). El plan fue adoptado por la Resolución MEN 21598 del 17 de noviembre de 2021.", categoria: "Políticas educativas", shelf: R, related: ["/formacion/educacion-rural"],
   },
   {
     id: "etnoeducacion", title: "Decreto 804 de 1995", nombreOficial: "Decreto 804 de 1995 — reglamenta la atención educativa para grupos étnicos", tipo: "Decreto reglamentario", entidad: "Presidencia de la República / Función Pública", anio: 1995,

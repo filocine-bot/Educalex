@@ -137,6 +137,71 @@ export const docKeyPointsExtra: Record<string, DocKeyPoints> = {
     ] }],
     forExam: ["En territorios étnicos, el currículo, el calendario y la selección de docentes se conciertan con las autoridades propias."],
   },
+  "guia-34-actualizacion-2026": {
+    points: [
+      { label: "Qué es", text: "Ruta de Mejoramiento Institucional para una Educación de Calidad: actualización de la Guía 34 publicada en 2026.", source: "MEN, jul.–ago. 2026" },
+      { label: "Más sencilla", text: "Pasa de 19 procesos a 15 y de 93 componentes a 45.", source: "MEN, 6 ago. 2026" },
+      { label: "Propósito", text: "La formación integral articula toda la gestión institucional, no solo los resultados académicos.", source: "MEN, 2026" },
+      { label: "Ejes", text: "Liderazgo distribuido, evaluación formativa, educación inclusiva e intercultural, bienestar y participación de familias y comunidades.", source: "MEN, 2026" },
+      { label: "Quiénes la usan", text: "Establecimientos educativos oficiales, con énfasis en directivos y docentes.", source: "MEN, 2026" },
+    ],
+    forExam: ["Autoevaluación, plan de mejoramiento y seguimiento forman un proceso continuo."],
+  },
+  "evaluacion-institucional": {
+    points: [
+      { label: "Obligación", text: "Cada institución hace una evaluación institucional anual.", source: "Ley 115, art. 84" },
+      { label: "Cómo", text: "Autoevaluación por áreas de gestión, según la Ruta de Mejoramiento Institucional.", source: "Guía 34" },
+      { label: "Para qué", text: "Sus resultados alimentan el Plan de Mejoramiento Institucional (PMI).", source: "Guía 34" },
+      { label: "No confundir", text: "Es distinta del SIEE, que evalúa a los estudiantes.", source: "Decreto 1290 de 2009" },
+    ],
+    forExam: ["Distinguir evaluación institucional (de la institución) y SIEE (de los estudiantes)."],
+  },
+  "plan-decenal-2026-2035": {
+    points: [
+      { label: "Qué es", text: "IV Plan Nacional Decenal de Educación «Por el Derecho a la Educación», presentado el 17 de julio de 2026.", source: "MEN, 17 jul. 2026" },
+      { label: "Cómo se construyó", text: "Más de un año de diálogo en los 32 departamentos, con más de 5.000 establecimientos y 95 secretarías; acompañó la Universidad Pedagógica Nacional.", source: "MEN, 17 jul. 2026" },
+      { label: "Estructura", text: "Tres ejes estratégicos, seis enfoques transversales y 20 rutas.", source: "MEN, 17 jul. 2026" },
+      { label: "Diversidad", text: "Capítulo para pueblos negros, afrocolombianos, raizales y palenqueros, y reconocimiento del SEIP indígena.", source: "MEN, 17 jul. 2026" },
+    ],
+    groups: [
+      { title: "Tres ejes estratégicos", source: "MEN, 2026", items: [
+        { name: "Garantía plena del derecho a la educación" }, { name: "Conocimiento público para la transformación social" }, { name: "Financiamiento de la educación pública" },
+      ] },
+      { title: "Seis enfoques transversales", source: "MEN, 2026", items: [
+        { name: "Educación como derecho" }, { name: "Prioridad a quienes enfrentan más barreras" }, { name: "Territorios que construyen conocimiento" },
+        { name: "Diversidades e igualdad de género" }, { name: "Educación para la paz" }, { name: "Cuidado del planeta" },
+      ] },
+    ],
+    forExam: ["El plan decenal lo ordena la Ley 115 de 1994; orienta políticas, pero no reemplaza leyes ni decretos."],
+  },
+  "educacion-integral": {
+    points: [
+      { label: "Qué es", text: "Estrategia del MEN para resignificar la jornada escolar con centros de interés.", source: "MEN" },
+      { label: "Centros de interés", text: "Artes, cultura, deporte y ciencia.", source: "MEN" },
+      { label: "Educación CRESE", text: "Ciudadana, para la reconciliación, antirracista, socioemocional y para el cambio climático.", source: "MEN" },
+      { label: "Carácter", text: "Es una estrategia de política, no una norma; sus programas pueden cambiar.", source: "MEN" },
+    ],
+    forExam: ["Relacionarla con el CONPES 4188 de 2026 y los Lineamientos para la formación integral."],
+  },
+  "educacion-rural": {
+    points: [
+      { label: "Origen", text: "Compromiso del punto 1.3.2.2 del Acuerdo Final de Paz.", source: "MEN" },
+      { label: "Adopción", text: "Resolución MEN 21598 del 17 de noviembre de 2021.", source: "MEN" },
+      { label: "Horizonte", text: "Compromete a este y a los próximos gobiernos hasta 2031.", source: "MEN" },
+      { label: "Propósito", text: "Cobertura, calidad y permanencia en la educación rural, desde la primera infancia.", source: "MEN" },
+      { label: "Seguimiento", text: "Las entidades reportan estrategias, indicadores y recursos en los sistemas que disponga el MEN.", source: "MEN, cierre técnico (dic. 2020)" },
+    ],
+    forExam: ["Relacionar el PEER con los modelos educativos flexibles y los municipios PDET."],
+  },
+  steam: {
+    points: [
+      { label: "Qué es", text: "Estrategia de innovación educativa y formación integral del MEN, con UNIMINUTO; no es una norma.", source: "MEN" },
+      { label: "Ediciones", text: "La primera fue en 2025; la segunda, en 2026, sobre «Agua, Aire y Energía mediados con Inteligencia Artificial».", source: "MEN, 2026" },
+      { label: "Final 2026", text: "Cartagena, del 18 al 20 de noviembre, con 300 estudiantes.", source: "MEN, 20 nov. 2026" },
+      { label: "Currículo", text: "No hay una norma nacional que imponga un currículo STEAM obligatorio.", source: "Ficha EDUCALEX" },
+    ],
+    forExam: ["STEM+ integra ciencias, tecnología, ingeniería y matemáticas con otras áreas en proyectos."],
+  },
 };
 
 /** Cómo se aplica cada norma en la institución: pasos concretos, con su fuente. */
@@ -301,6 +366,83 @@ export const docApply: Record<string, ApplyStep[]> = {
     { name: "Ajusta el calendario", text: "A los ciclos productivos y ecológicos, cumpliendo la intensidad mínima.", source: "Art. 17" },
     { name: "Adapta la convivencia", text: "El manual y el gobierno escolar consideran las costumbres de la comunidad.", source: "Art. 18" },
   ],
+  "guia-31": [
+    { name: "Pacta contribuciones", text: "Evaluador y evaluado acuerdan las contribuciones individuales al iniciar el año.", source: "Guía 31, anexo 5" },
+    { name: "Recoge evidencias", text: "Durante todo el año, de forma continua y sistemática.", source: "Guía 31" },
+    { name: "Valora y retroalimenta", text: "Al final se valora el desempeño con base en las evidencias.", source: "Guía 31" },
+    { name: "Plan de desarrollo", text: "Los resultados orientan el plan de desarrollo personal y profesional.", source: "Guía 31" },
+  ],
+  "guia-34": [
+    { name: "Autoevalúa", text: "Revisa cada área de gestión con la comunidad educativa.", source: "Guía 34" },
+    { name: "Formula el PMI", text: "Define metas, acciones, responsables y recursos.", source: "Guía 34" },
+    { name: "Haz seguimiento", text: "Verifica avances y ajusta el plan de forma permanente.", source: "Guía 34" },
+  ],
+  "guia-34-actualizacion-2026": [
+    { name: "Autoevalúa", text: "Con los 15 procesos y 45 componentes actualizados.", source: "MEN, 2026" },
+    { name: "Prioriza la formación integral", text: "Que oriente las metas del plan, junto al bienestar y la inclusión.", source: "MEN, 2026" },
+    { name: "Construye el PMI", text: "Con liderazgo distribuido y participación de familias.", source: "MEN, 2026" },
+    { name: "Sigue y ajusta", text: "Autoevaluación, plan y seguimiento como proceso continuo.", source: "MEN, 2026" },
+  ],
+  pei: [
+    { name: "Diagnostica", text: "Necesidades de los estudiantes, la comunidad y la región.", source: "Ley 115, art. 73" },
+    { name: "Constrúyelo con la comunidad", text: "Bajo la dirección del rector.", source: "Ley 715, art. 10" },
+    { name: "Adóptalo", text: "Consejo directivo, previa consulta al consejo académico.", source: "Decreto 1860, art. 15" },
+    { name: "Llévalo al aula", text: "Los docentes lo ponen en práctica y proponen mejoras.", source: "Ley 115, art. 104" },
+    { name: "Evalúa cada año", text: "Con la evaluación institucional anual.", source: "Ley 115, art. 84" },
+  ],
+  "gobierno-escolar": [
+    { name: "Elige representantes", text: "Para períodos anuales, al inicio del año escolar.", source: "Decreto 1860, art. 20" },
+    { name: "Instala el consejo directivo", text: "Adopta el manual de convivencia y los criterios de cupos.", source: "Ley 115, art. 144" },
+    { name: "Instala el consejo académico", text: "Organiza el plan de estudios y participa en la evaluación institucional.", source: "Ley 115, art. 145" },
+    { name: "Diferencia instancias", text: "Personero y consejo de padres participan, pero no son órganos del gobierno escolar.", source: "Decreto 1860" },
+  ],
+  "evaluacion-institucional": [
+    { name: "Autoevalúa", text: "Por áreas de gestión, con evidencias.", source: "Guía 34" },
+    { name: "Analiza", text: "Identifica fortalezas y oportunidades de mejora.", source: "Guía 34" },
+    { name: "Formula el PMI", text: "Con metas a partir de los resultados.", source: "Guía 34" },
+    { name: "Repite cada año", text: "La evaluación institucional es anual.", source: "Ley 115, art. 84" },
+  ],
+  "plan-decenal-2026-2035": [
+    { name: "Conócelo", text: "Está en etapa de socialización en todo el país.", source: "MEN, 2026" },
+    { name: "Relaciónalo con tu PEI", text: "Ubica tus proyectos en sus ejes, enfoques y rutas.", source: "MEN, 2026" },
+    { name: "Participa", text: "La ciudadanía ejerce seguimiento y control de su cumplimiento.", source: "MEN, 2026" },
+  ],
+  "educacion-integral": [
+    { name: "Diseña centros de interés", text: "En artes, cultura, deporte o ciencia, según el contexto.", source: "MEN" },
+    { name: "Integra CRESE", text: "Ciudadanía, reconciliación, antirracismo, socioemocional y clima.", source: "MEN" },
+    { name: "Articúlalo al PEI", text: "Como parte de la jornada, no como actividad aislada.", source: "MEN" },
+  ],
+  "ley-2383-2024": [
+    { name: "Transversaliza", text: "La educación socioemocional en todos los niveles.", source: "Art. 1" },
+    { name: "Trabaja en cuatro líneas", text: "Estudiantes, educadores, relaciones institucionales y escuela para familias.", source: "Art. 4" },
+    { name: "Conéctala con la convivencia", text: "Con los numerales que adicionó al artículo 8 de la Ley 1620.", source: "Art. 7" },
+  ],
+  "conpes-4188-2026": [
+    { name: "Identifica las líneas", text: "Centros de interés, PTAFI 3.0, formación docente, tiempo escolar y fortalecimiento institucional.", source: "MEN" },
+    { name: "Vincula tu institución", text: "A los programas que la secretaría ofrezca en esas líneas.", source: "MEN" },
+    { name: "Mide avances", text: "Las metas nacionales orientan el seguimiento: colegios, estudiantes y docentes.", source: "MEN" },
+  ],
+  "educacion-rural": [
+    { name: "Planea en el territorio", text: "La entidad territorial define estrategias rurales del PEER.", source: "MEN" },
+    { name: "Usa modelos flexibles", text: "Estrategias y modelos para sedes rurales y multigrado.", source: "MEN" },
+    { name: "Reporta", text: "Estrategias, indicadores y recursos en los sistemas del MEN.", source: "MEN, dic. 2020" },
+  ],
+  "lineamientos-formacion-integral": [
+    { name: "Indaga", text: "Diagnóstico formativo y territorial.", source: "Secc. 3.2" },
+    { name: "Analiza", text: "Potencialidades y necesidades frente a las dimensiones del ser.", source: "Secc. 3.2" },
+    { name: "Construye", text: "Ejes curriculares integradores con acción pedagógica y comunitaria.", source: "Secc. 3.2" },
+    { name: "Valida e institucionaliza", text: "Con la comunidad, hasta que hagan parte de la cultura del colegio.", source: "Secc. 3.2 y 3.3" },
+  ],
+  "ley-2555-2025": [
+    { name: "Mantén el área", text: "Educación artística sigue siendo obligatoria y fundamental.", source: "Ley 115, art. 23" },
+    { name: "Llévala a otras áreas", text: "Proyectos interdisciplinarios e interculturales.", source: "ABC, MEN" },
+    { name: "Prioriza", text: "Colegios oficiales, rurales, étnicos y de difícil acceso.", source: "ABC, MEN" },
+  ],
+  steam: [
+    { name: "Plantea un reto", text: "Un problema real del territorio, resuelto en equipo.", source: "MEN, 2026" },
+    { name: "Integra áreas", text: "Ciencias, tecnología, ingeniería y matemáticas con otras áreas.", source: "MEN" },
+    { name: "Participa", text: "Revisa los términos de cada edición de las Olimpiadas STEM+.", source: "MEN, 2026" },
+  ],
 };
-const APPLY_ALIASES: Record<string, string> = { dua: "decreto-1421-2017", piar: "decreto-1421-2017", "protocolos-convivencia": "decreto-1965-2013" };
+const APPLY_ALIASES: Record<string, string> = { dua: "decreto-1421-2017", piar: "decreto-1421-2017", "protocolos-convivencia": "decreto-1965-2013", pmi: "guia-34" };
 export const applyFor = (id: string): ApplyStep[] | undefined => docApply[id] ?? docApply[APPLY_ALIASES[id] ?? ""];
