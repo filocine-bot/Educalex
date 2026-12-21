@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { ArrowRight, BookHeart, BookOpen, Brain, Calculator, Cpu, FlaskConical, Folder, Gift, Globe2, GraduationCap, HeartHandshake, Landmark, Languages, Layers, Lightbulb, Music, Palette, PenLine, Scale, Baby, School, Users, type LucideIcon } from "lucide-react";
 import { carpetasOf, outlineOf, type OutlineComponent } from "@/lib/public-bank-data";
 import type { SimulationProfile } from "@/lib/simulation-types";
@@ -34,10 +34,11 @@ const Chips = ({ parts }: { parts: Part[] }) => <ul className="sor-chips">{parts
 const Arrow = () => <ArrowRight className="sor-arrow" aria-hidden="true" />;
 
 /** Organizador gráfico de la práctica en EDUCALEX (Enadis, 21 dic 2026): resumido, una carpeta por componente. */
-export function StructureFolders({ profile }: { profile: SimulationProfile }) {
+export function StructureFolders({ profile, compra = false }: { profile: SimulationProfile; compra?: boolean }) {
   const comps = outlineOf(profile);
   const areas = comps.filter(c => c.group === "areas" && carpetasOf(c));
   const [sel, setSel] = useState<string | null>(null);
+  useEffect(() => { if (!compra) return; try { const v = localStorage.getItem("educalex-area-elegida"); if (v && areas.some(a => a.id === v)) setSel(v); } catch { /* sin almacenamiento */ } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (comps.length === 0) return null;
 
   if (profile === "ingreso-docente" && areas.length) {
@@ -51,8 +52,8 @@ export function StructureFolders({ profile }: { profile: SimulationProfile }) {
     const nSpec = total - free - nCommon - nPsi;
     const cur = areas.find(a => a.id === sel);
     const spec = cur ? carpetasOf(cur)!.filter(c => !COMMON.includes(c.title) && !isPsi(c.title)).map(c => ({ title: c.title, count: c.count })) : [];
-    return <div className="pst-block sor" aria-labelledby="sor-title">
-      <h3 id="sor-title"><Layers aria-hidden="true" /> Así está organizada cada carpeta de área</h3>
+    return <div className={`pst-block sor${compra ? " is-compra" : ""}`} aria-labelledby="sor-title">
+      <h3 id="sor-title"><Layers aria-hidden="true" /> {compra ? "Cada carpeta de área que recibes" : "Así está organizada cada carpeta de área"}</h3>
       <p className="sor-lead">Cada una de las <strong>{areas.length} áreas</strong> tiene <strong>{total} preguntas</strong>, con la misma estructura:</p>
       <div className="sor-flow">
         <Node icon={Gift} title="Prueba gratis" count={free} tone="a" />
@@ -72,20 +73,20 @@ export function StructureFolders({ profile }: { profile: SimulationProfile }) {
       <ul className="sor-areas">{areas.map(a => { const I = ICON[a.id] ?? Folder, on = a.id === sel;
         return <li key={a.id}><button type="button" aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setSel(on ? null : a.id)}><I aria-hidden="true" />{a.title}</button></li>; })}</ul>
       {cur && <div className="sor-detail" aria-live="polite"><strong>{cur.title} · saberes específicos ({spec.reduce((n, p) => n + p.count, 0)} preguntas)</strong><Chips parts={spec} /></div>}
-      <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>
+      {!compra && <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>}
     </div>;
   }
 
   const main = comps.filter(c => c.group !== "areas");
   const tones = ["b", "c", "e", "d"];
-  return <div className="pst-block sor" aria-labelledby="sor-title">
-    <h3 id="sor-title"><Layers aria-hidden="true" /> Así está organizada tu práctica en EDUCALEX</h3>
+  return <div className={`pst-block sor${compra ? " is-compra" : ""}`} aria-labelledby="sor-title">
+    <h3 id="sor-title"><Layers aria-hidden="true" /> {compra ? "Lo que recibes al comprar" : "Así está organizada tu práctica en EDUCALEX"}</h3>
     <p className="sor-lead"><strong>{main.reduce((n, c) => n + c.count, 0)} preguntas</strong> en {main.length} carpetas:</p>
     <div className="sor-flow">
       {main.map((c, i) => { const P = partsOf(c); const I = isPsi(c.title) ? Brain : c.id === "blandas" ? Users : c.id === "cargo" ? School : c.id === "practica" ? PenLine : BookOpen;
         return <Fragment key={c.id}>{i > 0 && <Arrow />}<Node icon={I} title={c.title.replace(/^Prueba psicotécnica: competencias comportamentales$/, "Prueba psicotécnica")} count={c.count} tone={tones[i % 4]!}>{P.length > 0 && <Chips parts={P} />}</Node></Fragment>; })}
     </div>
     {comps.some(c => c.group === "areas") && <p className="sor-sub">Además, práctica por área: {comps.filter(c => c.group === "areas").map(a => `${a.title} (${a.count})`).join(", ")}.</p>}
-    <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>
+    {!compra && <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>}
   </div>;
 }

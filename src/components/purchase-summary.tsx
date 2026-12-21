@@ -15,6 +15,8 @@ const PurchaseInfographic = lazy(() => import("@/components/purchase-infographic
 const INFOGRAPHIC_PROFILES: SimulationProfile[] = ["rector", "coordinador"];
 // Ingreso docente (20 dic 2026): resumen con componentes y el detalle del área elegida. Solo cambia «Qué incluye».
 const PurchaseIngresoSummary = lazy(() => import("@/components/purchase-ingreso").then(m => ({ default: m.PurchaseIngresoSummary })));
+// Ascenso (21 dic 2026): el mismo organizador gráfico de la estructura de la prueba. Solo cambia «Qué incluye».
+const StructureFolders = lazy(() => import("@/components/structure-folders").then(m => ({ default: m.StructureFolders })));
 
 type Request = { product: string; go: (email: string | null) => void };
 let current: Request | null = null;
@@ -76,7 +78,7 @@ export function PurchaseSummaryHost() {
   const name = profile ? CONCURSO_NAME[profile] : product.title;
 
   return <Dialog open onOpenChange={o => { if (!o) close(); }}>
-    <DialogContent className={`purchase-summary max-h-[92vh] overflow-y-auto ${profile && (INFOGRAPHIC_PROFILES.includes(profile) || profile === "ingreso-docente") ? "ps-wide sm:max-w-4xl" : "sm:max-w-lg"}`}>
+    <DialogContent className={`purchase-summary max-h-[92vh] overflow-y-auto ${profile && (INFOGRAPHIC_PROFILES.includes(profile) || profile === "ingreso-docente" || profile === "ascenso-reubicacion") ? "ps-wide sm:max-w-4xl" : "sm:max-w-lg"}`}>
       <DialogHeader>
         <DialogTitle>Resumen de tu compra</DialogTitle>
         <DialogDescription>Revisa qué incluye y confirma tu correo antes de pagar.</DialogDescription>
@@ -85,7 +87,7 @@ export function PurchaseSummaryHost() {
         <p className="ps-name">Preparación completa · {name}</p>
         <p className="ps-price"><strong>{cop(product.priceCOP!)}</strong> COP · un solo pago · sin suscripción · tu acceso no vence</p>
       </div>
-      {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : <div className="ps-includes">
+      {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : profile === "ascenso-reubicacion" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><StructureFolders profile={profile} compra /><p className="ps-muted">Incluye el simulacro con tiempo de 40 preguntas, con explicación y norma en cada respuesta.</p></Suspense> : <div className="ps-includes">
         <p className="ps-h">Qué incluye</p>
         {profile ? (includes ? <ul>
           {includes.components.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Componentes de la prueba: {includes.components.join(", ")}</li>}
