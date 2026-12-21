@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, Calculator, FlaskConical, Folder, FolderOpen, Globe2, HeartHandshake, Landmark, Languages, Lightbulb, Music, Baby, School, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Calculator, FlaskConical, Folder, FolderOpen, Globe2, HeartHandshake, Landmark, Languages, Lightbulb, Music, Palette, Baby, School, Users, type LucideIcon } from "lucide-react";
 import { carpetasOf, type CarpetaComponent, type OutlineComponent } from "@/lib/public-bank-data";
 
-const AREA_ICON: Record<string, LucideIcon> = { matematicas: Calculator, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, sociales: Globe2, economicas: Landmark, filosofia: Lightbulb, "educacion-fisica": Music, preescolar: Baby, primaria: School, orientador: HeartHandshake, blandas: Users, comportamentales: HeartHandshake, generales: BookOpen, cargo: School };
+const AREA_ICON: Record<string, LucideIcon> = { matematicas: Calculator, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, sociales: Globe2, economicas: Landmark, filosofia: Lightbulb, artistica: Palette, "educacion-fisica": Music, preescolar: Baby, primaria: School, orientador: HeartHandshake, blandas: Users, comportamentales: HeartHandshake, generales: BookOpen, cargo: School };
 const KEY = "educalex-area-elegida";
 const KEY_COMP = "educalex-carpeta-elegida";
 
