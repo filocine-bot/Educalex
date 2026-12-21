@@ -2,6 +2,8 @@
 // Solo contenido ya verificado en las fichas y en los bancos de preguntas revisados (19 nov 2026), con su artículo.
 // Las normas que no aparecen aquí muestran el organizador gráfico general, sin ideas clave adicionales.
 
+import { docKeyPointsExtra } from "@/lib/doc-apply";
+
 export type KeyPoint = { label: string; text: string; source: string };
 export type KeyGroup = { title: string; source: string; ordered?: boolean; items: { name: string; text?: string }[] };
 export type DocKeyPoints = { points: KeyPoint[]; forExam: string[]; groups?: KeyGroup[] };
@@ -274,5 +276,5 @@ export const docKeyPoints: Record<string, DocKeyPoints> = {
 // Fichas que comparten el mismo marco normativo verificado.
 const ALIASES: Record<string, string> = { dua: "decreto-1421-2017", piar: "decreto-1421-2017", pmi: "guia-34", "protocolos-convivencia": "decreto-1965-2013" };
 export function keyPointsFor(docId: string): DocKeyPoints | undefined {
-  return docKeyPoints[docId] ?? docKeyPoints[ALIASES[docId] ?? ""];
+  return docKeyPoints[docId] ?? docKeyPointsExtra[docId] ?? docKeyPoints[ALIASES[docId] ?? ""];
 }
