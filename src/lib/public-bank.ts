@@ -9,7 +9,7 @@ import { timedBank, type PracticeQuestion, type SimulationProfile } from "@/lib/
 export const PUBLIC_PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"];
 const BANKS: GameBankKey[] = [...PUBLIC_PROFILES, "nucleo-comun"];
 
-export type OutlineBlock = { id: string; label: string; from: number; to: number; count: number };
+export type OutlineBlock = { id: string; label: string; from: number; to: number; count: number; parts?: [string, number][] };
 export type OutlineComponent = { id: string; group: "comunes" | "pedagogicas" | "areas"; title: string; what: string; basis?: string; count: number; blocks: OutlineBlock[] };
 export type PublicBank = {
   trial: Record<string, { levels: { number: number; name: string; premium: boolean; count: number }[]; basic: PracticeQuestion[]; meta: BankMeta }>;
@@ -19,6 +19,13 @@ export type PublicBank = {
   competencyCounts: Record<string, [string, number][]>;
 };
 
+/** Competencias que contiene un bloque, con su número de preguntas (estructura de la prueba, 21 dic 2026). */
+function partsOf(qs: { competency: string }[]): { parts?: [string, number][] } {
+  const acc = new Map<string, number>();
+  for (const q of qs) acc.set(q.competency, (acc.get(q.competency) ?? 0) + 1);
+  return acc.size > 0 ? { parts: [...acc.entries()] } : {};
+}
+
 export function buildPublicBank(): PublicBank {
   const out: PublicBank = { trial: {}, outline: {}, areaFree: {}, timed: {}, competencyCounts: {} };
   for (const b of BANKS) {
@@ -26,7 +33,7 @@ export function buildPublicBank(): PublicBank {
     out.trial[b] = { levels: levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, count: l.questions.length })), basic: levels.find(l => l.number === 1)?.questions ?? [], meta: bankMetaOf(questionsFor(b)) };
   }
   for (const p of PUBLIC_PROFILES) {
-    out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length })) }));
+    out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length, ...partsOf(bl.questions) })) }));
     out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
     out.timed[p] = { title: timedBank(p).title, count: timedBank(p).questions.length };
     out.competencyCounts[p] = Object.entries(timedBank(p).questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));

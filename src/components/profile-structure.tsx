@@ -1,5 +1,6 @@
 import { ArrowDown, BadgeCheck, BookOpenText, Brain, Calculator, CalendarClock, ClipboardList, Clock3, GraduationCap, HeartHandshake, Info, Landmark, MessagesSquare, PenLine, Scale, School, Users, type LucideIcon } from "lucide-react";
 import type { SimulationProfile } from "@/lib/simulation-bank";
+import { StructureFolders } from "@/components/structure-folders";
 
 type Chip = { icon: LucideIcon; text: string };
 
@@ -122,6 +123,8 @@ function CnscStructure({ profile }: { profile: "ingreso-docente" | "coordinador"
       <small>Es la distribución de la práctica de EDUCALEX, no la oficial de la CNSC.</small>
     </div>}
 
+    <StructureFolders profile={profile} />
+
     <div className="pst-pending">
       <h3><Clock3 aria-hidden="true" /> Todavía no es oficial</h3>
       <ul>
@@ -177,6 +180,8 @@ function AscensoStructure() {
         <small>Rectores, directivos rurales y coordinadores tienen marcos propios de dirección o coordinación y ambiente institucional.</small>
       </div>
     </div>
+
+    <StructureFolders profile="ascenso-reubicacion" />
 
     <p className="pst-source"><Info aria-hidden="true" /> Fuente: Resolución MEN 018987 del 17 de septiembre de 2025. Verifica si hay modificaciones y revisa la convocatoria que te aplica.</p>
   </section>;
