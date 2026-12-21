@@ -1,93 +1,91 @@
-import { useState } from "react";
-import { BookHeart, BookOpen, Brain, Calculator, ChevronDown, Cpu, FlaskConical, Folder, FolderOpen, FolderTree, Globe2, GraduationCap, HeartHandshake, Landmark, Languages, Lightbulb, Music, Palette, PenLine, Scale, Baby, School, Users, type LucideIcon } from "lucide-react";
+import { Fragment, useState } from "react";
+import { ArrowRight, BookHeart, BookOpen, Brain, Calculator, Cpu, FlaskConical, Folder, Gift, Globe2, GraduationCap, HeartHandshake, Landmark, Languages, Layers, Lightbulb, Music, Palette, PenLine, Scale, Baby, School, Users, type LucideIcon } from "lucide-react";
 import { carpetasOf, outlineOf, type OutlineComponent } from "@/lib/public-bank-data";
 import type { SimulationProfile } from "@/lib/simulation-types";
 
-const ICON: Record<string, LucideIcon> = { lectura: BookOpen, cuantitativo: Calculator, generales: BookOpen, blandas: Users, psicotecnica: Brain, comportamentales: Brain, cargo: School, ensenar: PenLine, evaluar: GraduationCap, practica: PenLine, carrera: GraduationCap, matematicas: Calculator, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, sociales: Globe2, economicas: Landmark, filosofia: Lightbulb, artistica: Palette, tecnologia: Cpu, etica: Scale, religion: BookHeart, "educacion-fisica": Music, preescolar: Baby, primaria: School, orientador: HeartHandshake };
-
+const ICON: Record<string, LucideIcon> = { matematicas: Calculator, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, sociales: Globe2, economicas: Landmark, filosofia: Lightbulb, artistica: Palette, tecnologia: Cpu, etica: Scale, religion: BookHeart, "educacion-fisica": Music, preescolar: Baby, primaria: School, orientador: HeartHandshake };
 type Part = { title: string; count: number };
-type Sub = { title: string; count: number; blocks: number; parts: Part[] };
 
-/** Nombre corto de una competencia: lo que sigue al último «·» o «:», con mayúscula inicial. */
 function short(label: string, prefix: string) {
   let t = label.startsWith(prefix + " · ") ? label.slice(prefix.length + 3) : label;
   const cut = Math.max(t.lastIndexOf(" · "), t.lastIndexOf(": "));
   if (cut >= 0) t = t.slice(cut + (t[cut + 1] === "·" ? 3 : 2));
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-
-/** Competencias de un grupo de bloques; solo se muestran si están bien definidas (2 o más, con 5 preguntas o más cada una). */
-function partsOf(blocks: OutlineComponent["blocks"], prefix: string): Part[] {
+/** Competencias de una carpeta: las de sus preguntas, o los nombres de sus subcarpetas. */
+function partsOf(c: OutlineComponent, own = false): Part[] {
+  const cs = own ? null : carpetasOf(c);
+  if (cs) return cs.map(x => ({ title: x.title, count: x.count }));
   const acc = new Map<string, number>();
-  for (const b of blocks) for (const [k, n] of b.parts ?? []) { const s = short(k, prefix); acc.set(s, (acc.get(s) ?? 0) + n); }
+  for (const b of c.blocks) for (const [k, n] of b.parts ?? []) { const s = short(k, c.title); acc.set(s, (acc.get(s) ?? 0) + n); }
   const out = [...acc.entries()].map(([title, count]) => ({ title, count }));
-  return out.length >= 2 && out.every(p => p.count >= 5) && !out.some(p => p.title.toLowerCase() === prefix.toLowerCase()) ? out : [];
+  return out.length >= 2 && out.every(p => p.count >= 5) ? out : [];
 }
+const COMMON = ["Lectura crítica", "Razonamiento cuantitativo", "Competencias blandas"];
+const isPsi = (t: string) => t.startsWith("Prueba psicotécnica");
 
-function subsOf(c: OutlineComponent): { subs: Sub[]; free: number } {
-  const cs = carpetasOf(c);
-  const free = c.blocks.filter(b => /Prueba gratis$/.test(b.label)).reduce((n, b) => n + b.count, 0);
-  if (cs) return { free, subs: cs.map(x => ({ title: x.title, count: x.count, blocks: x.blocks.length, parts: partsOf(x.blocks, x.title) })) };
-  const parts = partsOf(c.blocks, c.title);
-  if (parts.length) return { free, subs: parts.map(p => ({ title: p.title, count: p.count, blocks: 0, parts: [] })) };
-  return { free, subs: [{ title: c.title, count: c.count, blocks: c.blocks.length, parts: [] }] };
+function Node({ icon: Icon, title, count, tone, children }: { icon: LucideIcon; title: string; count: number; tone: string; children?: React.ReactNode }) {
+  return <div className={`sor-node tone-${tone}`}>
+    <div className="sor-node-top"><Icon aria-hidden="true" /><strong>{title}</strong><b>{count}</b></div>
+    {children}
+  </div>;
 }
+const Chips = ({ parts }: { parts: Part[] }) => <ul className="sor-chips">{parts.map(p => <li key={p.title}>{p.title} <b>{p.count}</b></li>)}</ul>;
+const Arrow = () => <ArrowRight className="sor-arrow" aria-hidden="true" />;
 
-const GROUPS: { key: string; title: string; pick: (c: OutlineComponent) => boolean }[] = [
-  { key: "comunes", title: "Componentes comunes", pick: c => c.group === "comunes" && c.id !== "psicotecnica" && c.id !== "cargo" },
-  { key: "pedagogicas", title: "Competencias pedagógicas y del cargo", pick: c => (c.group === "pedagogicas" || c.id === "cargo") && c.id !== "comportamentales" },
-  { key: "psico", title: "Prueba psicotécnica", pick: c => c.id === "psicotecnica" || c.id === "comportamentales" },
-  { key: "areas", title: "Pruebas por área disciplinar", pick: c => c.group === "areas" },
-];
-
-/**
- * Carpetas de la estructura de la prueba (Enadis, 21 dic 2026): cada carpeta se abre al tocarla y muestra
- * las competencias o subcarpetas que contiene, con su número de preguntas y de bloques.
- */
+/** Organizador gráfico de la práctica en EDUCALEX (Enadis, 21 dic 2026): resumido, una carpeta por componente. */
 export function StructureFolders({ profile }: { profile: SimulationProfile }) {
   const comps = outlineOf(profile);
-  const [open, setOpen] = useState<string | null>(null);
+  const areas = comps.filter(c => c.group === "areas" && carpetasOf(c));
+  const [sel, setSel] = useState<string | null>(null);
   if (comps.length === 0) return null;
-  return <div className="pst-block sfo" aria-labelledby="sfo-title">
-    <h3 id="sfo-title"><FolderTree aria-hidden="true" /> Qué contiene cada carpeta en EDUCALEX</h3>
-    <p className="sfo-hint">Toca una carpeta para ver sus competencias y el número de preguntas.</p>
-    {GROUPS.map(g => {
-      const list = comps.filter(g.pick);
-      if (list.length === 0) return null;
-      return <section key={g.key} className="sfo-group">
-        <h4>{g.title}</h4>
-        <ul className="sfo-grid">
-          {list.map(c => {
-            const { subs, free } = subsOf(c);
-            const total = subs.reduce((n, s) => n + s.count, 0);
-            const id = `${g.key}-${c.id}`, on = open === id, Icon = ICON[c.id] ?? Folder;
-            return <li key={c.id} className={`sfo-item${on ? " is-open" : ""}`}>
-              <button type="button" className="sfo-folder" aria-expanded={on} aria-controls={`sfo-${id}`} onClick={() => setOpen(on ? null : id)}>
-                {on ? <FolderOpen aria-hidden="true" /> : <Icon aria-hidden="true" />}
-                <span className="sfo-name"><strong>{c.title}</strong><small>{total} preguntas{free > 0 ? ` + ${free} gratis` : ""}{subs.length > 1 ? ` · ${subs.length} carpetas` : ""}</small></span>
-                <ChevronDown className="sfo-chev" aria-hidden="true" />
-              </button>
-              {on && <div id={`sfo-${id}`} className="sfo-panel">
-                <table>
-                  <thead><tr><th scope="col">{subs.length > 1 ? "Carpeta o competencia" : "Contenido"}</th><th scope="col">Preguntas</th></tr></thead>
-                  <tbody>
-                    {subs.map(s => <tr key={s.title}>
-                      <td><span className="sfo-sub">{s.title}</span>
-                        {s.parts.length > 0 && <ul className="sfo-parts">{s.parts.map(p => <li key={p.title}>{p.title} <b>{p.count}</b></li>)}</ul>}
-                        {s.blocks > 1 && <small className="sfo-blocks">{s.blocks} bloques</small>}</td>
-                      <td>{s.count}</td>
-                    </tr>)}
-                    {free > 0 && <tr className="is-free"><td>Prueba gratis (abierta)</td><td>{free}</td></tr>}
-                    <tr className="is-total"><th scope="row">Total</th><td>{total + free}</td></tr>
-                  </tbody>
-                </table>
-                {c.what && subs.length > 1 && <p className="sfo-what">{c.what}</p>}
-              </div>}
-            </li>;
-          })}
-        </ul>
-      </section>;
-    })}
-    <small>Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>
+
+  if (profile === "ingreso-docente" && areas.length) {
+    const ref = carpetasOf(areas[0]!)!;
+    const common = ref.filter(c => COMMON.includes(c.title));
+    const psi = ref.find(c => isPsi(c.title));
+    const bl = common.find(c => c.title === "Competencias blandas");
+    const blandas = bl ? partsOf(bl, true) : [];
+    const nCommon = common.reduce((n, c) => n + c.count, 0), nPsi = psi?.count ?? 0;
+    const free = 10, total = areas[0]!.count;
+    const nSpec = total - free - nCommon - nPsi;
+    const cur = areas.find(a => a.id === sel);
+    const spec = cur ? carpetasOf(cur)!.filter(c => !COMMON.includes(c.title) && !isPsi(c.title)).map(c => ({ title: c.title, count: c.count })) : [];
+    return <div className="pst-block sor" aria-labelledby="sor-title">
+      <h3 id="sor-title"><Layers aria-hidden="true" /> Así está organizada cada carpeta de área</h3>
+      <p className="sor-lead">Cada una de las <strong>{areas.length} áreas</strong> tiene <strong>{total} preguntas</strong>, con la misma estructura:</p>
+      <div className="sor-flow">
+        <Node icon={Gift} title="Prueba gratis" count={free} tone="a" />
+        <Arrow />
+        <Node icon={BookOpen} title="Componentes comunes" count={nCommon} tone="b">
+          <Chips parts={common.map(c => ({ title: c.title, count: c.count }))} />
+          {blandas.length > 0 && <small>Blandas: {blandas.map(p => `${p.title} ${p.count}`).join(" · ")}</small>}
+        </Node>
+        <Arrow />
+        <Node icon={GraduationCap} title="Saberes específicos del área" count={nSpec} tone="c">
+          <small>Conocimientos disciplinares y competencias pedagógicas (planeación, desarrollo y seguimiento de la práctica).</small>
+        </Node>
+        <Arrow />
+        <Node icon={Brain} title="Prueba psicotécnica" count={nPsi} tone="d" />
+      </div>
+      <p className="sor-sub">Toca un área para ver sus saberes específicos:</p>
+      <ul className="sor-areas">{areas.map(a => { const I = ICON[a.id] ?? Folder, on = a.id === sel;
+        return <li key={a.id}><button type="button" aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setSel(on ? null : a.id)}><I aria-hidden="true" />{a.title}</button></li>; })}</ul>
+      {cur && <div className="sor-detail" aria-live="polite"><strong>{cur.title} · saberes específicos ({spec.reduce((n, p) => n + p.count, 0)} preguntas)</strong><Chips parts={spec} /></div>}
+      <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>
+    </div>;
+  }
+
+  const main = comps.filter(c => c.group !== "areas");
+  const tones = ["b", "c", "e", "d"];
+  return <div className="pst-block sor" aria-labelledby="sor-title">
+    <h3 id="sor-title"><Layers aria-hidden="true" /> Así está organizada tu práctica en EDUCALEX</h3>
+    <p className="sor-lead"><strong>{main.reduce((n, c) => n + c.count, 0)} preguntas</strong> en {main.length} carpetas:</p>
+    <div className="sor-flow">
+      {main.map((c, i) => { const P = partsOf(c); const I = isPsi(c.title) ? Brain : c.id === "blandas" ? Users : c.id === "cargo" ? School : c.id === "practica" ? PenLine : BookOpen;
+        return <Fragment key={c.id}>{i > 0 && <Arrow />}<Node icon={I} title={c.title.replace(/^Prueba psicotécnica: competencias comportamentales$/, "Prueba psicotécnica")} count={c.count} tone={tones[i % 4]!}>{P.length > 0 && <Chips parts={P} />}</Node></Fragment>; })}
+    </div>
+    {comps.some(c => c.group === "areas") && <p className="sor-sub">Además, práctica por área: {comps.filter(c => c.group === "areas").map(a => `${a.title} (${a.count})`).join(", ")}.</p>}
+    <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>
   </div>;
 }

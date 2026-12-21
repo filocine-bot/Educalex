@@ -3160,31 +3160,26 @@ html.ps-open .cookie-banner{display:none!important}
 .pingr-pick select{width:100%;max-width:100%}
 .pingr-card li span{min-width:0;overflow-wrap:anywhere}
 
-/* Estructura de la prueba: carpetas que se abren (21 dic 2026) */
-.sfo-hint{margin:0 0 .6rem;font-size:.9rem;color:#4b5565}
-.sfo-group{margin-bottom:.8rem}
-.sfo-group h4{font:700 .9rem Poppins,sans-serif;color:#102B50;margin:.2rem 0 .4rem}
-.sfo-grid{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.sfo-item.is-open{grid-column:1/-1}
-.sfo-folder{width:100%;display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:12px;border:1px solid #d6e0ee;background:#fff;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.sfo-folder:hover,.sfo-folder:focus-visible{border-color:#1F4E79;box-shadow:0 2px 8px rgba(16,43,80,.12)}
-.sfo-folder>svg:first-child{width:1.4rem;height:1.4rem;color:#d9a400;flex:none}
-.sfo-name{display:flex;flex-direction:column;flex:1;min-width:0}
-.sfo-name strong{font-size:.92rem;color:#102B50}
-.sfo-name small{font-size:.8rem;color:#4b5565}
-.sfo-chev{width:1rem;height:1rem;color:#6b7280;transition:transform .15s;flex:none}
-.is-open .sfo-chev{transform:rotate(180deg)}
-.is-open .sfo-folder{border-color:#1F4E79;background:#eef3fa}
-.sfo-panel{margin-top:.4rem;padding:.6rem;border-radius:12px;background:#fff;border:1px solid #d6e0ee}
-.sfo-panel table{width:100%;border-collapse:collapse;font-size:.9rem}
-.sfo-panel th,.sfo-panel td{padding:.4rem .6rem;border-bottom:1px solid #e3e9f2;text-align:left;vertical-align:top}
-.sfo-panel thead th{background:#102B50;color:#fff;font-weight:700}
-.sfo-panel td:last-child,.sfo-panel th:last-child{text-align:right;font-weight:700;white-space:nowrap}
-.sfo-panel .is-free td{color:#4b5565;font-style:italic}
-.sfo-panel .is-total th,.sfo-panel .is-total td{background:#fff3c4;font-weight:800;color:#102B50}
-.sfo-sub{font-weight:600;color:#102B50}
-.sfo-parts{list-style:none;margin:.25rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.3rem}
-.sfo-parts li{font-size:.78rem;background:#eef3fa;border-radius:999px;padding:.1rem .55rem;color:#1F4E79}
-.sfo-parts b{color:#102B50}
-.sfo-blocks{display:block;font-size:.75rem;color:#6b7280;margin-top:.15rem}
-.sfo-what{margin:.5rem 0 0;font-size:.85rem;color:#4b5565}
+/* Estructura de la prueba: organizador gráfico (21 dic 2026) */
+.sor-lead{margin:0 0 .6rem;font-size:.92rem;color:#334155}
+.sor-flow{display:flex;align-items:stretch;gap:.4rem;flex-wrap:nowrap}
+.sor-node{flex:1 1 0;min-width:0;border-radius:12px;background:#fff;border:1px solid #d6e0ee;border-top:4px solid var(--t);padding:.55rem .6rem;display:flex;flex-direction:column;gap:.35rem}
+.sor-node.tone-a{--t:#d9a400}.sor-node.tone-b{--t:#1F4E79}.sor-node.tone-c{--t:#2e8b57}.sor-node.tone-d{--t:#7b4bb7}.sor-node.tone-e{--t:#c2410c}
+.sor-node-top{display:flex;align-items:center;gap:.35rem}
+.sor-node-top svg{width:1.1rem;height:1.1rem;color:var(--t);flex:none}
+.sor-node-top strong{flex:1;font-size:.86rem;line-height:1.2;color:#102B50}
+.sor-node-top b{font:800 1.05rem Poppins,sans-serif;color:var(--t)}
+.sor-node small{font-size:.76rem;color:#4b5565;line-height:1.3}
+.sor-arrow{align-self:center;width:1rem;height:1rem;color:#94a3b8;flex:none}
+.sor-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem}
+.sor-chips li{font-size:.74rem;background:#eef3fa;border-radius:999px;padding:.1rem .5rem;color:#1F4E79}
+.sor-chips b{color:#102B50}
+.sor-sub{margin:.8rem 0 .4rem;font-size:.88rem;font-weight:600;color:#102B50}
+.sor-areas{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+.sor-areas button{display:flex;align-items:center;gap:.3rem;font-size:.8rem;border:1px solid #d6e0ee;background:#fff;border-radius:999px;padding:.25rem .65rem;color:#102B50;cursor:pointer}
+.sor-areas button svg{width:.9rem;height:.9rem;color:#d9a400}
+.sor-areas button.is-on{background:#102B50;color:#fff;border-color:#102B50}
+.sor-detail{margin-top:.5rem;padding:.6rem;border-radius:12px;background:#fff;border:1px solid #2e8b57;display:grid;gap:.4rem}
+.sor-detail strong{font-size:.86rem;color:#102B50}
+.sor-note{display:block;margin-top:.6rem;font-size:.76rem;color:#6b7280}
+@media (max-width:720px){.sor-flow{flex-direction:column}.sor-arrow{transform:rotate(90deg)}}
