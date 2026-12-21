@@ -86,7 +86,13 @@ export function StructureFolders({ profile, compra = false }: { profile: Simulat
       {main.map((c, i) => { const P = partsOf(c); const I = isPsi(c.title) ? Brain : c.id === "blandas" ? Users : c.id === "cargo" ? School : c.id === "practica" ? PenLine : BookOpen;
         return <Fragment key={c.id}>{i > 0 && <Arrow />}<Node icon={I} title={c.title.replace(/^Prueba psicotécnica: competencias comportamentales$/, "Prueba psicotécnica")} count={c.count} tone={tones[i % 4]!}>{P.length > 0 && <Chips parts={P} />}</Node></Fragment>; })}
     </div>
-    {comps.some(c => c.group === "areas") && <p className="sor-sub">Además, práctica por área: {comps.filter(c => c.group === "areas").map(a => `${a.title} (${a.count})`).join(", ")}.</p>}
+    {areas.length > 0 && <>
+      <p className="sor-sub">Pruebas por área: {areas.length} áreas con las mismas preguntas de ingreso docente{(() => { const con = areas.filter(x => carpetasOf(x)!.some(c => c.title === "Prueba pedagógica de ascenso")).map(x => x.title); return con.length ? `; ${con.join(", ")} suman además la carpeta «Prueba pedagógica de ascenso»` : ""; })()}. Toca un área para ver sus carpetas:</p>
+      <ul className="sor-areas">{areas.map(a => { const I = ICON[a.id] ?? Folder, on = a.id === sel;
+        return <li key={a.id}><button type="button" aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setSel(on ? null : a.id)}><I aria-hidden="true" />{a.title}</button></li>; })}</ul>
+      {(() => { const cur = areas.find(a => a.id === sel); if (!cur) return null; const cs = carpetasOf(cur)!;
+        return <div className="sor-detail" aria-live="polite"><strong>{cur.title} · {cur.count} preguntas</strong><Chips parts={cs.map(c => ({ title: c.title, count: c.count }))} /></div>; })()}
+    </>}
     {!compra && <small className="sor-note">Es la organización de la práctica en EDUCALEX, no la distribución oficial de la CNSC.</small>}
   </div>;
 }

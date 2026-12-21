@@ -1,6 +1,6 @@
 import { ASCENSO_PRACTICA_ORDEN } from "@/lib/bank-v3/ascenso-practica-2026";
 import { describe, expect, it } from "vitest";
-import { examComponents, blocksOf } from "@/lib/exam-components";
+import { examComponents, blocksOf, ASCENSO_AREAS_PROPIAS } from "@/lib/exam-components";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
 
 describe("ascenso y reubicación: preguntas del 27 nov. 2026", () => {
@@ -42,8 +42,21 @@ describe("ascenso y reubicación: preguntas del 27 nov. 2026", () => {
   });
 });
 
+describe("ascenso y reubicación: áreas trasladadas de ingreso (21 dic 2026)", () => {
+  it("tiene las 15 áreas de ingreso, cada una con sus 410 preguntas y, al final, las propias de ascenso", () => {
+    const asc = examComponents("ascenso-reubicacion").filter(c => c.group === "areas");
+    const ing = examComponents("ingreso-docente").filter(c => c.group === "areas");
+    expect(asc.map(a => a.id)).toEqual(ing.map(a => a.id));
+    for (const a of asc) {
+      const i = ing.find(x => x.id === a.id)!, own = ASCENSO_AREAS_PROPIAS.find(x => x.id === a.id);
+      expect(a.questions.slice(0, i.questions.length).map(q => q.id)).toEqual(i.questions.map(q => q.id));
+      expect(a.questions.length).toBe(i.questions.length + (own?.questions.length ?? 0));
+    }
+  });
+});
+
 describe.each(["matematicas", "lengua", "naturales", "ingles", "sociales"])("ascenso y reubicación: casos de %s", id => {
-  const area = examComponents("ascenso-reubicacion").find(c => c.group === "areas" && c.id === id)!;
+  const area = ASCENSO_AREAS_PROPIAS.find(c => c.id === id)!;
   it("20 casos en 2 bloques, 5 claves por letra y regla de longitud", () => {
     expect(area.questions).toHaveLength(20);
     expect(blocksOf(area).map(b => b.questions.length)).toEqual([10, 10]);

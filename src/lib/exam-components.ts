@@ -198,4 +198,15 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
 };/** Orden original de cada área (las pruebas de contenido lo usan); en el sitio se muestran por carpetas. */
 export const AREA_TESTS_BASE_INGRESO: ExamComponent[] = AREA_TESTS["ingreso-docente"];
 AREA_TESTS["ingreso-docente"] = AREA_TESTS["ingreso-docente"].map(conCarpetas);
+// Ascenso (Enadis, 21 dic 2026): las 15 áreas de ingreso completas (410 cada una) más, al final, la carpeta
+// «Prueba pedagógica de ascenso» con las preguntas propias de ascenso por los 4 criterios (Res. MEN 018987 de 2025, art. 10).
+export const ASCENSO_AREAS_PROPIAS: ExamComponent[] = AREA_TESTS["ascenso-reubicacion"];
+const ASCENSO_PROPIAS = new Map(ASCENSO_AREAS_PROPIAS.map(a => [a.id, a] as const));
+AREA_TESTS["ascenso-reubicacion"] = AREA_TESTS["ingreso-docente"].map(a => {
+  const own = ASCENSO_PROPIAS.get(a.id);
+  if (!own || !a.blockSizes) return { ...a };
+  const sizes: number[] = [];
+  for (let n = own.questions.length; n > 0; n -= 10) sizes.push(Math.min(10, n));
+  return { ...a, questions: [...a.questions, ...own.questions], blockNames: [...(a.blockNames ?? []), ...sizes.map((_, j) => `Prueba pedagógica de ascenso · bloque ${j + 1}`)], blockSizes: [...a.blockSizes, ...sizes] };
+});
 
