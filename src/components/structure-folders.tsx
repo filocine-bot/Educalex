@@ -64,7 +64,7 @@ export function StructureFolders({ profile }: { profile: SimulationProfile }) {
             return <li key={c.id} className={`sfo-item${on ? " is-open" : ""}`}>
               <button type="button" className="sfo-folder" aria-expanded={on} aria-controls={`sfo-${id}`} onClick={() => setOpen(on ? null : id)}>
                 {on ? <FolderOpen aria-hidden="true" /> : <Icon aria-hidden="true" />}
-                <span className="sfo-name"><strong>{c.title}</strong><small>{total} preguntas{subs.length > 1 ? ` · ${subs.length} carpetas` : ""}</small></span>
+                <span className="sfo-name"><strong>{c.title}</strong><small>{total} preguntas{free > 0 ? ` + ${free} gratis` : ""}{subs.length > 1 ? ` · ${subs.length} carpetas` : ""}</small></span>
                 <ChevronDown className="sfo-chev" aria-hidden="true" />
               </button>
               {on && <div id={`sfo-${id}`} className="sfo-panel">
