@@ -3259,3 +3259,42 @@ html.ps-open .cookie-banner{display:none!important}
 @media (max-width:760px){.dinf-body,.dinf-foot{grid-template-columns:1fr}.dinf-applies{border-left:0;border-top:1px dashed #b7dcc6}}
 @media print{.dinf{box-shadow:none}.dinf-head,.dinf-band,.dinf-n,.dinf-ic,.dinf-gchips li{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .dinf-cards li>div{display:grid;gap:.1rem}
+
+/* Infografía compacta en celular (21 dic 2026): pestañas, tarjetas más cortas y detalles plegables */
+.dinf-tabs{display:none}
+.dinf-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .45rem}
+.dinf-row .dinf-art{margin:0}
+.dinf-cards li{grid-template-columns:auto 1fr;align-items:start}
+.dinf-ic{grid-row:auto}
+.dinf-group{background:#f4f7fb;border-radius:10px;padding:.45rem .6rem}
+.dinf-group summary{cursor:pointer;font:800 .84rem Poppins,sans-serif;color:#102B50;list-style:revert}
+.dinf-group summary small{font:600 .72rem Inter,sans-serif;color:#6b7280}
+.dinf-group[open] summary{margin-bottom:.4rem}
+.dinf-more>summary{cursor:pointer;padding:.55rem 1.1rem;background:#f4f7fb;border-top:1px solid #e3e9f2;font:700 .84rem Inter,sans-serif;color:#1F4E79}
+@media (max-width:760px){
+  .dinf-head{padding:.8rem .9rem;gap:.25rem}
+  .dinf-head::after{width:70px;height:70px}
+  .dinf-head p{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .dinf-chips em:nth-child(3){display:none}
+  .dinf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.6rem .7rem 0;position:sticky;top:0;z-index:2;background:#fff}
+  .dinf-tabs button{display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.5rem;border-radius:10px;border:1px solid #d6e0ee;background:#f4f7fb;font:700 .84rem Poppins,sans-serif;color:#102B50}
+  .dinf-tabs button svg{width:1rem;height:1rem}
+  .dinf-tabs button.is-on{background:#1F4E79;color:#fff;border-color:#1F4E79}
+  .dinf.show-a .dinf-tabs button.is-on{background:#1f7a4d;border-color:#1f7a4d}
+  .dinf.show-c .dinf-applies,.dinf.show-a .dinf-contains{display:none}
+  .dinf-band{display:none}
+  .dinf-col{padding:.6rem .7rem;gap:.45rem}
+  .dinf-applies{border-top:0}
+  .dinf-cards{gap:.35rem}
+  .dinf-cards li{padding:.45rem .55rem;gap:.1rem .5rem;border-left-width:4px}
+  .dinf-ic{width:1.6rem;height:1.6rem}.dinf-ic svg{width:.85rem;height:.85rem}
+  .dinf-cards strong{font-size:.84rem}.dinf-cards span{font-size:.8rem;line-height:1.35}
+  .dinf-art{font-size:.64rem}
+  .dinf-route li{padding-bottom:.45rem;gap:.45rem}
+  .dinf-n{width:1.6rem;height:1.6rem;font-size:.78rem}
+  .dinf-route li:not(:last-child)::before{left:.75rem;top:1.7rem}
+  .dinf-route div{padding:.4rem .55rem}
+  .dinf-route strong{font-size:.84rem}.dinf-route span{font-size:.8rem;line-height:1.35}
+  .dinf-exam{padding:.45rem .6rem}.dinf-exam ul{font-size:.8rem}
+}
+@media print{.dinf-tabs{display:none!important}.dinf .dinf-contains,.dinf .dinf-applies{display:grid!important}.dinf-band{display:flex!important}.dinf-more>summary{display:none}}
