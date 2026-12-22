@@ -242,7 +242,7 @@ export const docSummary: Record<string, DocSummary> = {
     queEs: "Los nuevos lineamientos curriculares del MEN para la formación integral, de la educación inicial a la media.",
     paraQue: "Orientan el currículo hacia el desarrollo pleno del ser humano, con evaluación formativa y continua.",
     recuerda: "No crean asignaturas, no eliminan áreas ni reemplazan el PEI de cada colegio.",
-    fuente: "MEN, lineamientos curriculares (2026)",
+    fuente: "MEN, lineamientos curriculares, segunda versión (junio de 2026)",
   },
   "lineamientos-ciudadana-socioemocional": {
     queEs: "El referente del MEN que une la formación ciudadana y el desarrollo socioemocional.",

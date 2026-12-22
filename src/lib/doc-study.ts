@@ -68,6 +68,27 @@ export const docStudy: Record<string, DocStudy> = {
     ],
     fuente: "Ley 1620 de 2013 · Función Pública (Gestor Normativo)",
   },
+  "lineamientos-formacion-integral": {
+    lema: "MEN · Segunda versión · Junio de 2026 · Preescolar, básica y media",
+    articulos: [
+      { art: "pp. 33–34", tema: "Formación integral", dice: "Proceso centrado en el estudiante como sujeto activo de derechos, que se desarrolla durante toda la vida.", icon: "target" },
+      { art: "pp. 35–36", tema: "Ejes relacionales", dice: "La relación consigo mismo/a, con otras personas, con la vida y el entorno, y con el mundo y las tecnologías.", icon: "family" },
+      { art: "pp. 37–39", tema: "Elementos articuladores", dice: "Integración curricular, flexibilización (incluido el DUA) y ética del cuidado.", icon: "inclusion" },
+      { art: "pp. 40–45", tema: "Perspectivas étnicas", dice: "Visiones de los pueblos indígenas, afrodescendientes, palenqueros, raizales y Rrom.", icon: "doc" },
+      { art: "p. 48", tema: "Nueve dimensiones del ser", dice: "Ambiental, ciudadana y política, cognitiva, comunicativa y creativa, corporal, cultural, ética, histórica y de memoria, y socioemocional.", icon: "levels" },
+      { art: "pp. 74–81", tema: "Evaluación para el aprendizaje", dice: "Continua, dialógica y situada: autoevaluación, coevaluación, evidencias y retroalimentación.", icon: "eval" },
+      { art: "pp. 83–85", tema: "Principios curriculares", dice: "Coherencia, transversalidad, flexibilidad y armonización.", icon: "pei" },
+      { art: "pp. 97–98", tema: "Niveles de apropiación", dice: "Compromiso educativo, autogestión, liderazgo distribuido y cultura escolar.", icon: "council" },
+    ],
+    momentos: [
+      { cuando: "Comprender al estudiante desde el territorio", que: "Leer el territorio y reconocer a los estudiantes como sujetos de derechos, con su diversidad.", arts: "p. 102" },
+      { cuando: "Definir un problema social relevante", que: "Elegir un problema del contexto que los estudiantes puedan interpretar críticamente.", arts: "p. 103" },
+      { cuando: "Planear", que: "Articular las gestiones y formular preguntas problematizadoras, con planeación flexible.", arts: "p. 104" },
+      { cuando: "Actuar", que: "El docente media, participan familias y comunidad, y la evaluación retroalimenta.", arts: "pp. 105–106" },
+    ],
+    fuente: "MEN, Lineamientos curriculares para la formación integral (segunda versión, junio de 2026)",
+    modo: "como",
+  },
 };
 
 /** Momentos «¿Cuándo se aplica?» para normas cuya infografía usa las ideas clave verificadas de su ficha (22 dic 2026). */
@@ -109,10 +130,10 @@ const docMoments: Record<string, StudyMoment[]> = {
     { cuando: "Después del resultado", que: "Se concerta un plan de desarrollo personal y profesional.", arts: "Decreto 3782 de 2007; Guía 31, seguimiento" },
   ],
   "educacion-integral": [
-    { cuando: "Al planear el PEI", que: "La formación integral se asume como propósito central de la educación.", arts: "Lineamientos MEN, secc. 2.1" },
+    { cuando: "Al planear el PEI", que: "La formación integral se incorpora al PEI como compromiso de la institución.", arts: "Lineamientos MEN (2026), pp. 95 y 97" },
     { cuando: "En la jornada escolar", que: "Centros de interés en artes, cultura, deporte y ciencia.", arts: "MEN, Formación Integral" },
     { cuando: "En el aula", que: "Educación CRESE: ciudadana, reconciliación, antirracista, socioemocional y cambio climático.", arts: "MEN, Formación Integral" },
-    { cuando: "Durante el año", que: "Evaluación formativa y continua que acompaña el aprendizaje.", arts: "Lineamientos MEN, secc. 2.7" },
+    { cuando: "Durante el año", que: "Evaluación formativa y continua que acompaña el aprendizaje.", arts: "Lineamientos MEN (2026), pp. 74–81" },
   ],
   "dua": [
     { cuando: "Al planear la clase", que: "Se diseña desde el inicio para que todos accedan, anticipando barreras.", arts: "Decreto 1421 de 2017, definiciones" },
@@ -149,7 +170,7 @@ const artLabel = (src: string) => src.replace(/^art\b(?!\.)/i, "Art.");
 
 /** Infografía de estudio de una norma: la curada si existe; si no, armada con las ideas clave y pasos ya verificados de su ficha. */
 export function studyFor(doc: LibraryDoc): DocStudy | null {
-  const curated = docStudy[doc.id]; if (curated) return { modo: "cuando", ...curated };
+  const curated = docStudy[doc.id]; if (curated) return { ...curated, modo: curated.modo ?? "cuando" };
   const key = keyPointsFor(doc.id); const steps = applyFor(doc.id);
   if (!key || !steps) return null;
   const sub = doc.nombreOficial.split("—")[1]?.trim();
