@@ -91,9 +91,10 @@ export function studyFor(doc: LibraryDoc): DocStudy | null {
   const key = keyPointsFor(doc.id); const steps = applyFor(doc.id);
   if (!key || !steps) return null;
   const sub = doc.nombreOficial.split("—")[1]?.trim();
-  const lema = [sub ? sub.charAt(0).toUpperCase() + sub.slice(1) : null, doc.anio && !sub?.includes(String(doc.anio)) ? String(doc.anio) : null].filter(Boolean).join(" · ") || doc.nombreOficial;
+  const lema = [sub ? sub.charAt(0).toUpperCase() + sub.slice(1) : null, doc.anio && !sub?.includes(String(doc.anio)) ? String(doc.anio) : null].filter(Boolean).join(" · ");
+  const lemaFinal = sub ? lema : doc.nombreOficial;
   return {
-    modo: "como", lema,
+    modo: "como", lema: lemaFinal,
     articulos: key.points.map((p, i, all) => ({ art: artLabel(/^ídem$/i.test(p.source.trim()) && i > 0 ? all[i - 1]!.source : p.source), tema: p.label, dice: p.text, icon: iconFor(p.label, p.text) })),
     momentos: steps.map(st => ({ cuando: st.name, que: st.text, arts: st.source })),
     fuente: `${doc.title} · ${doc.entidad}`,
