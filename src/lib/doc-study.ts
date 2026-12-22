@@ -5,7 +5,7 @@
 export type StudyIcon = "doc" | "family" | "target" | "levels" | "areas" | "pei" | "rules" | "council" | "eval" | "inclusion" | "shield" | "route";
 export type StudyArticle = { art: string; tema: string; dice: string; icon: StudyIcon };
 export type StudyMoment = { cuando: string; que: string; arts: string };
-export type DocStudy = { lema: string; articulos: StudyArticle[]; momentos: StudyMoment[]; fuente: string };
+export type DocStudy = { lema: string; articulos: StudyArticle[]; momentos: StudyMoment[]; fuente: string; /** «cuando»: momentos del año; «como»: pasos de aplicación. */ modo?: "cuando" | "como" };
 
 export const docStudy: Record<string, DocStudy> = {
   "ley-115-1994": {
@@ -69,3 +69,33 @@ export const docStudy: Record<string, DocStudy> = {
     fuente: "Ley 1620 de 2013 · Función Pública (Gestor Normativo)",
   },
 };
+
+import type { LibraryDoc } from "@/lib/educalex-sitemap";
+import { keyPointsFor } from "@/lib/doc-key-points";
+import { applyFor } from "@/lib/doc-apply";
+
+const ICON_RULES: [RegExp, StudyIcon][] = [
+  [/comit|consejo|gobierno|rector|directiv/i, "council"], [/famil|padres|acudient|comunidad/i, "family"],
+  [/evalua|prueba|puntaje|valoraci|seguimiento|informe/i, "eval"], [/manual|convivencia|disciplin|falta|sanci/i, "rules"],
+  [/ruta|etapa|proceso|paso|ciclo|fase/i, "route"], [/derecho|protec|acoso|interés superior|garant|riesgo/i, "shield"],
+  [/inclus|discapac|ajuste|DUA|apoyo|étni|rural|socioemoc/i, "inclusion"], [/PEI|currícul|plan|proyecto|mejoramiento/i, "pei"],
+  [/fin|objet|meta|propósito|visión/i, "target"], [/nivel|escalaf|grado|ascenso|reubicaci|carrera/i, "levels"],
+  [/área|competenc|aprendiz|lectura|STEAM/i, "areas"],
+];
+const iconFor = (label: string, text: string): StudyIcon => ICON_RULES.find(([r]) => r.test(label))?.[1] ?? ICON_RULES.find(([r]) => r.test(text))?.[1] ?? "doc";
+const artLabel = (src: string) => src.replace(/^art\b(?!\.)/i, "Art.");
+
+/** Infografía de estudio de una norma: la curada si existe; si no, armada con las ideas clave y pasos ya verificados de su ficha. */
+export function studyFor(doc: LibraryDoc): DocStudy | null {
+  const curated = docStudy[doc.id]; if (curated) return { modo: "cuando", ...curated };
+  const key = keyPointsFor(doc.id); const steps = applyFor(doc.id);
+  if (!key || !steps) return null;
+  const sub = doc.nombreOficial.split("—")[1]?.trim();
+  const lema = [sub ? sub.charAt(0).toUpperCase() + sub.slice(1) : null, doc.anio && !sub?.includes(String(doc.anio)) ? String(doc.anio) : null].filter(Boolean).join(" · ") || doc.nombreOficial;
+  return {
+    modo: "como", lema,
+    articulos: key.points.map((p, i, all) => ({ art: artLabel(/^ídem$/i.test(p.source.trim()) && i > 0 ? all[i - 1]!.source : p.source), tema: p.label, dice: p.text, icon: iconFor(p.label, p.text) })),
+    momentos: steps.map(st => ({ cuando: st.name, que: st.text, arts: st.source })),
+    fuente: `${doc.title} · ${doc.entidad}`,
+  };
+}

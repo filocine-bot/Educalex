@@ -7,7 +7,7 @@ import { getLibraryDoc } from '@/lib/educalex-sitemap';
 import { pageHead } from '@/lib/educalex-content';
 import { librarySource, libraryStudyNotes } from '@/lib/library-view';
 import { docSummary } from '@/lib/doc-summary';
-import { docStudy } from '@/lib/doc-study';
+import { studyFor } from '@/lib/doc-study';
 import { DocStudyInfographic } from '@/components/doc-study-infographic';
 
 export const Route = createFileRoute('/biblioteca/ficha/$id')({
@@ -23,6 +23,7 @@ function Ficha() {
   const source = librarySource(doc);
   const notes = libraryStudyNotes(doc);
   const summary = docSummary[doc.id];
+  const study = studyFor(doc);
   useEffect(() => { if (!imprimir) return undefined; const t = setTimeout(() => window.print(), 600); return () => clearTimeout(t); }, [imprimir]);
   return <section className="section site-container ficha-page">
     <div className="ficha-actions no-print">
@@ -42,7 +43,7 @@ function Ficha() {
       </dl>
       <p className="ficha-30-source">Fuente: {summary.fuente}</p>
     </section>}
-    {docStudy[doc.id] ? <DocStudyInfographic doc={doc} study={docStudy[doc.id]!} /> : <DocInfographic doc={doc} />}
+    {study ? <DocStudyInfographic doc={doc} study={study} /> : <DocInfographic doc={doc} />}
     <section className="ficha-body">
       <h2>Ficha de estudio</h2>
       <dl className="library-metadata"><dt>Tipo</dt><dd>{doc.tipo}</dd><dt>Entidad</dt><dd>{doc.entidad}</dd><dt>Año</dt><dd>{doc.anio ?? 'Por verificar'}</dd><dt>Tema</dt><dd>{doc.categoria}</dd>{source && <><dt>Fuente oficial</dt><dd>{source.url}</dd></>}</dl>

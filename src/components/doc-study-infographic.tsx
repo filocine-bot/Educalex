@@ -22,10 +22,10 @@ export function DocStudyInfographic({ doc, study }: { doc: LibraryDoc; study: Do
         <span className="dstudy-icon"><Icon aria-hidden="true" /></span>
         <div><p className="dstudy-pill"><b>{a.art}</b> | {a.tema}</p><p className="dstudy-text">{a.dice}</p></div>
       </li>; })}</ul>
-    <section className="dstudy-when" aria-label="Cuándo se aplica en la escuela">
-      <h3><CalendarDays aria-hidden="true" /> ¿Cuándo se aplica en la escuela?</h3>
+    {(() => { const t = study.modo === "como" ? "¿Cómo se aplica en la institución?" : "¿Cuándo se aplica en la escuela?"; return <section className="dstudy-when" aria-label={t}>
+      <h3><CalendarDays aria-hidden="true" /> {t}</h3>
       <ol>{study.momentos.map((m, i) => <li key={m.cuando}><span className="dstudy-n">{i + 1}</span><div><strong>{m.cuando}</strong><p>{m.que}</p><small>{m.arts}</small></div></li>)}</ol>
-    </section>
+    </section>; })()}
     <footer className="dstudy-foot">
       <p><b>Fuente:</b> {study.fuente}</p>
       <p className="dstudy-web"><Globe aria-hidden="true" /> www.educalex.co</p>
