@@ -70,6 +70,40 @@ export const docStudy: Record<string, DocStudy> = {
   },
 };
 
+/** Momentos «¿Cuándo se aplica?» para normas cuya infografía usa las ideas clave verificadas de su ficha (22 dic 2026). */
+const docMoments: Record<string, StudyMoment[]> = {
+  "decreto-1290-2009": [
+    { cuando: "Inicio del año", que: "Estudiantes y familias conocen el SIEE: criterios, informes y cómo reclamar.", arts: "Arts. 4, 8 y 12 a 15" },
+    { cuando: "Primer período", que: "Promoción anticipada para quien demuestre un desempeño superior.", arts: "Art. 7" },
+    { cuando: "Durante el año", que: "Informes periódicos y apoyo a los estudiantes con dificultades.", arts: "Arts. 3 y 4" },
+    { cuando: "Cierre del año", que: "Promoción según el SIEE; al no promovido se le garantiza el cupo.", arts: "Arts. 6 y 7" },
+  ],
+  "decreto-1860-1994": [
+    { cuando: "Primeros 30 días de clases", que: "Se elige al personero entre los estudiantes del último grado.", arts: "Art. 28" },
+    { cuando: "Inicio del año", que: "Se conforman el consejo directivo y el consejo de estudiantes, por períodos anuales.", arts: "Arts. 20, 21 y 29" },
+    { cuando: "Cada mes", que: "Sesiona el consejo directivo, presidido por el rector.", arts: "Art. 21" },
+    { cuando: "Al actualizar el PEI", que: "El consejo directivo lo adopta, previa consulta al consejo académico.", arts: "Arts. 14 y 15" },
+  ],
+  "decreto-1965-2013": [
+    { cuando: "Todo el año", que: "El comité escolar de convivencia sesiona al menos cada dos meses.", arts: "Arts. 23 a 25" },
+    { cuando: "Situación tipo I", que: "Conflicto sin daño al cuerpo ni a la salud: mediación, con estudiantes mediadores.", arts: "Arts. 40 y 42" },
+    { cuando: "Situación tipo II", que: "Acoso, ciberacoso o daño sin incapacidad: atención, familias, comité y reporte.", arts: "Arts. 40 y 43" },
+    { cuando: "Situación tipo III", que: "Presunto delito: atención, familias y aviso inmediato a la Policía.", arts: "Arts. 40 y 44" },
+  ],
+  "decreto-1278-2002": [
+    { cuando: "Al ingresar", que: "Período de prueba hasta terminar el año escolar, si se laboraron al menos cuatro meses; se aprueba con 60 %.", arts: "Arts. 12 y 31" },
+    { cuando: "Cada año", que: "Evaluación anual de desempeño del docente o directivo.", arts: "Arts. 27 y 32" },
+    { cuando: "Para ascender", que: "Evaluación de competencias, voluntaria y al menos cada seis años.", arts: "Art. 35" },
+    { cuando: "Al aprobar", que: "Ascenso o reubicación con más del 80 %, en orden de puntaje y según presupuesto.", arts: "Art. 36" },
+  ],
+  "ley-715-2001": [
+    { cuando: "Cada semestre", que: "El rector publica docentes, horarios y carga académica, e informa al consejo directivo.", arts: "Art. 10, nums. 10.15 y 10.17" },
+    { cuando: "Durante el año", que: "El rector administra el Fondo de Servicios Educativos según su reglamentación.", arts: "Art. 10, num. 10.16" },
+    { cuando: "Al planear", que: "El rector dirige el PEI con la comunidad y formula planes de mejoramiento.", arts: "Art. 10" },
+    { cuando: "En la evaluación del rector", que: "Si no la aprueba dos años seguidos, deja el cargo directivo y regresa a la docencia.", arts: "Art. 10, par. 1" },
+  ],
+};
+
 import type { LibraryDoc } from "@/lib/educalex-sitemap";
 import { keyPointsFor } from "@/lib/doc-key-points";
 import { applyFor } from "@/lib/doc-apply";
@@ -94,9 +128,9 @@ export function studyFor(doc: LibraryDoc): DocStudy | null {
   const lema = [sub ? sub.charAt(0).toUpperCase() + sub.slice(1) : null, doc.anio && !sub?.includes(String(doc.anio)) ? String(doc.anio) : null].filter(Boolean).join(" · ");
   const lemaFinal = sub ? lema : doc.nombreOficial;
   return {
-    modo: "como", lema: lemaFinal,
+    modo: docMoments[doc.id] ? "cuando" : "como", lema: lemaFinal,
     articulos: key.points.map((p, i, all) => ({ art: artLabel(/^ídem$/i.test(p.source.trim()) && i > 0 ? all[i - 1]!.source : p.source), tema: p.label, dice: p.text, icon: iconFor(p.label, p.text) })),
-    momentos: steps.map(st => ({ cuando: st.name, que: st.text, arts: st.source })),
+    momentos: docMoments[doc.id] ?? steps.map(st => ({ cuando: st.name, que: st.text, arts: st.source })),
     fuente: `${doc.title} · ${doc.entidad}`,
   };
 }
