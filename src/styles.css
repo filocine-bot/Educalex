@@ -3298,3 +3298,5 @@ html.ps-open .cookie-banner{display:none!important}
   .dinf-exam{padding:.45rem .6rem}.dinf-exam ul{font-size:.8rem}
 }
 @media print{.dinf-tabs{display:none!important}.dinf .dinf-contains,.dinf .dinf-applies{display:grid!important}.dinf-band{display:flex!important}.dinf-more>summary{display:none}}
+/* Carpeta Director rural en el perfil de rector (21 dic 2026) */
+.pinfo-card.tone-director-rural{border-top-color:#1f7a4d}.pinfo-mini-list li.tone-director-rural{border-left-color:#1f7a4d}

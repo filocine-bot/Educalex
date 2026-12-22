@@ -15,7 +15,7 @@ describe.each([
   ["coordinador", COORD_DISTRIBUCION, COORD_COMPORTAMENTALES, /^coo-/],
 ] as const)("%s: banco de 400 preguntas", (profile, DIST, COMPORT, idRe) => {
   const comps = examComponents(profile);
-  const own = comps.filter(c => c.group !== "areas");
+  const own = comps.filter(c => c.group !== "areas" && c.id !== "director-rural");
   const all = own.flatMap(c => c.questions);
   it("cuatro componentes con sus carpetas y bloques", () => {
     expect(own.map(c => c.id)).toEqual(["generales", "blandas", "cargo", "comportamentales"]);

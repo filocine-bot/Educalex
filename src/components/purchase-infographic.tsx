@@ -3,14 +3,14 @@
 // la prueba gratis, el simulacro con tiempo, el valor y la forma de pago. No cambia el cobro:
 // el botón es el mismo ProfilePayButton de siempre (mismo producto, misma referencia y misma firma).
 import type { ReactNode } from "react";
-import { BookOpen, Clock3, CreditCard, Gift, HeartHandshake, Landmark, Mail, School, ShieldCheck, Smartphone, Users } from "lucide-react";
+import { BookOpen, Clock3, CreditCard, Gift, HeartHandshake, Landmark, Mail, School, ShieldCheck, Smartphone, Trees, Users } from "lucide-react";
 import { carpetasOf, outlineOf, type OutlineComponent } from "@/lib/public-bank-data";
 import { getProduct } from "@/lib/payments";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { SimulationProfile } from "@/lib/simulation-types";
 
 export const INFOGRAPHIC_PROFILES: SimulationProfile[] = ["rector", "coordinador"];
-const ICON: Record<string, typeof BookOpen> = { generales: BookOpen, blandas: Users, cargo: School, comportamentales: HeartHandshake };
+const ICON: Record<string, typeof BookOpen> = { generales: BookOpen, blandas: Users, cargo: School, comportamentales: HeartHandshake, "director-rural": Trees };
 const cop = (n: number) => `$ ${n.toLocaleString("es-CO")}`;
 
 export function PurchaseInfographic({ profile, pay, compact = false }: { profile: SimulationProfile; pay?: ReactNode; compact?: boolean }) {
