@@ -22,3 +22,14 @@ describe("simulacro con tiempo por área (21 dic 2026)", () => {
     expect(timedBankForVersion("ingreso-docente", "area:nada").questions).toHaveLength(40);
   });
 });
+
+describe("simulacro de Director rural (rector)", () => {
+  it("40 preguntas: 20 generales (4 LC, 4 RC, 6 blandas, 6 psicotécnica) y 20 del cargo", () => {
+    const plan = simulacroPlan("rector", "director-rural")!;
+    const sum = (f: (x: { title: string; count: number; general: boolean }) => boolean) => plan.filter(f).reduce((n, x) => n + x.count, 0);
+    expect(sum(() => true)).toBe(40);
+    expect(sum(x => x.general)).toBe(20);
+    expect(sum(x => x.title.startsWith("Gestión"))).toBe(20);
+    expect(areaTimedBank("rector", "director-rural")!.questions).toHaveLength(40);
+  });
+});

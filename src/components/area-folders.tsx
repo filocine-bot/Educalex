@@ -50,3 +50,30 @@ export function AreaFolders({ areas, renderCarpeta, kind = "area" }: { areas: Ou
     </div>
   </div>;
 }
+
+const KEY_CARGO = "educalex-cargo-elegido";
+/**
+ * Rector (Enadis, 21 dic 2026): dos carpetas generales, una por cargo: Rector y Director rural.
+ * Al elegir una se abre su contenido; la elección se recuerda.
+ */
+export function CargoFolders({ cargos }: { cargos: { id: string; title: string; count: number; carpetas: number; content: ReactNode }[] }) {
+  const [sel, setSel] = useState(cargos[0]?.id ?? "");
+  useEffect(() => {
+    try { const v = localStorage.getItem(KEY_CARGO); if (v && cargos.some(c => c.id === v)) setSel(v); } catch { /* sin almacenamiento */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const choose = (id: string) => { setSel(id); try { localStorage.setItem(KEY_CARGO, id); } catch { /* sin almacenamiento */ } };
+  const cur = cargos.find(c => c.id === sel) ?? cargos[0];
+  return <div className="area-folders cargo-folders">
+    <p className="area-folders-hint">Elige el cargo al que te presentas: cada carpeta tiene su propia preparación.</p>
+    <div className="area-folder-grid" role="list">
+      {cargos.map(c => { const on = c.id === cur?.id; const Icon = c.id === "director-rural" ? School : Users;
+        return <button key={c.id} type="button" role="listitem" className={`area-folder${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => choose(c.id)}>
+          <span className="area-folder-tab" aria-hidden="true" />
+          <span className="area-folder-head">{on ? <FolderOpen aria-hidden="true" /> : <Icon aria-hidden="true" />}<strong>{c.title}</strong></span>
+          <small>{c.count} preguntas · {c.carpetas} {c.carpetas === 1 ? "carpeta" : "carpetas"}</small>
+        </button>; })}
+    </div>
+    {cur && <div className="area-folder-panel cargo-panel">{cur.content}</div>}
+  </div>;
+}

@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
-import { AreaFolders } from "@/components/area-folders";
+import { AreaFolders, CargoFolders } from "@/components/area-folders";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
@@ -182,7 +182,18 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
   return <section className="comp-locks" aria-labelledby="comp-locks-title">
     <h2 id="comp-locks-title">{owned ? "Tu preparación completa" : "Pasa al siguiente nivel: competencias que se evaluarán"}</h2>
     <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
-    {groups.map(g => <div key={g.label}>
+    {profile === "rector" ? (() => {
+      const dr = comps.find(c => c.id === "director-rural"); const drc = dr ? carpetasOf(dr) ?? [] : [];
+      const own = comps.filter(c => c.group !== "areas");
+      return <CargoFolders cargos={[
+        { id: "rector", title: "Rector", count: own.reduce((n, c) => n + c.count, 0), carpetas: own.reduce((n, c) => n + (carpetasOf(c)?.length ?? 1), 0), content: <>    {groups.filter(g => g.label !== areaGroupLabel(profile)).map(g => <div key={g.label}>
+      <h3 className="exam-group">{g.label}</h3>
+      <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
+      <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />
+    </div>)}</> },
+        ...(dr ? [{ id: "director-rural", title: "Director rural", count: drc.reduce((n, c) => n + c.count, 0), carpetas: drc.length, content: <><h4 className="exam-group">Carpetas de Director rural · {drc.reduce((n, c) => n + c.count, 0)} preguntas</h4><div className="exam-grid">{drc.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, "areas"); })}</div></> }] : []),
+      ]} />;
+    })() : groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
       <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
       <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />

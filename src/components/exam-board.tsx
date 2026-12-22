@@ -14,7 +14,7 @@ import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type O
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
-import { AreaFolders } from "@/components/area-folders";
+import { AreaFolders, CargoFolders } from "@/components/area-folders";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import { INFOGRAPHIC_PROFILES, PurchaseInfographic } from "@/components/purchase-infographic";
@@ -96,15 +96,28 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
         <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
       </div>
       {!unlocked && (INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
+      {profile === "rector" ? <CargoFolders cargos={[
+        { id: "rector", title: "Rector", count: comps.filter(c => c.group !== "areas").reduce((n, c) => n + c.count, 0), carpetas: comps.filter(c => c.group !== "areas").reduce((n, c) => n + (carpetasOf(c)?.length ?? 1), 0), content: <>
       {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
       {comps.some(c => c.group === "comunes" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "comunes" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
       <AreaFolders kind="componente" areas={comps.filter(c => c.group === "comunes")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} />
       {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
       {comps.some(c => c.group === "pedagogicas" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
       <AreaFolders kind="componente" areas={comps.filter(c => c.group === "pedagogicas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
-      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3>{profile !== "rector" && <p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>}
+      </> },
+        ...comps.filter(c => c.id === "director-rural").map(d => ({ id: d.id, title: d.title, count: (carpetasOf(d) ?? []).reduce((n, c) => n + c.count, 0), carpetas: carpetasOf(d)?.length ?? 1, content: <>{(() => { const dr = comps.find(c => c.id === "director-rural"); const drc = dr ? carpetasOf(dr) ?? [] : [];
+        return dr ? <><h4 className="exam-group">Carpetas de Director rural · {drc.reduce((n, c) => n + c.count, 0)} preguntas</h4><div className="exam-grid">{drc.map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></> : null; })()}</> })),
+      ]} /> : <>
+      {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
+      {comps.some(c => c.group === "comunes" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "comunes" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
+      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "comunes")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} />
+      {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
+      {comps.some(c => c.group === "pedagogicas" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
+      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "pedagogicas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
+      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3>{<p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>}
       <div className="exam-grid">{comps.filter(c => c.group === "areas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
       <AreaFolders areas={comps.filter(c => c.group === "areas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
+      </>}
       <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">

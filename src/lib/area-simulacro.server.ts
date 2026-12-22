@@ -25,20 +25,27 @@ function carpetas(profile: SimulationProfile, areaId: string): { title: string; 
   return { title: a.title, list };
 }
 const spaced = (qs: PracticeQuestion[], n: number) => Array.from({ length: Math.min(n, qs.length) }, (_, k) => qs[Math.floor((k + 0.5) * qs.length / n)]!);
-const isGeneral = (t: string) => SIMULACRO_GENERALES.some(([g]) => t.startsWith(g));
+/** Grupo general de una carpeta, por su título o por la competencia de sus preguntas (Director rural divide blandas y psicotécnica en varias carpetas). */
+const generalOf = (x: Carpeta) => SIMULACRO_GENERALES.find(([g]) => x.title.startsWith(g) || (x.qs[0]?.competency ?? "").startsWith(g));
+/** Reparte n proporcionalmente a los tamaños (resto mayor). */
+function distribute(n: number, sizes: number[]): number[] {
+  const tot = sizes.reduce((a, b) => a + b, 0); const raw = sizes.map(z => n * z / tot);
+  const base = raw.map(Math.floor); let left = n - base.reduce((a, b) => a + b, 0);
+  raw.map((r, k) => [r - Math.floor(r), k] as const).sort((x, y) => y[0] - x[0]).forEach(([, k]) => { if (left > 0) { base[k]!++; left--; } });
+  return base;
+}
 
 /** Cuántas preguntas aporta cada carpeta al simulacro (resto mayor para los saberes específicos). */
 export function simulacroPlan(profile: SimulationProfile, areaId: string): { title: string; count: number; general: boolean }[] | null {
   const c = carpetas(profile, areaId); if (!c) return null;
-  const spec = c.list.filter(x => !isGeneral(x.title));
-  const tot = spec.reduce((t, x) => t + x.qs.length, 0);
-  const raw = spec.map(x => SIMULACRO_ESPECIFICOS * x.qs.length / tot);
-  const base = raw.map(Math.floor); let left = SIMULACRO_ESPECIFICOS - base.reduce((a, b) => a + b, 0);
-  raw.map((r, k) => [r - Math.floor(r), k] as const).sort((x, y) => y[0] - x[0]).forEach(([, k]) => { if (left > 0) { base[k]!++; left--; } });
-  return c.list.map(x => {
-    const g = SIMULACRO_GENERALES.find(([t]) => x.title.startsWith(t));
-    return { title: x.title, count: g ? g[1] : base[spec.indexOf(x)]!, general: !!g };
-  });
+  const counts = new Map<Carpeta, number>();
+  const spec = c.list.filter(x => !generalOf(x));
+  distribute(SIMULACRO_ESPECIFICOS, spec.map(x => x.qs.length)).forEach((n, k) => counts.set(spec[k]!, n));
+  for (const [g, n] of SIMULACRO_GENERALES) {
+    const grp = c.list.filter(x => generalOf(x)?.[0] === g);
+    if (grp.length) distribute(n, grp.map(x => x.qs.length)).forEach((m, k) => counts.set(grp[k]!, m));
+  }
+  return c.list.map(x => ({ title: x.title, count: counts.get(x) ?? 0, general: !!generalOf(x) }));
 }
 
 export function areaTimedBank(profile: SimulationProfile, areaId: string): PracticeBank | null {
