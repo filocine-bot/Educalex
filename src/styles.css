@@ -3309,3 +3309,54 @@ html.ps-open .cookie-banner{display:none!important}
 .practice-area-mix th{color:#1f4e79;white-space:nowrap}
 .practice-area-mix td:last-child{text-align:right;color:#102b50;font-size:1.05rem}
 @media (max-width:560px){.practice-area-mix th{white-space:normal}}
+
+/* «En 30 segundos» en las fichas de la biblioteca (22 dic 2026) */
+.ficha-30 { margin: 1rem 0 1.25rem; padding: 1rem 1.1rem; border-radius: 16px; background: linear-gradient(135deg, #fffbea 0%, #ffffff 70%); border: 1px solid #f3dc8a; box-shadow: 0 6px 18px rgba(16,43,80,.08); }
+.ficha-30 h2 { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: 1.25rem; color: var(--brand-blue); }
+.ficha-30 h2 svg { width: 1.2em; height: 1.2em; color: #b78600; }
+.ficha-30-who { margin: .15rem 0 .75rem; font-size: .85rem; color: #5b6478; }
+.ficha-30 dl { display: grid; gap: .6rem; margin: 0; }
+.ficha-30 dl > div { background: #fff; border: 1px solid #e6e9f0; border-radius: 12px; padding: .65rem .8rem; }
+.ficha-30 dl > div.is-key { background: var(--brand-blue); border-color: var(--brand-blue); }
+.ficha-30 dt { display: flex; align-items: center; gap: .4rem; font-weight: 700; font-size: .9rem; color: var(--brand-blue); }
+.ficha-30 dt svg { width: 1.05em; height: 1.05em; }
+.ficha-30 dd { margin: .2rem 0 0; font-size: 1rem; line-height: 1.45; color: #1d2433; }
+.ficha-30 .is-key dt { color: var(--gold); } .ficha-30 .is-key dd { color: #fff; }
+.ficha-30-source { margin: .6rem 0 0; font-size: .8rem; color: #5b6478; }
+@media (min-width: 760px) { .ficha-30 dl { grid-template-columns: repeat(3, 1fr); } }
+@media print { .ficha-30 { box-shadow: none; break-inside: avoid; } .ficha-30 .is-key dd { color: #102B50; } .ficha-30 dl > div.is-key { background: #fff8dc; border-color: #f3dc8a; } .ficha-30 .is-key dt { color: #102B50; } }
+
+/* Infografía de estudio, estilo de la muestra de Enadis (22 dic 2026) */
+.dstudy { margin: 1rem 0 1.5rem; border-radius: 20px; overflow: hidden; background: #fffaf0; border: 1px solid #f1e3bf; box-shadow: 0 10px 28px rgba(16,43,80,.12); }
+.dstudy-head { text-align: center; padding: 1.1rem 1rem 1.2rem; background: radial-gradient(circle at 50% -40%, #fff3c4 0%, #ffffff 60%), #fff; border-bottom: 4px solid var(--gold); }
+.dstudy-brand { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: 900; font-size: 1.35rem; letter-spacing: .02em; color: var(--brand-blue); }
+.dstudy-brand svg { width: 1.4em; height: 1.4em; color: #f2b400; }
+.dstudy-brand span { color: #e0a800; }
+.dstudy-slogan { margin: 0 0 .7rem; font-size: .82rem; font-weight: 600; color: var(--brand-blue); }
+.dstudy-title { display: inline-block; margin: 0; padding: .35rem 1.1rem; border-radius: 14px; background: var(--brand-blue); color: #fff; font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: 1.1; box-shadow: 0 4px 0 #0a1c36; }
+.dstudy-lema { display: inline-block; margin: .6rem 0 0; padding: .3rem .9rem; border-radius: 999px; background: #127c87; color: #fff; font-size: .85rem; font-weight: 700; }
+.dstudy-grid { display: grid; gap: .65rem; margin: 0; padding: 1rem; list-style: none; }
+.dstudy-grid li { display: flex; gap: .7rem; align-items: stretch; padding: .6rem; border-radius: 16px; background: #fff3dc; }
+.dstudy-icon { flex: 0 0 auto; width: 3.6rem; display: grid; place-items: center; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2px #f3dfae; }
+.dstudy-icon svg { width: 2rem; height: 2rem; }
+.dstudy-pill { margin: 0 0 .3rem; padding: .3rem .7rem; border-radius: 10px 999px 999px 10px; color: #fff; font-size: .92rem; font-weight: 700; line-height: 1.25; }
+.dstudy-pill b { font-weight: 900; }
+.dstudy-text { margin: 0; padding: 0 .2rem; font-size: .95rem; line-height: 1.4; color: #14213d; font-weight: 500; }
+.dstudy-grid .tone-navy .dstudy-pill { background: var(--brand-blue); } .dstudy-grid .tone-navy .dstudy-icon svg { color: #2b5fb8; }
+.dstudy-grid .tone-teal .dstudy-pill { background: #127c87; } .dstudy-grid .tone-teal .dstudy-icon svg { color: #c77a00; }
+.dstudy-when { margin: 0 1rem 1rem; padding: .9rem; border-radius: 18px; background: var(--gold); }
+.dstudy-when h3 { display: flex; align-items: center; gap: .45rem; margin: 0 0 .7rem; font-size: 1.1rem; font-weight: 900; color: var(--brand-blue); }
+.dstudy-when h3 svg { width: 1.2em; height: 1.2em; }
+.dstudy-when ol { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.dstudy-when li { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem .65rem; border-radius: 12px; background: #fff; }
+.dstudy-n { flex: 0 0 auto; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: var(--brand-blue); color: var(--gold); font-weight: 900; }
+.dstudy-when strong { display: block; color: var(--brand-blue); font-size: .98rem; }
+.dstudy-when p { margin: .05rem 0 .15rem; font-size: .92rem; line-height: 1.4; color: #14213d; }
+.dstudy-when small { font-size: .76rem; font-weight: 700; color: #127c87; }
+.dstudy-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .75rem 1rem; background: var(--brand-blue); color: #fff; font-size: .8rem; }
+.dstudy-foot p { margin: 0; }
+.dstudy-web { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .8rem; border-radius: 999px; background: var(--gold); color: var(--brand-blue); font-weight: 900; font-size: .9rem; }
+.dstudy-web svg { width: 1.1em; height: 1.1em; }
+.dstudy-cap { padding: .5rem 1rem .7rem; font-size: .72rem; color: #5b6478; background: #fff; }
+@media (min-width: 760px) { .dstudy-grid { grid-template-columns: 1fr 1fr; } .dstudy-when ol { grid-template-columns: repeat(4, 1fr); } .dstudy-when li { flex-direction: column; } }
+@media print { .dstudy { box-shadow: none; } .dstudy-grid li, .dstudy-when li { break-inside: avoid; } .dstudy-head, .dstudy-grid li, .dstudy-when, .dstudy-foot, .dstudy-pill, .dstudy-title, .dstudy-lema { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
