@@ -16,7 +16,7 @@ export function PurchaseIngresoSummary() {
     <ul className="pingr-kpis">
       <li><FolderOpen aria-hidden="true" /><b>{areas.length}</b><span>áreas incluidas, de {perArea} preguntas cada una</span></li>
       <li><BookOpen aria-hidden="true" /><b>{nGeneral}</b><span>preguntas de práctica general</span></li>
-      <li><Clock3 aria-hidden="true" /><b>40</b><span>preguntas en el simulacro con tiempo</span></li>
+      <li><Clock3 aria-hidden="true" /><b>40</b><span>preguntas en el simulacro con tiempo de tu área: 20 de competencias generales y 20 de saberes específicos</span></li>
     </ul>
     <StructureFolders profile="ingreso-docente" compra />
     <div className="pingr-general"><p className="pingr-h"><BookOpen aria-hidden="true" /> Práctica general ({nGeneral})</p>

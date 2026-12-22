@@ -3300,3 +3300,12 @@ html.ps-open .cookie-banner{display:none!important}
 @media print{.dinf-tabs{display:none!important}.dinf .dinf-contains,.dinf .dinf-applies{display:grid!important}.dinf-band{display:flex!important}.dinf-more>summary{display:none}}
 /* Carpeta Director rural en el perfil de rector (21 dic 2026) */
 .pinfo-card.tone-director-rural{border-top-color:#1f7a4d}.pinfo-mini-list li.tone-director-rural{border-left-color:#1f7a4d}
+
+/* Simulacro por área (21 dic 2026) */
+.practice-area{display:grid;gap:.6rem;margin:.4rem 0}
+.practice-area-mix{width:100%;border-collapse:collapse;font-size:.92rem;background:#f4f7fb;border-radius:.6rem;overflow:hidden}
+.practice-area-mix caption{text-align:left;font-weight:700;color:#102b50;padding:.2rem 0 .4rem}
+.practice-area-mix th,.practice-area-mix td{padding:.5rem .6rem;border-top:1px solid #dbe4ef;text-align:left;vertical-align:top}
+.practice-area-mix th{color:#1f4e79;white-space:nowrap}
+.practice-area-mix td:last-child{text-align:right;color:#102b50;font-size:1.05rem}
+@media (max-width:560px){.practice-area-mix th{white-space:normal}}
