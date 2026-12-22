@@ -48,4 +48,24 @@ export const docStudy: Record<string, DocStudy> = {
     ],
     fuente: "Decreto 1421 de 2017 · Función Pública (Gestor Normativo)",
   },
+  "ley-1620-2013": {
+    lema: "Sistema Nacional de Convivencia Escolar · Colombia · 15 de marzo de 2013",
+    articulos: [
+      { art: "Art. 2", tema: "Acoso y ciberacoso", dice: "Agresión intencional y repetida, con desigualdad de poder; el ciberacoso usa internet, redes o celulares.", icon: "shield" },
+      { art: "Art. 12", tema: "Comité escolar", dice: "Lo preside el rector; lo integran personero, orientador, coordinador (si lo hay), presidentes de padres y estudiantes y un docente.", icon: "council" },
+      { art: "Art. 13", tema: "Funciones del comité", dice: "Resuelve conflictos, promueve la convivencia, convoca conciliación y activa la ruta en los casos que lo requieren.", icon: "rules" },
+      { art: "Arts. 17 y 18", tema: "Institución y rector", dice: "Revisar cada año el PEI, el manual y el SIEE, y liderar el comité y los protocolos de la ruta.", icon: "pei" },
+      { art: "Art. 19", tema: "Docentes", dice: "Identificar, reportar y hacer seguimiento a los casos de acoso y violencia, según el manual y la ruta.", icon: "eval" },
+      { art: "Art. 21", tema: "Manual de convivencia", dice: "Incluye la ruta, sus protocolos, derechos, deberes y debido proceso; se construye con la comunidad.", icon: "doc" },
+      { art: "Art. 22", tema: "Familias", dice: "Participar en la convivencia y en la revisión del manual, acompañar a sus hijos y conocer la ruta.", icon: "family" },
+      { art: "Arts. 29 a 31", tema: "Ruta de Atención Integral", dice: "Cuatro componentes: promoción, prevención, atención y seguimiento, con protocolos para cada caso.", icon: "route" },
+    ],
+    momentos: [
+      { cuando: "Inicio del año", que: "Se conforma el comité escolar de convivencia y se socializa el manual.", arts: "Arts. 12 y 21" },
+      { cuando: "Todo el año", que: "Promoción y prevención: clima escolar, competencias ciudadanas y formación.", arts: "Arts. 17 y 30" },
+      { cuando: "Ante un caso", que: "Se identifica, se reporta al comité y se activa el protocolo de atención.", arts: "Arts. 19 y 31" },
+      { cuando: "Cada año", que: "Revisión del PEI, el manual y el sistema de evaluación; seguimiento a los casos.", arts: "Arts. 17, 18 y 30" },
+    ],
+    fuente: "Ley 1620 de 2013 · Función Pública (Gestor Normativo)",
+  },
 };
