@@ -10,7 +10,7 @@ import * as COORD400 from "@/lib/bank-v3/coordinador-100-2026";
 import { complementos2026 } from "@/lib/bank-v3/complementos-2026";
 import { coordinadorPropias2026 } from "@/lib/bank-v3/coordinador-propias-2026";
 import { ascensoNuevas2026 } from "@/lib/bank-v3/ascenso-nuevas-2026";
-import { directorRural2026, DIRECTOR_RURAL_BLOQUES, DIRECTOR_RURAL_TAMANOS } from "@/lib/bank-v3/director-rural-2026";
+import { directorRural2026, directorRuralGratis, DIRECTOR_RURAL_BLOQUES, DIRECTOR_RURAL_TAMANOS } from "@/lib/bank-v3/director-rural-2026";
 import { MATEMATICAS410_BLOQUES, MATEMATICAS410_TAMANOS, ingresoMatematicas410 } from "@/lib/bank-v3/areas/ingreso-matematicas-410";
 import { ingresoBlandas2026, ingresoPsicotecnica2026 } from "@/lib/bank-v3/ingreso-comun-2026";
 import { socialesComunCuantitativo, socialesComunLectura, socialesComunPsicotecnica } from "@/lib/bank-v3/areas/ingreso-sociales-130";
@@ -161,9 +161,7 @@ export function examComponents(profile: SimulationProfile): ExamComponent[] {
     { generales: COORD400.COORD_GENERALES_BLOQUES, blandas: COORD400.COORD_BLANDAS_BLOQUES, cargo: COORD400.COORD_CARGO_BLOQUES, psico: COORD400.COORD_PSICO_BLOQUES },
     "Cuatro carpetas de 30 preguntas: gestión directiva, académica, comunitaria y convivencia, y administrativa y talento humano.", "funciones del coordinador (Resolución MEN 3842 de 2022)");
 
-  // Director rural (Enadis, 21 dic 2026): carpeta propia dentro del perfil de rector, 40 preguntas en 4 bloques de 10.
-  const directorRural: ExamComponent = { id: "director-rural", group: "comunes", title: "Director rural", what: "Carpeta del cargo de director rural, con la estructura de la prueba (CNSC): componentes generales, competencias blandas, conocimientos del cargo en las cuatro gestiones y psicotécnica, en centros educativos rurales de preescolar y básica primaria.", questions: directorRural2026, blockNames: DIRECTOR_RURAL_BLOQUES, blockSizes: DIRECTOR_RURAL_TAMANOS, basis: "aptitudes y competencias básicas y psicotécnica del cargo de director rural (CNSC, Anexo Técnico 2026, numerales 2.1 y 2.2; Decreto Ley 1278 de 2002, art. 6; Ley 715 de 2001, art. 10)" };
-  if (profile === "rector") return [...rector100, directorRural, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
+  if (profile === "rector") return [...rector100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
   if (profile === "coordinador") return [...coord100, ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
   return [...(profile === "ascenso-reubicacion" ? [] : comunes), ...propio[profile], ...AREA_TESTS[profile]].filter(c => c.questions.length > 0);
 }
@@ -197,7 +195,8 @@ export const AREA_TESTS: Record<SimulationProfile, ExamComponent[]> = {
     { id: "educacion-fisica", group: "areas", title: "Educación física", what: "Disciplinar: competencias motriz, expresiva corporal y axiológica corporal, actividad física y salud, y juego y deporte educativo. Pedagógico: planeación, didáctica, evaluación, inclusión (PIAR) y convivencia escolar.", questions: byLevel(ascensoEducacionFisica), basis: "competencias pedagógicas para evaluar, formar y enseñar (Anexo Técnico CNSC 2026, numeral 2.1), Lineamientos curriculares (MEN, 2000), Orientaciones pedagógicas (MEN, Documento 15, 2010) y Orientaciones curriculares de Educación Física, Recreación y Deportes (MEN, 2022), y formato de ítems de la guía de orientación CNSC de 2022" },
   ],
   coordinador: [],
-  rector: [],
+  // Director rural (Enadis, 21 dic 2026): carpeta de 410 dentro del perfil de rector, como las demás carpetas: 10 gratis + 400.
+  rector: [{ id: "director-rural", group: "areas", title: "Director rural", what: "Carpeta del cargo de director rural (410 preguntas: 10 gratis y 400 con la preparación), con la estructura de la prueba (CNSC): componentes generales, competencias blandas, conocimientos del cargo en las cuatro gestiones y psicotécnica, en centros educativos rurales de preescolar y básica primaria.", questions: directorRural2026, blockNames: DIRECTOR_RURAL_BLOQUES, blockSizes: DIRECTOR_RURAL_TAMANOS, free: directorRuralGratis, basis: "aptitudes y competencias básicas y psicotécnica del cargo de director rural (CNSC, Anexo Técnico 2026, numerales 2.1 y 2.2; Decreto Ley 1278 de 2002, art. 6; Ley 715 de 2001, art. 10)" }],
 };/** Orden original de cada área (las pruebas de contenido lo usan); en el sitio se muestran por carpetas. */
 export const AREA_TESTS_BASE_INGRESO: ExamComponent[] = AREA_TESTS["ingreso-docente"];
 AREA_TESTS["ingreso-docente"] = AREA_TESTS["ingreso-docente"].map(conCarpetas);

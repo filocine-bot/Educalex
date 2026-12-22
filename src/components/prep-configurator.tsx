@@ -7,7 +7,7 @@ import { PracticeGame } from "@/components/practice-game";
 import { AreaFolders } from "@/components/area-folders";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
-import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
 import { areaOutlineOf, carpetasOf, outlineOf, publicBank } from "@/lib/public-bank-data";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
@@ -109,7 +109,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
-      {hasAreas && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> Pruebas por área</button>}
+      {hasAreas && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> {profile === "rector" ? "Director rural" : "Pruebas por área"}</button>}
     </div>
     <div role="tabpanel">
       {tab === "areas" ? <AreaTests profile={profile} /> : tab === "prueba"
@@ -171,7 +171,7 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
   const groups = [
     { label: labels.comunes, items: comps.filter(c => c.group === "comunes") },
     { label: labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
-    { label: AREA_GROUP_LABEL, items: comps.filter(c => c.group === "areas") },
+    { label: areaGroupLabel(profile), items: comps.filter(c => c.group === "areas") },
   ].filter(g => g.items.length > 0);
   const tile = (key: string, Icon: LucideIcon, title: string, sub: string, tone: string) => {
     const inner = <><Icon aria-hidden="true" /><strong>{title}</strong><small>{sub}</small>{!owned && <Lock className="exam-lock" aria-label="Se habilita con el pago" />}</>;
@@ -217,7 +217,7 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
-    <p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>
+    {profile === "rector" ? <p className="areas-included"><strong>Director rural:</strong> carpeta del cargo dentro de la preparación de rector, con 10 preguntas gratis y 400 más en la preparación completa.</p> : <p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>}
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
     </div>

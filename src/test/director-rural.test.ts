@@ -1,4 +1,4 @@
-// Director rural (21 dic 2026): carpeta de 40 preguntas dentro del perfil de rector, con la regla maestra DCE.
+// Director rural (21 dic 2026): carpeta de 410 preguntas (10 gratis + 400) dentro del perfil de rector, con la regla maestra DCE.
 import { describe, expect, it } from "vitest";
 import { blocksOf, examComponents } from "@/lib/exam-components";
 
@@ -6,13 +6,15 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("carpeta Director rural en el perfil de rector", () => {
   const c = examComponents("rector").find(x => x.id === "director-rural")!;
-  it("bloques de 10 a 13, cada uno de una sola competencia (se completa por tandas hasta 410)", () => {
+  it("410 preguntas: prueba gratis de 10 y bloques de 10 a 13, cada uno de una sola competencia", () => {
     expect(c).toBeDefined();
+    expect(c.questions).toHaveLength(410);
+    expect(c.free).toHaveLength(10);
     expect(new Set(c.questions.map(q => q.id)).size).toBe(c.questions.length);
     const bloques = blocksOf(c);
     expect(bloques.every(b => b.questions.length >= 10 && b.questions.length <= 13)).toBe(true);
     expect(bloques.reduce((n, b) => n + b.questions.length, 0)).toBe(c.questions.length);
-    for (const b of bloques) {
+    for (const b of bloques.slice(1)) {
       expect(new Set(b.questions.map(q => q.competency)).size, b.id).toBe(1);
       for (const k of [0, 1, 2, 3]) { const n = b.questions.filter(q => q.correct === k).length; expect(n, b.id).toBeGreaterThanOrEqual(1); expect(n, b.id).toBeLessThanOrEqual(4); }
       const lv = b.questions.map(q => q.level ?? 0);

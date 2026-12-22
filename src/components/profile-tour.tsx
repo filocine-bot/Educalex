@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { PageTour, openFold, type TourStep } from "@/components/page-tour";
-import { AREA_GROUP_LABEL, GROUP_LABEL } from "@/lib/exam-labels";
+import { GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
 import { areaOutlineOf, outlineOf } from "@/lib/public-bank-data";
 import { pages, type AcademicModule } from "@/lib/educalex-sitemap";
 import type { SimulationProfile } from "@/lib/simulation-bank";
@@ -30,10 +30,11 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
     const list = (items: { title: string; count: number }[]) => items.map(c => `${c.title} (${c.count})`).join(", ");
     const comunes = comps.filter(c => c.group === "comunes");
     const propio = comps.filter(c => c.group === "pedagogicas");
+    const areaTab = profile === "rector" ? "Director rural" : "Pruebas por área";
     const s: TourStep[] = [
       {
         title: `Bienvenida al perfil: ${NAME[profile]}`,
-        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong>, <strong>Estructura de la prueba</strong>{areas.length > 0 && <> y <strong>Pruebas por área</strong></>}. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
+        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong>, <strong>Estructura de la prueba</strong>{areas.length > 0 && <> y <strong>{areaTab}</strong></>}. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
         target: () => document.querySelector("#perfil-tabs"),
       },
       {
@@ -50,9 +51,9 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
       },
     ];
     if (areas.length > 0) s.push({
-      title: "Pruebas por área",
-      body: <p>Una pestaña por área: {areas.map(a => a.title).join(", ")}. El primer bloque de cada área es gratis.</p>,
-      before: tab("Pruebas por área"),
+      title: areaTab,
+      body: profile === "rector" ? <p>La carpeta del cargo de director rural: 10 preguntas gratis y 400 más con la preparación completa.</p> : <p>Una pestaña por área: {areas.map(a => a.title).join(", ")}. El primer bloque de cada área es gratis.</p>,
+      before: tab(areaTab),
       target: panel,
     });
     s.push({
@@ -60,7 +61,7 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
       body: <><p>El simulacro completo, organizado en bloques cortos de práctica (entre paréntesis, cuántas preguntas hay):</p><ul>
         {comunes.length > 0 && <li><strong>{labels.comunes}:</strong> {list(comunes)}.</li>}
         {propio.length > 0 && <li><strong>{labels.propio}:</strong> {list(propio)}.</li>}
-        {areas.length > 0 && <li><strong>{AREA_GROUP_LABEL}:</strong> {list(areas)}.</li>}
+        {areas.length > 0 && <li><strong>{areaGroupLabel(profile)}:</strong> {list(areas)}.</li>}
         <li><strong>Simulacro con tiempo:</strong> 40 preguntas cronometradas, estilo examen.</li></ul>
         <p>Se habilitan con el pago único del perfil.</p></>,
       before: tab("Prueba gratis"),

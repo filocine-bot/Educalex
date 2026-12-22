@@ -87,7 +87,7 @@ export function StructureFolders({ profile, compra = false }: { profile: Simulat
         return <Fragment key={c.id}>{i > 0 && <Arrow />}<Node icon={I} title={c.title.replace(/^Prueba psicotécnica: competencias comportamentales$/, "Prueba psicotécnica")} count={c.count} tone={tones[i % 4]!}>{P.length > 0 && <Chips parts={P} />}</Node></Fragment>; })}
     </div>
     {areas.length > 0 && <>
-      <p className="sor-sub">Pruebas por área: {areas.length} áreas con las mismas preguntas de ingreso docente{(() => { const con = areas.filter(x => carpetasOf(x)!.some(c => c.title === "Prueba pedagógica de ascenso")).map(x => x.title); return con.length ? `; ${con.join(", ")} suman además la carpeta «Prueba pedagógica de ascenso»` : ""; })()}. Toca un área para ver sus carpetas:</p>
+      {profile === "rector" ? <p className="sor-sub">Carpeta del cargo: Director rural, con la misma estructura (10 preguntas gratis y 400 con la preparación).</p> : <p className="sor-sub">Pruebas por área: {areas.length} áreas con las mismas preguntas de ingreso docente{(() => { const con = areas.filter(x => carpetasOf(x)!.some(c => c.title === "Prueba pedagógica de ascenso")).map(x => x.title); return con.length ? `; ${con.join(", ")} suman además la carpeta «Prueba pedagógica de ascenso»` : ""; })()}. Toca un área para ver sus carpetas:</p>}
       <ul className="sor-areas">{areas.map(a => { const I = ICON[a.id] ?? Folder, on = a.id === sel;
         return <li key={a.id}><button type="button" aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setSel(on ? null : a.id)}><I aria-hidden="true" />{a.title}</button></li>; })}</ul>
       {(() => { const cur = areas.find(a => a.id === sel); if (!cur) return null; const cs = carpetasOf(cur)!;

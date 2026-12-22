@@ -9,7 +9,7 @@ import { PracticeGame } from "@/components/practice-game";
 import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
-import { AREA_GROUP_LABEL, CASOS_SIMULADOS, GROUP_LABEL } from "@/lib/exam-labels";
+import { CASOS_SIMULADOS, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
 import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
@@ -102,7 +102,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
       {comps.some(c => c.group === "pedagogicas" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
       <AreaFolders kind="componente" areas={comps.filter(c => c.group === "pedagogicas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
-      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{AREA_GROUP_LABEL}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
+      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3>{profile !== "rector" && <p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>}
       <div className="exam-grid">{comps.filter(c => c.group === "areas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
       <AreaFolders areas={comps.filter(c => c.group === "areas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
       <EducatiaCard />
