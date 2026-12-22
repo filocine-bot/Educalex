@@ -6,17 +6,29 @@ import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescripti
 import { useServerFn } from "@tanstack/react-start";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 import { durationOptions, remainingSeconds, type PracticeResult } from "@/lib/scoring-rules";
-import { publicBank } from "@/lib/public-bank-data";
+import { publicBank, outlineOf } from "@/lib/public-bank-data";
 import { getTimedExam } from "@/lib/paid-questions.functions";
 import { usePracticeSession } from "@/components/practice-session";
 import { practiceProvenance } from "@/lib/competition-references";
 import { ResultDetail } from "@/components/practice-results";
 
+const AREA_KEY = "educalex-area-elegida";
+/** Área elegida en las carpetas (ingreso y ascenso). El simulacro con tiempo toma 40 del banco de esa área. */
+function useChosenArea(profile: SimulationProfile) {
+  const areas = outlineOf(profile).filter(c => c.group === "areas" && c.count >= 400);
+  const [area, setArea] = useState<string>("");
+  useEffect(() => { try { const v = localStorage.getItem(AREA_KEY); if (v && areas.some(a => a.id === v)) setArea(v); } catch { /* sin almacenamiento */ } // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
+  const choose = (id: string) => { setArea(id); try { localStorage.setItem(AREA_KEY, id); } catch { /* sin almacenamiento */ } };
+  return { areas, area, choose };
+}
+
 export function PracticeExam({ profile }: { profile: SimulationProfile }) {
+  const { areas, area, choose: chooseArea } = useChosenArea(profile);
   // Las 40 preguntas se piden al servidor al comenzar; aquí solo hay el título y el número de preguntas.
   const meta = publicBank.timed[profile]!;
   const fetchExam = useServerFn(getTimedExam);
-  const [bank, setBank] = useState<{ title: string; questions: PracticeQuestion[] }>({ title: meta.title, questions: [] });
+  const [bank, setBank] = useState<{ title: string; questions: PracticeQuestion[]; version?: string }>({ title: meta.title, questions: [] });
   const [loading, setLoading] = useState(false);
   const [loadErr, setLoadErr] = useState("");
   const { addResult } = usePracticeSession();
@@ -39,12 +51,12 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
     if (submitted.current) return;
     submitted.current = true;
     const finishedAt = timedOut && clock.deadline !== null ? clock.deadline : Date.now();
-    const delivery: PracticeResult = { profile, answers: [...latestAnswers.current], elapsedSeconds: Math.max(0, Math.floor((finishedAt - clock.started) / 1000)), timedOut };
+    const delivery: PracticeResult = { profile, answers: [...latestAnswers.current], elapsedSeconds: Math.max(0, Math.floor((finishedAt - clock.started) / 1000)), timedOut, ...(bank.version ? { version: bank.version } : {}) };
     addResult(delivery);
     setResult(delivery);
     setConfirm(false);
     setPhase("done");
-  }, [addResult, clock, profile]);
+  }, [addResult, clock, profile, bank.version]);
 
   useEffect(() => {
     if (phase !== "active" || clock.deadline === null) return;
@@ -78,7 +90,7 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
     let qs = bank.questions;
     if (!qs.length) {
       setLoading(true); setLoadErr("");
-      try { const r = await fetchExam({ data: { profile } }); setBank(r); qs = r.questions; }
+      try { const r = await fetchExam({ data: { profile, ...(area ? { area } : {}) } }); setBank({ title: r.title, questions: r.questions, ...(r.version ? { version: r.version } : {}) }); qs = r.questions; }
       catch (e) { setLoadErr((e as Error).message || "No se pudo abrir el simulacro. Revisa tu conexión e inténtalo de nuevo."); return; }
       finally { setLoading(false); }
     }
@@ -99,6 +111,9 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
   if (phase === "ready") return <section className="practice-setup" aria-label="Preparar práctica">
     <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{meta.title}: {meta.count} situaciones pedagógicas</h2><p className="sim-note">{CASOS_SIMULADOS}</p>
     <ul className="practice-instructions"><li>Una respuesta por pregunta, con opciones A–D. Cada acierto suma un punto, sin penalización por error.</li><li>Puedes cambiar tus respuestas y marcar preguntas para revisar antes de entregar.</li><li>La calificación y las explicaciones aparecen únicamente después de entregar. Al agotarse el tiempo se entregan las respuestas registradas.</li><li>No es una prueba oficial CNSC/ICFES ni reproduce su formato, requisitos o claves.</li><li>El intento en curso se pierde al salir de esta página; si ingresas, las entregas se guardan en tu cuenta. Sin cuenta, son temporales y se pierden al recargar.</li></ul>
+    {areas.length > 0 && <div className="practice-area"><label className="practice-duration">Tu área<select value={area} onChange={event => { chooseArea(event.target.value); setBank({ title: meta.title, questions: [] }); }}><option value="">Simulacro general (sin área)</option>{areas.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+      {area ? <table className="practice-area-mix"><caption>Así se reparten las 40 preguntas de tu área</caption><tbody><tr><th scope="row">Competencias generales</th><td>Lectura crítica 4 · Razonamiento cuantitativo 4 · Competencias blandas 6 · Psicotécnica 6</td><td><b>20</b></td></tr><tr><th scope="row">Saberes específicos</th><td>Disciplinares y pedagógicas de {areas.find(a => a.id === area)?.title}{profile === "ascenso-reubicacion" ? ", con la prueba pedagógica de ascenso" : ""}</td><td><b>20</b></td></tr></tbody></table>
+        : <p className="sim-note">Elige tu área para que el simulacro tome 40 preguntas de tu banco de 410: 20 de competencias generales y 20 de saberes específicos.</p>}</div>}
     <label className="practice-duration">Tiempo de práctica<select value={minutes} onChange={event => setMinutes(Number(event.target.value))}>{durationOptions.map(duration => <option key={duration} value={duration}>{duration === 0 ? "Sin límite" : `${duration} minutos`}</option>)}</select></label>
     <Button size="lg" disabled={loading} onClick={() => void start()}><Play /> {loading ? "Abriendo el simulacro…" : "Comenzar práctica"}</Button>{loadErr && <p role="alert" className="exam-err">{loadErr}</p>}
   </section>;

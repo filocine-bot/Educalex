@@ -93,7 +93,7 @@ export function PurchaseSummaryHost() {
           {includes.components.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Componentes de la prueba: {includes.components.join(", ")}</li>}
           {includes.areas.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Áreas incluidas: {includes.areas.join(", ")}</li>}
           <li><CheckCircle2 aria-hidden="true" /> Práctica organizada en bloques cortos, con explicación y norma en cada respuesta</li>
-          <li><CheckCircle2 aria-hidden="true" /> Simulacro con tiempo de 40 preguntas, estilo examen</li>
+          <li><CheckCircle2 aria-hidden="true" /> {includes.areas.length > 0 ? "Simulacro con tiempo de 40 preguntas de tu área: 20 de competencias generales y 20 de saberes específicos" : "Simulacro con tiempo de 40 preguntas, estilo examen"}</li>
         </ul> : <p className="ps-muted">Cargando el detalle…</p>) : <p>{product.description}</p>}
         {profile && includes && includes.areas.length > 0 && <p className="ps-area-note">Si tu área no aparece, <a href="https://wa.me/573018747379?text=Hola%2C%20quiero%20saber%20si%20mi%20%C3%A1rea%20est%C3%A1%20incluida%20en%20EDUCALEX." target="_blank" rel="noopener noreferrer">escríbenos antes de comprar</a>.</p>}
       </div>}

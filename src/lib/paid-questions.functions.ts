@@ -37,22 +37,28 @@ export const getPaidBlock = createServerFn({ method: "POST" })
 /** Simulacro completo con tiempo (40 preguntas). */
 export const getTimedExam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ profile: PROFILE }).parse(input))
+  .inputValidator(input => z.object({ profile: PROFILE, area: z.string().max(40).regex(/^[a-z-]+$/).optional() }).parse(input))
   .handler(async ({ data, context }) => {
     if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
+    // Simulacro por área (21 dic 2026): 40 del banco de 410 del área elegida, en la proporción del banco.
+    if (data.area) {
+      const { areaTimedBank, areaVersion } = await import("@/lib/area-simulacro.server");
+      const a = areaTimedBank(data.profile, data.area);
+      if (a) return { title: a.title, questions: a.questions, version: areaVersion(data.area) };
+    }
     const { timedBank } = await import("@/lib/simulation-bank");
     const b = timedBank(data.profile);
-    return { title: b.title, questions: b.questions };
+    return { title: b.title, questions: b.questions, version: undefined as string | undefined };
   });
 
 /** Preguntas de una entrega anterior del simulacro con tiempo, para revisar el detalle. */
 export const getResultBank = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(input => z.object({ profile: PROFILE, version: z.string().max(20).optional() }).parse(input))
+  .inputValidator(input => z.object({ profile: PROFILE, version: z.string().max(60).optional() }).parse(input))
   .handler(async ({ data, context }) => {
     if (!(await canOpen(context.supabase as unknown as SupabaseClient, context.userId, data.profile))) throw new Error(NO_ACCESS);
-    const { bankForVersion } = await import("@/lib/simulation-bank");
-    const b = bankForVersion(data.profile, data.version);
+    const { timedBankForVersion } = await import("@/lib/area-simulacro.server");
+    const b = timedBankForVersion(data.profile, data.version);
     return { title: b.title, questions: b.questions };
   });
 

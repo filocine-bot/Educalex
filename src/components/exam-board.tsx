@@ -108,7 +108,7 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
       <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">
-        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>40 preguntas cronometradas, estilo examen</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
+        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>{comps.some(c => c.group === "areas" && c.count >= 400) ? "40 preguntas de tu área: 20 generales y 20 específicas" : "40 preguntas cronometradas, estilo examen"}</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
       </div>
     </>}
 

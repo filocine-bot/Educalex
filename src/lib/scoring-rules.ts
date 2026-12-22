@@ -8,7 +8,7 @@ export type PracticeResult = {
   elapsedSeconds: number;
   timedOut: boolean;
   /** Versión del banco con que se respondió (por defecto, la vigente). */
-  version?: string;
+  version?: string | undefined;
 };
 
 export function scorePractice(questions: PracticeQuestion[], answers: (number | null)[]) {

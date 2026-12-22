@@ -1,5 +1,5 @@
 // SOLO SERVIDOR Y PRUEBAS: usa el banco completo. El navegador usa scoring-rules.ts.
-import { bankForVersion } from "@/lib/simulation-bank";
+import { timedBankForVersion as bankForVersion } from "@/lib/area-simulacro.server";
 import { scorePractice, type PracticeResult } from "@/lib/scoring-rules";
 export * from "@/lib/scoring-rules";
 
