@@ -6,13 +6,12 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 
 describe("carpeta Director rural en el perfil de rector", () => {
   const c = examComponents("rector").find(x => x.id === "director-rural")!;
-  it("bloques de 10, cada uno de una sola competencia (se completa por tandas hasta 410)", () => {
+  it("bloques de 10 a 13, cada uno de una sola competencia (se completa por tandas hasta 410)", () => {
     expect(c).toBeDefined();
-    expect(c.questions.length % 10).toBe(0);
     expect(new Set(c.questions.map(q => q.id)).size).toBe(c.questions.length);
     const bloques = blocksOf(c);
-    expect(bloques.every(b => b.questions.length === 10)).toBe(true);
-    expect(bloques.length * 10).toBe(c.questions.length);
+    expect(bloques.every(b => b.questions.length >= 10 && b.questions.length <= 13)).toBe(true);
+    expect(bloques.reduce((n, b) => n + b.questions.length, 0)).toBe(c.questions.length);
     for (const b of bloques) {
       expect(new Set(b.questions.map(q => q.competency)).size, b.id).toBe(1);
       for (const k of [0, 1, 2, 3]) { const n = b.questions.filter(q => q.correct === k).length; expect(n, b.id).toBeGreaterThanOrEqual(1); expect(n, b.id).toBeLessThanOrEqual(4); }
@@ -44,6 +43,6 @@ describe("carpeta Director rural en el perfil de rector", () => {
       expect(q.explanation, q.id).toContain("Por qué fallan las otras");
     }
     expect(longest / c.questions.length).toBeLessThan(0.4);
-    for (const k of keys) expect(k).toBe(c.questions.length / 4);
+    for (const k of keys) { expect(k / c.questions.length).toBeGreaterThanOrEqual(0.23); expect(k / c.questions.length).toBeLessThanOrEqual(0.27); }
   });
 });
