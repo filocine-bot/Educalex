@@ -102,7 +102,35 @@ const docMoments: Record<string, StudyMoment[]> = {
     { cuando: "Al planear", que: "El rector dirige el PEI con la comunidad y formula planes de mejoramiento.", arts: "Art. 10" },
     { cuando: "En la evaluación del rector", que: "Si no la aprueba dos años seguidos, deja el cargo directivo y regresa a la docencia.", arts: "Art. 10, par. 1" },
   ],
+  "guia-31": [
+    { cuando: "Inicio del año", que: "Evaluador y evaluado pactan las contribuciones individuales y sus evidencias.", arts: "Guía 31, planeación y anexo 5" },
+    { cuando: "Durante el año", que: "Seguimiento continuo con base en evidencias del trabajo.", arts: "Guía 31, desarrollo de la evaluación" },
+    { cuando: "Cierre del año", que: "Se valora el desempeño y se notifica el resultado; aplica a quien superó el período de prueba y laboró al menos tres meses.", arts: "Decreto 3782 de 2007, art. 5" },
+    { cuando: "Después del resultado", que: "Se concerta un plan de desarrollo personal y profesional.", arts: "Decreto 3782 de 2007; Guía 31, seguimiento" },
+  ],
+  "educacion-integral": [
+    { cuando: "Al planear el PEI", que: "La formación integral se asume como propósito central de la educación.", arts: "Lineamientos MEN, secc. 2.1" },
+    { cuando: "En la jornada escolar", que: "Centros de interés en artes, cultura, deporte y ciencia.", arts: "MEN, Formación Integral" },
+    { cuando: "En el aula", que: "Educación CRESE: ciudadana, reconciliación, antirracista, socioemocional y cambio climático.", arts: "MEN, Formación Integral" },
+    { cuando: "Durante el año", que: "Evaluación formativa y continua que acompaña el aprendizaje.", arts: "Lineamientos MEN, secc. 2.7" },
+  ],
+  "dua": [
+    { cuando: "Al planear la clase", que: "Se diseña desde el inicio para que todos accedan, anticipando barreras.", arts: "Decreto 1421 de 2017, definiciones" },
+    { cuando: "Si no basta", que: "Se hacen ajustes razonables según las necesidades de cada estudiante.", arts: "Decreto 1421 de 2017, definiciones" },
+    { cuando: "Primer trimestre", que: "Se elabora el PIAR con la familia y se firma el acta de acuerdo.", arts: "Arts. 2.3.3.5.2.3.5 y 2.3.3.5.2.3.6" },
+    { cuando: "Cierre del año", que: "Informe anual de competencias con el boletín final.", arts: "Art. 2.3.3.5.2.3.7" },
+  ],
 };
+const MEJORA: StudyMoment[] = [
+  { cuando: "Cierre del año", que: "Autoevaluación institucional por áreas de gestión.", arts: "Ley 115, art. 84; Guía 34" },
+  { cuando: "Al planear el año siguiente", que: "Se formula el Plan de Mejoramiento Institucional (PMI) con los resultados.", arts: "Guía 34" },
+  { cuando: "Durante el año", que: "Seguimiento permanente a las metas y acciones del PMI.", arts: "Guía 34" },
+  { cuando: "Al año siguiente", que: "Nueva autoevaluación: el ciclo de mejoramiento vuelve a empezar.", arts: "Ley 115, art. 84" },
+];
+for (const id of ["guia-34", "guia-34-actualizacion-2026", "pmi", "evaluacion-institucional"]) docMoments[id] = MEJORA;
+for (const id of ["decreto-1421-2017", "orientaciones-inclusion"]) docMoments[id] = docStudy["piar"]!.momentos;
+/** El Decreto 1421 usa la misma infografía curada del PIAR (artículos verificados del decreto). */
+docStudy["decreto-1421-2017"] = { ...docStudy["piar"]!, lema: "Educación inclusiva · Atención a la población con discapacidad · 2017" };
 
 import type { LibraryDoc } from "@/lib/educalex-sitemap";
 import { keyPointsFor } from "@/lib/doc-key-points";
