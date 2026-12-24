@@ -45,6 +45,11 @@ describe("pagos Wompi", () => {
     expect(unlockedLevel(["intermedio-rector"], "rector")).toBe(2);
     expect(unlockedLevel(["premium-todos"], "coordinador")).toBe(3);
     expect(unlockedLevel(["directivo-completo"], "coordinador")).toBe(3);
+    // Un pago docente abre Ingreso y Ascenso (decisión del 23 dic 2026); los directivos siguen por perfil.
+    expect(unlockedLevel(["completo-ingreso-docente"], "ascenso-reubicacion")).toBe(3);
+    expect(unlockedLevel(["completo-ascenso-reubicacion"], "ingreso-docente")).toBe(3);
+    expect(unlockedLevel(["completo-ingreso-docente"], "rector")).toBe(1);
+    expect(offersFor(["completo-ingreso-docente"], "ascenso-reubicacion")).toEqual([]);
   });
   it("ofrece solo el acceso completo del perfil mientras no lo tenga", () => {
     expect(offersFor([], "rector").map(p => p.id)).toEqual(["completo-rector"]);

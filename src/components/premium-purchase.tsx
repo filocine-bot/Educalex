@@ -19,8 +19,14 @@ export function useMyPremium() {
   useEffect(() => {
     if (!user) { setOwned([]); return; }
     let alive = true;
-    fetchPurchases().then(r => { if (alive) setOwned(r.products); }).catch(() => { /* sin compras o pagos no configurados */ });
-    return () => { alive = false; };
+    const load = () => { fetchPurchases().then(r => { if (alive) setOwned(r.products); }).catch(() => { /* sin compras o pagos no configurados */ }); };
+    load();
+    // Al volver a la pestaña (por ejemplo, desde Wompi o desde el correo de acceso) se releen las compras,
+    // para que las carpetas aparezcan abiertas sin tener que recargar la página.
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    window.addEventListener("focus", load);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { alive = false; window.removeEventListener("focus", load); document.removeEventListener("visibilitychange", onVisible); };
   }, [user, fetchPurchases]);
   return { owned, level: (profile: SimulationProfile) => unlockedLevel(owned, profile) };
 }

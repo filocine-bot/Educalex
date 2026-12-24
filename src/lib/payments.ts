@@ -26,7 +26,7 @@ export const LAUNCH_BUYERS = 100;
 
 export const products: Product[] = [
   // A la venta: acceso completo de un perfil (todos los niveles). Se conserva el identificador «completo-*».
-  ...PROFILES.map(p => ({ id: `completo-${p}` as ProductId, title: `Acceso completo · ${PROFILE_LABEL[p]}`, description: `Simulacro completo del perfil ${PROFILE_LABEL[p]} por componentes de la prueba, en bloques cortos de práctica, y simulacro con tiempo de 40 preguntas; retroalimentación con explicación y norma en cada respuesta; y refuerzo de los temas que debes reforzar, con repaso de tus errores. Cada bloque se puede presentar hasta 3 veces.`, profiles: [p], priceCOP: priceFor(p), level: MAX_LEVEL })),
+  ...PROFILES.map(p => ({ id: `completo-${p}` as ProductId, title: `Acceso completo · ${PROFILE_LABEL[p]}`, description: `${TEACHER_PROFILES.includes(p) ? "Abre Ingreso docente y Ascenso y reubicación, con las 15 carpetas de disciplinas en ambos perfiles. " : ""}Simulacro completo del perfil ${PROFILE_LABEL[p]} por componentes de la prueba, en bloques cortos de práctica, y simulacro con tiempo de 40 preguntas; retroalimentación con explicación y norma en cada respuesta; y refuerzo de los temas que debes reforzar, con repaso de tus errores. Cada bloque se puede presentar hasta 3 veces.`, profiles: [p], priceCOP: priceFor(p), level: MAX_LEVEL })),
   // Productos anteriores: ya no se venden, pero conservan el acceso de quienes los compraron.
   ...PROFILES.flatMap(p => [
     { id: `intermedio-${p}` as ProductId, title: `Plan Intermedio · ${PROFILE_LABEL[p]} (anterior)`, description: `Nivel Intermedio del perfil ${PROFILE_LABEL[p]}.`, profiles: [p], priceCOP: null, level: 2 },
@@ -40,9 +40,18 @@ export const products: Product[] = [
 export const getProduct = (id: string) => products.find(p => p.id === id);
 export const purchasable = (p: Product) => typeof p.priceCOP === "number" && p.priceCOP >= 1000;
 
+/**
+ * Perfiles que abre una compra. Decisión de Enadis (23 dic 2026): Ingreso docente y Ascenso y reubicación
+ * tienen las mismas 15 carpetas de disciplinas, así que un pago docente abre los dos perfiles por el mismo valor.
+ * Aplica también a quien ya compró uno de los dos. Los perfiles directivos no cambian.
+ */
+export function profilesCovered(p: Product): SimulationProfile[] {
+  return p.profiles.some(x => TEACHER_PROFILES.includes(x)) ? [...new Set([...p.profiles, ...TEACHER_PROFILES])] : p.profiles;
+}
+
 /** Nivel más alto que la persona puede jugar en un perfil según sus compras (1 = solo el Básico gratis). */
 export function unlockedLevel(owned: readonly string[], profile: SimulationProfile): number {
-  return products.filter(p => p.profiles.includes(profile) && owned.includes(p.id)).reduce((max, p) => Math.max(max, p.level), 1);
+  return products.filter(p => profilesCovered(p).includes(profile) && owned.includes(p.id)).reduce((max, p) => Math.max(max, p.level), 1);
 }
 
 /** Opciones de compra que tienen sentido para alguien con este nivel desbloqueado. */
