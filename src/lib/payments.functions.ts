@@ -13,7 +13,13 @@ const SITE = "https://www.educalex.co";
 async function fetchWompiTransaction(id: string) {
   const key = process.env["WOMPI_PRIVATE_KEY"]?.trim();
   if (!key) throw new Error("Falta la llave privada de Wompi (WOMPI_PRIVATE_KEY) en Vercel.");
-  return fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${encodeURIComponent(id)}`, { headers: { Accept: "application/json", Authorization: `Bearer ${key}` } });
+  // Nunca se muestra la llave en un error: solo se valida su forma (una sola llave prv_, sin espacios).
+  if (!/^prv_(prod|test)_[A-Za-z0-9]{8,}$/.test(key)) throw new Error("La llave privada de Wompi en Vercel (WOMPI_PRIVATE_KEY) no tiene el formato correcto: debe ser una sola llave que empieza por prv_prod_, sin espacios.");
+  try {
+    return await fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${encodeURIComponent(id)}`, { headers: { Accept: "application/json", Authorization: `Bearer ${key}` } });
+  } catch {
+    throw new Error("No se pudo consultar el pago en Wompi. Intenta de nuevo en unos minutos.");
+  }
 }
 
 /** Crea una orden y devuelve la URL del checkout de Wompi. */
