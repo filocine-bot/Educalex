@@ -3360,3 +3360,7 @@ html.ps-open .cookie-banner{display:none!important}
 .dstudy-cap { padding: .5rem 1rem .7rem; font-size: .72rem; color: #5b6478; background: #fff; }
 @media (min-width: 760px) { .dstudy-grid { grid-template-columns: 1fr 1fr; } .dstudy-when ol { grid-template-columns: repeat(4, 1fr); } .dstudy-when li { flex-direction: column; } }
 @media print { .dstudy { box-shadow: none; } .dstudy-grid li, .dstudy-when li { break-inside: avoid; } .dstudy-head, .dstudy-grid li, .dstudy-when, .dstudy-foot, .dstudy-pill, .dstudy-title, .dstudy-lema { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Quien ya pagó: la carpeta del área se ve abierta, sin candado (23 dic 2026) */
+.area-more.is-owned { background: #eaf8f2; border-color: #bfe5d2; }
+.area-more.is-owned > svg { color: #1f8a5b; }

@@ -1,7 +1,7 @@
 import { Fold } from "@/components/fold";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, FolderOpen, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
 import { AreaFolders, CargoFolders } from "@/components/area-folders";
@@ -235,8 +235,8 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
     <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. {free.length < (blocks[0]?.count ?? 0) ? `Las primeras ${free.length} preguntas del bloque 1 son gratis.` : "El bloque 1 es gratis."} Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
     <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · ${free.length < (blocks[0]?.count ?? 0) ? `Bloque 1, primeras ${free.length} (gratis)` : "Bloque 1 (gratis)"}`} questions={review ?? free} review={!!review}
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />
-    {rest > 0 && <div className="area-more">
-      <Lock aria-hidden="true" /><p><strong>{rest} preguntas más de {area.title}</strong><span>{owned ? "Están en tu simulacro, en «Pruebas por área disciplinar»." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>
+    {rest > 0 && <div className={`area-more${owned ? " is-owned" : ""}`}>
+      {owned ? <FolderOpen aria-hidden="true" /> : <Lock aria-hidden="true" />}<p><strong>{owned ? `${rest} preguntas más de ${area.title}: ya son tuyas` : `${rest} preguntas más de ${area.title}`}</strong><span>{owned ? "Están abiertas en tu preparación: toca «Continuar» para practicarlas." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>
       {carpetas.length > 1 && <ul className="area-carpetas">{carpetas.map(c => <li key={c.name}><span>{c.name}</span><strong>{c.count}</strong></li>)}</ul>}
       {owned && <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold">Continuar <ArrowRight aria-hidden="true" /></Link>}
     </div>}
