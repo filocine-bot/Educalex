@@ -5,6 +5,17 @@ import { checkoutUrl, getProduct, guestReference, integritySignature, newReferen
 
 const SITE = "https://www.educalex.co";
 
+/**
+ * Consulta una transacción en Wompi. Desde diciembre de 2026 Wompi solo responde esta consulta con la llave
+ * PRIVADA (prv_…) en el encabezado Authorization; sin ella devuelve 404 aunque la transacción exista.
+ * La llave va solo en el servidor, en la variable WOMPI_PRIVATE_KEY de Vercel.
+ */
+async function fetchWompiTransaction(id: string) {
+  const key = process.env["WOMPI_PRIVATE_KEY"]?.trim();
+  if (!key) throw new Error("Falta la llave privada de Wompi (WOMPI_PRIVATE_KEY) en Vercel.");
+  return fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${encodeURIComponent(id)}`, { headers: { Accept: "application/json", Authorization: `Bearer ${key}` } });
+}
+
 /** Crea una orden y devuelve la URL del checkout de Wompi. */
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -35,7 +46,7 @@ export const confirmTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { grantIfApproved } = await import("@/lib/payments.server");
-    const res = await fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${data.id}`);
+    const res = await fetchWompiTransaction(data.id);
     if (!res.ok) throw new Error("No se pudo consultar el pago en Wompi.");
     const tx = ((await res.json()) as { data?: { id: string; status: string; reference: string; amount_in_cents: number; currency: string } }).data;
     if (!tx) throw new Error("Transacción no encontrada.");
@@ -82,7 +93,7 @@ export const confirmGuestTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { settlePayment } = await import("@/lib/payments.server");
-    const res = await fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${data.id}`);
+    const res = await fetchWompiTransaction(data.id);
     if (!res.ok) throw new Error("No se pudo consultar el pago en Wompi.");
     const tx = ((await res.json()) as { data?: { id: string; status: string; reference: string; amount_in_cents: number; currency: string; customer_email?: string } }).data;
     if (!tx) throw new Error("Transacción no encontrada.");
@@ -110,8 +121,8 @@ export const adminSettleTransaction = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: admin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (admin !== true) throw new Error("Solo administradoras.");
-    const res = await fetch(`${wompiApiBase(WOMPI_PUBLIC_KEY)}/transactions/${data.id}`);
-    if (!res.ok) throw new Error("Wompi no encontró esa transacción. Revisa el ID (aparece en el correo del comprobante).");
+    const res = await fetchWompiTransaction(data.id);
+    if (!res.ok) throw new Error(res.status === 401 ? "Wompi rechazó la llave privada (WOMPI_PRIVATE_KEY): revísala en Vercel." : `Wompi no encontró esa transacción (código ${res.status}). Revisa el ID (aparece en el correo del comprobante).`);
     const tx = ((await res.json()) as { data?: { id: string; status: string; reference: string; amount_in_cents: number; currency: string; customer_email?: string } }).data;
     if (!tx) throw new Error("Transacción no encontrada.");
     const { settlePayment, sendAccessEmail, logWompiEvent } = await import("@/lib/payments.server");
