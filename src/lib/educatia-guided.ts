@@ -1,5 +1,5 @@
 // Modo guiado de EducatIA: responde sin inteligencia artificial, buscando en la biblioteca verificada y en las páginas del sitio.
-// Se usa cuando el servicio de IA no está disponible.
+// Se usa para quien no ha comprado la preparación completa y cuando el servicio de IA no está disponible.
 import { libraryDocs, pages, type PagePath } from "@/lib/educalex-sitemap";
 
 const STOP = new Set("a al ante como con contra cual cuales cuando de del desde donde el ella en entre era es esa ese eso esta este esto fue la las le les lo los mas me mi muy no nos o para pero por que quien se segun ser si sin sobre su sus te tu un una uno unos y ya yo hay hace hacer puedo debo cómo qué cuál cuáles dónde".split(" "));
@@ -41,7 +41,7 @@ export function guidedSearch(question: string): GuidedResult {
 /** Respuesta en Markdown del modo guiado. */
 export function guidedAnswer(question: string): string {
   const { docs, pages: found } = guidedSearch(question);
-  const intro = "**Modo guiado.** En este momento respondo sin inteligencia artificial, con las fuentes verificadas de la biblioteca EDUCALEX.";
+  const intro = "**Modo guiado.** Respondo sin inteligencia artificial, con las fuentes verificadas de la biblioteca EDUCALEX.";
   if (!docs.length && !found.length) {
     return `${intro}\n\nNo encontré una ficha relacionada con tu pregunta. Prueba con palabras clave como «PIAR», «Decreto 1278», «convivencia escolar», «ascenso» o «Guía 34», o explora la [Biblioteca normativa](/biblioteca).`;
   }

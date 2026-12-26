@@ -15,7 +15,7 @@ export const LEGAL_OWNER = {
 export const LEGAL_VERSION = "2026-12-01";
 export const LEGAL_VERSION_LABEL = "1 de diciembre de 2026";
 /** Última actualización de los Términos (texto); no cambia la versión de la autorización de datos. */
-export const TERMS_UPDATED_LABEL = "18 de diciembre de 2026";
+export const TERMS_UPDATED_LABEL = "26 de diciembre de 2026";
 
 export type LegalSection = { title: string; paragraphs?: string[]; items?: string[]; closing?: string };
 
@@ -140,7 +140,7 @@ export const termsSections: LegalSection[] = [
   {
     title: "3. EducatIA",
     paragraphs: [
-      "EducatIA genera respuestas con inteligencia artificial a partir de las fuentes de la biblioteca. Las respuestas pueden contener errores u omisiones: son una orientación de estudio, no asesoría jurídica ni concepto oficial. Verifica siempre la información importante en la norma o fuente oficial citada.",
+      "EducatIA funciona de dos maneras: gratis, en modo guiado, muestra las normas y páginas de EDUCALEX relacionadas con tu pregunta; con el pago de cualquier perfil, genera respuestas con inteligencia artificial a partir de las fuentes de la biblioteca. Las respuestas pueden contener errores u omisiones: son una orientación de estudio, no asesoría jurídica ni concepto oficial. Verifica siempre la información importante en la norma o fuente oficial citada.",
       "No escribas en EducatIA datos personales sensibles, información de estudiantes ni datos de terceros. El servicio tiene límites de uso para evitar abusos.",
     ],
   },
@@ -174,8 +174,8 @@ export const termsSections: LegalSection[] = [
   {
     title: "7. Contenido gratuito, acceso Premium y pagos",
     paragraphs: [
-      "Son gratuitos: la prueba gratis de 10 preguntas de cada perfil, con tu resultado y los temas a reforzar; la biblioteca normativa, con cada norma resumida, su aplicación en contextos educativos y la ficha descargable en PDF, más el enlace a la norma completa en su fuente oficial; el estudio de casos (Ruta de Atención Integral y dilemas educativos); los cursos de autoestudio; los videos del MEN; EducatIA con voz, y la constancia de participación al superar la prueba gratis.",
-      "El pago único de los perfiles docentes abre a la vez Ingreso docente y Ascenso y reubicación, con las carpetas de disciplinas en ambos perfiles; en los perfiles directivos el pago es por perfil (Rector o Coordinador). Cada pago incluye: simulacro completo del perfil por componentes de la prueba, en bloques cortos de práctica, y simulacro con tiempo de 40 preguntas; retroalimentación con explicación y norma en cada respuesta; y refuerzo de los temas que debes reforzar, con repaso de tus errores. Precios de lanzamiento en pesos colombianos, IVA incluido si aplica: perfiles docentes (Ingreso docente o Ascenso y reubicación), $59.900; perfiles directivos (Rector o Coordinador), $79.900. Quien compró antes un plan con otro nombre conserva el acceso a todo lo que este incluía y a lo que hoy incluye el perfil.",
+      "Son gratuitos: la prueba gratis de 10 preguntas de cada perfil, con tu resultado y los temas a reforzar; la biblioteca normativa, con cada norma resumida, su aplicación en contextos educativos y la ficha descargable en PDF, más el enlace a la norma completa en su fuente oficial; el estudio de casos (Ruta de Atención Integral y dilemas educativos); los cursos de autoestudio; los videos del MEN; EducatIA en modo guiado (normas y páginas relacionadas, con lectura en voz alta), y la constancia de participación al superar la prueba gratis.",
+      "El pago único de los perfiles docentes abre a la vez Ingreso docente y Ascenso y reubicación, con las carpetas de disciplinas en ambos perfiles; en los perfiles directivos el pago es por perfil (Rector o Coordinador). Cada pago incluye: simulacro completo del perfil por componentes de la prueba, en bloques cortos de práctica, y simulacro con tiempo de 40 preguntas; retroalimentación con explicación y norma en cada respuesta; refuerzo de los temas que debes reforzar, con repaso de tus errores; y EducatIA con respuestas de inteligencia artificial. Precios de lanzamiento en pesos colombianos, IVA incluido si aplica: perfiles docentes (Ingreso docente o Ascenso y reubicación), $59.900; perfiles directivos (Rector o Coordinador), $79.900. Quien compró antes un plan con otro nombre conserva el acceso a todo lo que este incluía y a lo que hoy incluye el perfil.",
       "Los precios pueden cambiar. Cualquier cambio se publicará en esta página y en Planes antes de aplicarse, y quien ya compró conserva su acceso sin costo adicional.",
       "Es un pago único, sin suscripción ni renovación automática. Cada bloque de preguntas pagado se puede presentar hasta tres (3) veces; un intento cuenta desde que se inicia, aunque no se termine. El repaso de errores no consume intentos. El acceso no tiene fecha de vencimiento: queda asociado a tu cuenta mientras EDUCALEX preste el servicio. Si en algún momento el servicio dejara de prestarse, se avisará con anticipación.",
       "Los pagos se procesan con Wompi (Grupo Bancolombia). EDUCALEX no recibe ni guarda los datos de tu tarjeta o de tu cuenta bancaria; solo conserva la referencia, el valor, la fecha y el estado del pago.",

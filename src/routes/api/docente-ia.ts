@@ -21,6 +21,12 @@ const SYSTEM = SYSTEM_PROMPT + libraryContext();
 export const Route = createFileRoute("/api/docente-ia")({
   server: {
     handlers: {
+      // La página pregunta aquí si la cuenta tiene la IA abierta, para mostrar el aviso correcto.
+      GET: async ({ request }) => {
+        const { educatiaAccess } = await import("@/lib/educatia-access.server");
+        const access = await educatiaAccess(request);
+        return Response.json({ ai: access.allowed, reason: access.allowed ? null : access.reason }, { headers: { "Cache-Control": "private, no-store" } });
+      },
       POST: async ({ request }) => {
         const body = (await request.json().catch(() => null)) as { messages?: unknown; category?: unknown } | null;
         const category = typeof body?.category === "string" ? body.category.slice(0, 80) : "";
@@ -30,6 +36,13 @@ export const Route = createFileRoute("/api/docente-ia")({
         const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
         if (tooMany(ip))
           return Response.json({ error: "Hay muchas consultas en este momento. Intenta de nuevo en un minuto." }, { status: 429 });
+        // Solo quien pagó (o una administradora) usa la IA; las demás consultas pasan al modo guiado en el navegador.
+        const { educatiaAccess } = await import("@/lib/educatia-access.server");
+        const access = await educatiaAccess(request);
+        if (!access.allowed)
+          return access.reason === "unavailable"
+            ? Response.json({ error: "No fue posible comprobar tu acceso." }, { status: 503 })
+            : Response.json({ error: "La inteligencia artificial de EducatIA se abre con la preparación completa.", reason: access.reason }, { status: access.reason === "login" ? 401 : 403 });
         const apiKey = process.env["ANTHROPIC_API_KEY"]?.replace(/\s+/g, "").replace(/^["']|["']$/g, "");
         if (!apiKey) return Response.json({ error: "El asistente no está configurado todavía." }, { status: 503 });
 

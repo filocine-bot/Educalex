@@ -10,6 +10,8 @@ import { useCapability } from "@/lib/claude-runtime";
 import { SYSTEM_PROMPT, libraryContext, MAX_TURNS } from "@/lib/docente-ia-context";
 import { listen, listeningSupported, saveVoiceName, savedVoiceName, speak, spanishVoices, speechSupported, stopSpeaking, voiceScore } from "@/lib/educatia-voice";
 import { guidedAnswer } from "@/lib/educatia-guided";
+import { useAccount } from "@/components/account-session";
+import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 
 type SampleFn = ((input: { role: "user" | "assistant"; content: string }[], opts?: { onText?: (e: { text: string }) => void; signal?: AbortSignal; cache?: boolean }) => Promise<{ text: string }>);
 
@@ -40,6 +42,12 @@ const categories: { name: string; related: PagePath[] }[] = [
 ];
 const examples = ["¿Cómo aplicar el DUA en una clase de matemáticas de grado 5?", "Dame una actividad de convivencia escolar para grado 8.", "¿Cómo elaborar un PIAR para un estudiante con TDAH?"];
 
+/** Encabezado con la sesión actual; vacío si la persona no ha ingresado. */
+async function sessionHeader(): Promise<Record<string, string>> {
+  if (!supabaseConfigured) return {};
+  try { const { data } = await supabase.auth.getSession(); return data.session?.access_token ? { Authorization: `Bearer ${data.session.access_token}` } : {}; } catch { return {}; }
+}
+
 type Turn = { role: "user" | "assistant"; content: string };
 
 export function DocenteIaChat() {
@@ -55,6 +63,19 @@ export function DocenteIaChat() {
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [listening, setListening] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState("");
+  // null = todavía sin comprobar; el servidor decide siempre, esto solo elige el aviso.
+  const [aiOpen, setAiOpen] = useState<boolean | null>(isArtifact ? true : null);
+  const { user } = useAccount();
+  useEffect(() => {
+    if (isArtifact) return;
+    if (!user) { setAiOpen(false); return; }
+    let alive = true;
+    void (async () => {
+      try { const r = await fetch("/api/docente-ia", { headers: await sessionHeader() }); const j = (await r.json()) as { ai?: boolean; reason?: string | null }; if (alive) setAiOpen(j.ai === true ? true : j.reason === "unavailable" ? null : false); }
+      catch { /* sin conexión: no se muestra aviso */ }
+    })();
+    return () => { alive = false; };
+  }, [user]);
   const [voice, setVoice] = useState({ speak: false, listen: false });
   const stopListen = useRef<(() => void) | null>(null);
   useEffect(() => { setVoice({ speak: speechSupported(), listen: listeningSupported() }); return () => { stopSpeaking(); stopListen.current?.(); }; }, []);
@@ -124,8 +145,8 @@ export function DocenteIaChat() {
         }
         return;
       }
-      const res = await fetch("/api/docente-ia", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history, category }), signal: ac.signal });
-      if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); if (res.status === 503 || res.status >= 500) { answerGuided(history, q); return; } setError(j.error ?? "No fue posible generar la respuesta."); setTurns(history.slice(0, -1)); setQuestion(q); return; }
+      const res = await fetch("/api/docente-ia", { method: "POST", headers: { "Content-Type": "application/json", ...(await sessionHeader()) }, body: JSON.stringify({ messages: history, category }), signal: ac.signal });
+      if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); if (res.status === 401 || res.status === 403) { setAiOpen(false); answerGuided(history, q); return; } if (res.status === 503 || res.status >= 500) { answerGuided(history, q); return; } setError(j.error ?? "No fue posible generar la respuesta."); setTurns(history.slice(0, -1)); setQuestion(q); return; }
       const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = ""; let full = "";
       while (true) {
         const { done, value } = await reader.read(); if (done) break;
@@ -167,6 +188,7 @@ export function DocenteIaChat() {
   </>;
   return <section className="section site-container"><div className="ia-panel">
     <div className="eyebrow">EDUCATIA · ASISTENTE PEDAGÓGICO</div><h2>{started ? "Conversación" : "¿En qué te puedo ayudar hoy?"}</h2>
+    {aiOpen === false && <p role="note" className="mod-notice mt-3"><span>Estás en el <strong>modo guiado gratis</strong>: te muestra las normas y páginas relacionadas. Las respuestas con <strong>inteligencia artificial</strong> se abren con la preparación completa. <Link to="/planes" className="underline font-semibold">Ver planes</Link>{!user && <> · <Link to="/auth" className="underline font-semibold">Ya pagué, ingresar</Link></>}</span></p>}
     {!started && composer}
     {!started && <>
       <div className="mt-3 flex flex-wrap gap-2">{examples.map(x => <button key={x} type="button" className="feature-tag" onClick={() => setQuestion(x)}>{x}</button>)}</div>
@@ -187,6 +209,6 @@ export function DocenteIaChat() {
     </div>}
     {started && composer}
     {related.length > 0 && <div className="mt-6"><p className="mb-2 text-sm font-semibold text-brand-blue">Cursos y documentos relacionados con «{category}»</p><div className="mod-related">{related.map(r => <Link key={r} to={r} className="mod-chip">{getPage(r)?.title}</Link>)}</div></div>}
-    <p className="mt-5 flex gap-2 text-xs text-muted-foreground"><Info className="size-4 shrink-0" /> EducatIA responde con inteligencia artificial (Claude) como apoyo pedagógico; si el servicio no está disponible, responde en modo guiado con la biblioteca. La voz la producen tu navegador y su servicio de voz; EDUCALEX no graba audio. El asistente solo enlaza fuentes verificadas de la biblioteca EDUCALEX, pero puede equivocarse: confirma siempre la norma y su vigencia en la fuente oficial. No escribas datos personales de estudiantes.</p>
+    <p className="mt-5 flex gap-2 text-xs text-muted-foreground"><Info className="size-4 shrink-0" /> Con la preparación completa, EducatIA responde con inteligencia artificial (Claude) como apoyo pedagógico; sin ella, o si el servicio no está disponible, responde en modo guiado con la biblioteca. La voz la producen tu navegador y su servicio de voz; EDUCALEX no graba audio. El asistente solo enlaza fuentes verificadas de la biblioteca EDUCALEX, pero puede equivocarse: confirma siempre la norma y su vigencia en la fuente oficial. No escribas datos personales de estudiantes.</p>
   </div></section>;
 }
