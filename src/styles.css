@@ -3398,6 +3398,5 @@ body.edx-protect main img { -webkit-user-drag: none; }
 @media (min-width:900px){.vt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1180px){.vt-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}}
 @media (max-width:899px){.vt-grid .vt-card:nth-child(5){grid-column:1/-1}}
-.vt-rural .vt-band{background:#0f5a5a}.vt-rural .vt-photo{background:#7fc4ec}
-.vt-rural .vt-photo img{object-position:center 55%}
+.vt-rural .vt-band{background:#0f5a5a}.vt-rural .vt-photo{background:linear-gradient(180deg,#0f5a5a,#8accc4)}
 .vt-band h3 small.vt-sub{display:block;margin:.15rem 0 0!important;max-width:none;text-align:left;color:#fff!important;font-size:.8rem;font-weight:500;line-height:1.25}

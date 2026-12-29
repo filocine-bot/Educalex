@@ -7,7 +7,7 @@ import fotoIngreso from "@/assets/perfil-ingreso-docente.webp";
 import fotoAscenso from "@/assets/perfil-ascenso-reubicacion.webp";
 import fotoCoordinador from "@/assets/perfil-coordinador.webp";
 import fotoRector from "@/assets/perfil-rector.webp";
-import dibujoRural from "@/assets/perfil-director-rural.svg";
+import fotoRural from "@/assets/perfil-director-rural.webp";
 import robot from "@/assets/educalex-robot.webp";
 import { FounderSpotlight } from "@/components/founder-card";
 import { ShareQr } from "@/components/share-qr";
@@ -24,7 +24,7 @@ const programs = [
   { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "14 pruebas por área disciplinar", "Prueba específica de orientación escolar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
   { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "6 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
   { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector", sub: "Para aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
-  { profile: "rector", id: "director-rural", icon: School, tone: "rural", photo: dibujoRural, alt: "Escuela rural entre montañas, con la bandera de Colombia", name: "Concurso para director rural", sub: "Para aspirantes a director rural", pitch: "¡Lidera la escuela que tu vereda necesita!", items: ["400 preguntas de director rural", "Gestión de sedes y aula multigrado", "Comunidad y convivencia", "Incluye también la preparación de rector"], to: "/concursos/director-rural" },
+  { profile: "rector", id: "director-rural", icon: School, tone: "rural", photo: fotoRural, alt: "Director rural sonriente en su escuela, junto a la bandera de Colombia", name: "Concurso para director rural", sub: "Para aspirantes a director rural", pitch: "¡Lidera la escuela que tu vereda necesita!", items: ["400 preguntas de director rural", "Gestión de sedes y aula multigrado", "Comunidad y convivencia", "Incluye también la preparación de rector"], to: "/concursos/director-rural" },
   { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Concurso para coordinador", sub: "Para aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
