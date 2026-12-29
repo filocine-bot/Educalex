@@ -10,7 +10,9 @@ import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
 import { areaCarpetas, areaOutlineOf, carpetasOf, outlineOf, publicBank, type OutlineComponent } from "@/lib/public-bank-data";
-import { FolderTile, TrialBanner } from "@/components/folder-tile";
+import { CompetencyMap } from "@/components/competency-map";
+import { ClearAnswers } from "@/components/clear-answers";
+import { TrialBanner } from "@/components/folder-tile";
 import { ProfileTabs } from "@/components/profile-tabs";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
@@ -120,6 +122,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
       ]} />
     <ProfileTopPay profile={profile} {...(area ? { name: `${CONCURSO_NAME[profile]} · ${area.title}`, note: "Las carpetas de tu área, lo demás que se evalúa y el simulacro con tiempo. Pago único; el acceso llega a tu correo." } : {})} />
     {profile === "rector" && <p className="areas-included"><strong>¿Te presentas a director rural?</strong> Tiene su propia prueba gratis y sus propias carpetas: <Link to="/concursos/director-rural">ir a Director rural</Link>.</p>}
+    <ClearAnswers profile={profile} />
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
       <h2 id="trial-ex-title">Ejemplos de práctica</h2>
       <div className="trial-ex-grid">
@@ -167,27 +170,13 @@ const TILE_ICON: Record<string, LucideIcon> = { matematicas: Calculator, sociale
 function CompetencyLocks({ profile, area, onTrial }: { profile: SimulationProfile; area?: string | undefined; onTrial: () => void }) {
   const { level } = useMyPremium();
   const owned = level(profile) >= 3;
-  const comps = outlineOf(profile);
-  const mine = comps.find(c => c.id === area);
-  // Ejemplos: solo preguntas gratuitas del perfil y del área elegida.
-  const pool = useMemo(() => [...(area ? publicBank.areaFree[profile]?.[area] ?? [] : []), ...publicBank.trial[profile]!.basic], [profile, area]);
+  const mine = outlineOf(profile).find(c => c.id === area);
+  const areas = mine || (profile !== "ingreso-docente" && profile !== "ascenso-reubicacion") ? [] : areaOutlineOf(profile);
   const actions = <><button type="button" className="h2-btn folder-try" onClick={onTrial}><Play aria-hidden="true" /> Prueba gratis</button><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></>;
-  const tile = (c: OutlineComponent, tone: string) => <FolderTile key={c.id} folder={c} icon={TILE_ICON[c.id] ?? BookOpen} tone={tone} owned={owned} to={SIM_PATH[profile]} pool={pool} actions={actions} />;
-  const general = comps.filter(c => c.group !== "areas");
-  const loose = general.filter(c => !carpetasOf(c));
-  const areas = mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas");
-  const total = (mine ? areaCarpetas(mine) : general).reduce((n, c) => n + c.count, 0);
-  return <section className="comp-locks is-explorer" aria-labelledby="comp-locks-title">
+  return <section className="comp-locks is-explorer" aria-label="Lo que incluye tu preparación">
     {!owned && <TrialBanner onStart={onTrial} text={mine ? `5 de ${mine.title} y 5 de lo demás que se evalúa. Sin crear cuenta.` : "Con explicación y norma en cada respuesta. Sin crear cuenta."} />}
-    <h2 id="comp-locks-title">{owned ? `Tu preparación completa${mine ? ` en ${mine.title}` : ""}` : `Lo que incluye tu preparación${mine ? ` en ${mine.title}` : ""}`}</h2>
-    <p>{owned ? "Toca una carpeta para practicar." : <><strong>{total} preguntas.</strong> Toca una carpeta para ver qué trae.</>}</p>
-    {mine && <><h3 className="exam-group">Tu área · {mine.title}</h3><div className="exam-grid">{areaCarpetas(mine).map(c => tile(c, "areas"))}</div></>}
-    {areas.length > 0 && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><AreaFolders areas={areas} renderCarpeta={c => tile(c, "areas")} /></>}
-    {general.filter(c => carpetasOf(c)).map(c => <div key={c.id}><h3 className="exam-group">{c.title}</h3><div className="exam-grid">{carpetasOf(c)!.map(x => tile(x, c.group))}</div></div>)}
-    {loose.length > 0 && <><h3 className="exam-group">{mine ? "Práctica adicional, para todas las áreas" : "Práctica general"}</h3><div className="exam-grid">{loose.map(c => tile(c, c.group))}</div></>}
-    <h3 className="exam-group">Prueba completa</h3>
-    <div className="exam-grid"><FolderTile folder={{ id: "timed", title: "Simulacro con tiempo", count: 40, blocks: [{ id: "t", label: "", count: 40 }] }} icon={Clock3} tone="timed" owned={owned} to={SIM_PATH[profile]} pool={[]} actions={actions} /></div>
-    {owned && <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold comp-locks-go">Ir a mi simulacro <ArrowRight aria-hidden="true" /></Link>}
+    {areas.length > 0 && <p className="areas-included"><strong>{areas.length} áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Toca «Elegir mi área» para ver las competencias de la tuya.</p>}
+    <CompetencyMap profile={profile} area={mine} owned={owned} to={SIM_PATH[profile]} actions={actions} />
   </section>;
 }
 

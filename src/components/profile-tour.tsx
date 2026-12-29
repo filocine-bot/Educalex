@@ -33,7 +33,7 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
     const s: TourStep[] = [
       {
         title: `Bienvenida al perfil: ${NAME[profile]}`,
-        body: <p>Arriba están las pestañas del perfil: <strong>Carpetas</strong>, <strong>Prueba gratis</strong> y <strong>Estructura de la prueba</strong>. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
+        body: <p>Arriba están las pestañas del perfil: <strong>Competencias</strong>, <strong>Prueba gratis</strong> y <strong>Estructura de la prueba</strong>. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
         target: () => document.querySelector("#perfil-tabs"),
       },
       {
@@ -56,8 +56,8 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
         {propio.length > 0 && <li><strong>{labels.propio}:</strong> {list(propio)}.</li>}
         {areas.length > 0 && <li><strong>{areaGroupLabel(profile)}:</strong> una carpeta por cada una de las {areas.length} áreas; tú ves la tuya.</li>}
         <li><strong>Simulacro con tiempo:</strong> 40 preguntas cronometradas, estilo examen.</li></ul>
-        <p>Toca una carpeta para ver qué trae. Se habilitan con el pago único del perfil.</p></>,
-      before: tab("Carpetas"),
+        <p>Toca una competencia para abrir su prueba. Se habilitan con el pago único del perfil.</p></>,
+      before: tab("Competencias"),
       target: () => document.querySelector(".comp-locks"),
     });
     s.push({

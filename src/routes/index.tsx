@@ -67,7 +67,7 @@ function Index() {
       <span id="programas" className="cm-anchor" aria-hidden="true" />
       <div className="site-container">
         <h2 id="vt-title" className="vt-title"><span aria-hidden="true" className="vt-line" />Programas y precios<span aria-hidden="true" className="vt-line" /></h2>
-        <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, toca su tarjeta y explora las carpetas que incluye.</p>
+        <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, toca su tarjeta y explora las competencias que se evalúan.</p>
         <div className="vt-grid">{programs.map(p => <article key={p.to} id={`prog-${"id" in p ? p.id : p.profile}`} className={`vt-card vt-${p.tone}`}>
           <div className="vt-band"><p.icon aria-hidden="true" /><h3><Link to={p.to} hash="perfil-tabs" className="vt-link">{p.name}</Link>{"sub" in p && p.sub ? <small className="vt-sub">{p.sub}</small> : null}</h3></div>
           <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
@@ -78,7 +78,7 @@ function Index() {
             <p className="vt-mode">Un solo pago · sin suscripción</p>
             <BuyNowButton profile={p.profile} cargo={"id" in p ? "director-rural" : undefined} label="Comprar ahora" showPrice={false} className="vt-buy" />
             <Link to={p.to} search={{ empezar: 1 }} className="vt-try"><Play aria-hidden="true" /> PROBAR GRATIS</Link>
-            <Link to={p.to} hash="perfil-tabs" className="vt-more">Explorar sus carpetas</Link>
+            <Link to={p.to} hash="perfil-tabs" className="vt-more">Explorar qué se evalúa</Link>
           </div>
         </article>)}</div>
         <div className="vt-trustbar">

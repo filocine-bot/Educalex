@@ -45,8 +45,8 @@ export function AreaPicker({ profile, areas, onChoose }: { profile: SimulationPr
   const pick = (id: string) => { onChoose(id); requestAnimationFrame(() => document.getElementById("mi-area")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <section className="area-pick" aria-labelledby="area-pick-title">
     <h2 id="area-pick-title">Selecciona tu área</h2>
-    <p>{profile === "ascenso-reubicacion" ? "Toca el área en la que enseñas" : "Toca el área a la que aspiras"} y verás de una vez tus carpetas y tu prueba gratis.</p>
-    <div className="area-pick-grid">{areas.map(a => { const Icon = AREA_ICON[a.id] ?? BookOpen; return <button key={a.id} type="button" onClick={() => pick(a.id)}><Icon aria-hidden="true" /><span>{a.title}</span></button>; })}</div>
+    <p>{profile === "ascenso-reubicacion" ? "Toca el área en la que enseñas" : "Toca el área a la que aspiras"} y verás sus competencias, cada una con su prueba.</p>
+    <div className="area-pick-grid">{areas.map((a, i) => { const Icon = AREA_ICON[a.id] ?? BookOpen; return <button key={a.id} type="button" className={`ap-${i % 5}`} onClick={() => pick(a.id)}><span className="ap-ic"><Icon aria-hidden="true" /></span><span>{a.title}</span></button>; })}</div>
     <button type="button" className="area-pick-all" onClick={() => pick(ALL_AREAS)}>Mi área no aparece o aún no la sé</button>
   </section>;
 }

@@ -4,7 +4,7 @@ import { FolderOpen, Play } from "lucide-react";
 
 type Extra = { id: string; label: string; icon: ReactNode; content: (startTrial: () => void) => ReactNode };
 /**
- * Pestañas de un perfil. Abre en «Carpetas», para explorar lo que incluye antes de probar o pagar;
+ * Pestañas de un perfil. Abre en «Competencias», para explorar lo que incluye antes de probar o pagar;
  * con «Probar gratis» (?empezar=1) abre en la prueba.
  */
 export function ProfileTabs({ folders, trial, extra = [] }: { folders: (startTrial: () => void) => ReactNode; trial: (autoStart: boolean, key: number) => ReactNode; extra?: Extra[] }) {
@@ -19,7 +19,7 @@ export function ProfileTabs({ folders, trial, extra = [] }: { folders: (startTri
   const btn = (id: string, label: string, icon: ReactNode) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""} onClick={() => show(id)}>{icon} {label}</button>;
   return <>
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
-      {btn("carpetas", "Carpetas", <FolderOpen aria-hidden="true" />)}
+      {btn("carpetas", "Competencias", <FolderOpen aria-hidden="true" />)}
       {btn("prueba", "Prueba gratis", <Play aria-hidden="true" />)}
       {extra.map(e => btn(e.id, e.label, e.icon))}
     </div>

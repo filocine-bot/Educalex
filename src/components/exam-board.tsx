@@ -16,6 +16,7 @@ import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.function
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { AreaFolders } from "@/components/area-folders";
 import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
+import { CompetencyMap } from "@/components/competency-map";
 import { FolderPanel } from "@/components/folder-tile";
 import { DR_GROUPS, DR_NOTE, drGroupOf } from "@/lib/director-rural-groups";
 import { TRIAL_PART } from "@/lib/trial-parts";
@@ -56,6 +57,15 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
   const begin = useServerFn(startBlockAttempt);
   const topRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setBest(readBest()); }, [view]);
+  // Desde la infografía del perfil: #abrir=<competencia> entra directo a esa prueba.
+  useEffect(() => {
+    const id = /^#abrir=(.+)$/.exec(decodeURIComponent(window.location.hash))?.[1];
+    if (!id || !unlocked) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (id === "timed") { setView({ kind: "timed" }); return; }
+    const c = comps.flatMap(x => [x, ...(carpetasOf(x) ?? [])]).find(x => x.id === id);
+    if (c) setView({ kind: "component", c });
+  }, [comps, unlocked]);
   // Enlace directo a una prueba: /simulacros/ingreso-docente#matematicas lleva a su tarjeta.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
@@ -104,25 +114,16 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
       {!areaPick.pending && !unlocked && <ExamPromo name={cargo ? "Concurso para director rural" : profile === "rector" ? "Concurso para rector" : CONCURSO_NAME[profile]} profile={profile} comps={shown} />}
       {!areaPick.pending && <div className="exam-board-head">
         <h2>{area ? `Tu preparación en ${area.title}` : "Prepárate por componentes de la prueba"}</h2>
-        <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : area ? "Primero, lo propio de tu área; después, lo demás que se evalúa." : GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
+        <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : area ? "Primero, lo propio de tu área; después, lo demás que se evalúa." : GROUP_LABEL[profile].intro} Elige por dónde empezar.</p>
       </div>}
       {!unlocked && (!cargo && INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
       {areaPick.pending ? null : <>
-      {area && <><h3 className="exam-group">Tu área · {area.title} · {(carpetasOf(area) ?? []).reduce((n, c) => n + c.count, 0)} preguntas</h3><div className="exam-grid">{areaCarpetas(area).map(tile)}</div></>}
-      {cargo && drural && DR_GROUPS.map((g, i) => <Fragment key={g.label}><h3 className="exam-group">{g.label}</h3><div className="exam-grid">{(carpetasOf(drural) ?? []).filter(c => drGroupOf(c) === i).map(tile)}</div></Fragment>)}
-      {(["comunes", "pedagogicas"] as const).map(g => { const items = shown.filter(c => c.group === g); if (items.length === 0) return null; const flat = items.filter(c => !carpetasOf(c));
-        return <Fragment key={g}><h3 className="exam-group">{area ? "Práctica adicional · " : ""}{g === "comunes" ? GROUP_LABEL[profile].comunes : GROUP_LABEL[profile].propio}</h3>
-        {flat.length > 0 && <div className="exam-grid">{flat.map(tile)}</div>}
-        <AreaFolders kind="componente" areas={items} renderCarpeta={tile} /></Fragment>; })}
+      <CompetencyMap profile={profile} area={area} cargo={cargo} owned={unlocked} to="" onOpen={(id, c) => id === "timed" ? go({ kind: "timed" }) : c && go({ kind: "component", c })} actions={<ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />} />
       {!area && !cargo && shown.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {shown.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <AreaFolders areas={shown.filter(c => c.group === "areas")} renderCarpeta={tile} /></>}
       </>}
       {profile === "rector" && <CargoSwitch cargo={cargo} />}
       <EducatiaCard />
-      <h3 className="exam-group">Prueba completa</h3>
-      <div className="exam-grid">
-        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>{cargo ? "40 preguntas de director rural" : profile !== "rector" && comps.some(c => c.group === "areas" && c.count >= 400) ? "40 preguntas de tu área: 20 generales y 20 específicas" : "40 preguntas cronometradas, estilo examen"}</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
-      </div>
     </>}
 
     {view.kind !== "board" && <button type="button" className="exam-back" onClick={() => go(view.kind === "quiz" ? { kind: "component", c: view.c } : { kind: "board" })}><ArrowLeft aria-hidden="true" /> {view.kind === "quiz" ? `Volver a ${view.c.title}` : "Volver a los componentes"}</button>}
