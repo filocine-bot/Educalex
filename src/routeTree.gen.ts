@@ -76,6 +76,7 @@ import { Route as RecursosRecursoRouteImport } from './routes/recursos.$recurso'
 import { Route as SimulacrosIndexRouteImport } from './routes/simulacros.index'
 import { Route as SimulacrosAscensoReubicacionRouteImport } from './routes/simulacros.ascenso-reubicacion'
 import { Route as SimulacrosCoordinadorRouteImport } from './routes/simulacros.coordinador'
+import { Route as SimulacrosDirectorRuralRouteImport } from './routes/simulacros.director-rural'
 import { Route as SimulacrosIngresoDocenteRouteImport } from './routes/simulacros.ingreso-docente'
 import { Route as SimulacrosRectorRouteImport } from './routes/simulacros.rector'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -442,6 +443,11 @@ const SimulacrosCoordinadorRoute = SimulacrosCoordinadorRouteImport.update({
   path: '/simulacros/coordinador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SimulacrosDirectorRuralRoute = SimulacrosDirectorRuralRouteImport.update({
+  id: '/simulacros/director-rural',
+  path: '/simulacros/director-rural',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SimulacrosIngresoDocenteRoute =
   SimulacrosIngresoDocenteRouteImport.update({
     id: '/simulacros/ingreso-docente',
@@ -586,6 +592,7 @@ export interface FileRoutesByFullPath {
   '/recursos/$recurso': typeof RecursosRecursoRoute
   '/simulacros/ascenso-reubicacion': typeof SimulacrosAscensoReubicacionRoute
   '/simulacros/coordinador': typeof SimulacrosCoordinadorRoute
+  '/simulacros/director-rural': typeof SimulacrosDirectorRuralRoute
   '/simulacros/ingreso-docente': typeof SimulacrosIngresoDocenteRoute
   '/simulacros/rector': typeof SimulacrosRectorRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
@@ -667,6 +674,7 @@ export interface FileRoutesByTo {
   '/recursos/$recurso': typeof RecursosRecursoRoute
   '/simulacros/ascenso-reubicacion': typeof SimulacrosAscensoReubicacionRoute
   '/simulacros/coordinador': typeof SimulacrosCoordinadorRoute
+  '/simulacros/director-rural': typeof SimulacrosDirectorRuralRoute
   '/simulacros/ingreso-docente': typeof SimulacrosIngresoDocenteRoute
   '/simulacros/rector': typeof SimulacrosRectorRoute
   '/biblioteca': typeof BibliotecaIndexRoute
@@ -751,6 +759,7 @@ export interface FileRoutesById {
   '/recursos/$recurso': typeof RecursosRecursoRoute
   '/simulacros/ascenso-reubicacion': typeof SimulacrosAscensoReubicacionRoute
   '/simulacros/coordinador': typeof SimulacrosCoordinadorRoute
+  '/simulacros/director-rural': typeof SimulacrosDirectorRuralRoute
   '/simulacros/ingreso-docente': typeof SimulacrosIngresoDocenteRoute
   '/simulacros/rector': typeof SimulacrosRectorRoute
   '/biblioteca/': typeof BibliotecaIndexRoute
@@ -835,6 +844,7 @@ export interface FileRouteTypes {
     | '/recursos/$recurso'
     | '/simulacros/ascenso-reubicacion'
     | '/simulacros/coordinador'
+    | '/simulacros/director-rural'
     | '/simulacros/ingreso-docente'
     | '/simulacros/rector'
     | '/biblioteca/'
@@ -916,6 +926,7 @@ export interface FileRouteTypes {
     | '/recursos/$recurso'
     | '/simulacros/ascenso-reubicacion'
     | '/simulacros/coordinador'
+    | '/simulacros/director-rural'
     | '/simulacros/ingreso-docente'
     | '/simulacros/rector'
     | '/biblioteca'
@@ -999,6 +1010,7 @@ export interface FileRouteTypes {
     | '/recursos/$recurso'
     | '/simulacros/ascenso-reubicacion'
     | '/simulacros/coordinador'
+    | '/simulacros/director-rural'
     | '/simulacros/ingreso-docente'
     | '/simulacros/rector'
     | '/biblioteca/'
@@ -1075,6 +1087,7 @@ export interface RootRouteChildren {
   RecursosRecursoRoute: typeof RecursosRecursoRoute
   SimulacrosAscensoReubicacionRoute: typeof SimulacrosAscensoReubicacionRoute
   SimulacrosCoordinadorRoute: typeof SimulacrosCoordinadorRoute
+  SimulacrosDirectorRuralRoute: typeof SimulacrosDirectorRuralRoute
   SimulacrosIngresoDocenteRoute: typeof SimulacrosIngresoDocenteRoute
   SimulacrosRectorRoute: typeof SimulacrosRectorRoute
   BibliotecaIndexRoute: typeof BibliotecaIndexRoute
@@ -1556,6 +1569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SimulacrosCoordinadorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/simulacros/director-rural': {
+      id: '/simulacros/director-rural'
+      path: '/simulacros/director-rural'
+      fullPath: '/simulacros/director-rural'
+      preLoaderRoute: typeof SimulacrosDirectorRuralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/simulacros/ingreso-docente': {
       id: '/simulacros/ingreso-docente'
       path: '/simulacros/ingreso-docente'
@@ -1767,6 +1787,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecursosRecursoRoute: RecursosRecursoRoute,
   SimulacrosAscensoReubicacionRoute: SimulacrosAscensoReubicacionRoute,
   SimulacrosCoordinadorRoute: SimulacrosCoordinadorRoute,
+  SimulacrosDirectorRuralRoute: SimulacrosDirectorRuralRoute,
   SimulacrosIngresoDocenteRoute: SimulacrosIngresoDocenteRoute,
   SimulacrosRectorRoute: SimulacrosRectorRoute,
   BibliotecaIndexRoute: BibliotecaIndexRoute,

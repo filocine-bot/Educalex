@@ -9,7 +9,7 @@ const NAME: Record<SimulationProfile, string> = {
   "ingreso-docente": "Ingreso a la carrera docente",
   "ascenso-reubicacion": "Ascenso y reubicación",
   coordinador: "Concurso para coordinador",
-  rector: "Concurso para rector y director rural",
+  rector: "Concurso para rector",
 };
 
 /** Pulsa una pestaña del perfil por su texto, para mostrar su contenido durante el recorrido. */
@@ -24,17 +24,17 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
   const steps = useMemo<TourStep[]>(() => {
     const comps = outlineOf(profile);
     const labels = GROUP_LABEL[profile];
-    const areas = areaOutlineOf(profile);
+    const areas = profile === "rector" ? [] : areaOutlineOf(profile);
     const page = pages[`/concursos/${profile}`] as { academicModules?: AcademicModule[] } | undefined;
     const modules = page?.academicModules ?? [];
     const list = (items: { title: string; count: number }[]) => items.map(c => `${c.title} (${c.count})`).join(", ");
     const comunes = comps.filter(c => c.group === "comunes");
     const propio = comps.filter(c => c.group === "pedagogicas");
-    const areaTab = profile === "rector" ? "Director rural" : "Pruebas por área";
+    const areaTab = "de tu área";
     const s: TourStep[] = [
       {
         title: `Bienvenida al perfil: ${NAME[profile]}`,
-        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong>, <strong>Estructura de la prueba</strong>{areas.length > 0 && <> y <strong>{areaTab}</strong></>}. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
+        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong>, <strong>Estructura de la prueba</strong>{areas.length > 0 && <> y <strong>Prueba de tu área</strong></>}. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
         target: () => document.querySelector("#perfil-tabs"),
       },
       {
@@ -51,8 +51,8 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
       },
     ];
     if (areas.length > 0) s.push({
-      title: areaTab,
-      body: profile === "rector" ? <p>La carpeta del cargo de director rural: 10 preguntas gratis y 400 más con la preparación completa.</p> : <p>Una pestaña por área: {areas.map(a => a.title).join(", ")}. El primer bloque de cada área es gratis.</p>,
+      title: "Prueba de tu área",
+      body: <p>10 preguntas gratis del área que elegiste. Arriba, en «Tu área», puedes cambiarla.</p>,
       before: tab(areaTab),
       target: panel,
     });
@@ -61,7 +61,7 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
       body: <><p>El simulacro completo, organizado en bloques cortos de práctica (entre paréntesis, cuántas preguntas hay):</p><ul>
         {comunes.length > 0 && <li><strong>{labels.comunes}:</strong> {list(comunes)}.</li>}
         {propio.length > 0 && <li><strong>{labels.propio}:</strong> {list(propio)}.</li>}
-        {areas.length > 0 && <li><strong>{areaGroupLabel(profile)}:</strong> {list(areas)}.</li>}
+        {areas.length > 0 && <li><strong>{areaGroupLabel(profile)}:</strong> una carpeta por cada una de las {areas.length} áreas; tú ves la tuya.</li>}
         <li><strong>Simulacro con tiempo:</strong> 40 preguntas cronometradas, estilo examen.</li></ul>
         <p>Se habilitan con el pago único del perfil.</p></>,
       before: tab("Prueba gratis"),

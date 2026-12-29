@@ -14,7 +14,7 @@ const profileLinks = (section: 'concursos' | 'simulacros'): HeaderLink[] =>
 export const headerNavigation: HeaderItem[] = [
   { label: 'Inicio', to: '/' },
   { label: 'Programas', to: '/concursos', children: [...profileLinks('concursos'), { label: 'Concurso para director rural', to: '/concursos/director-rural' }] },
-  { label: 'Simulacro gratis', to: '/simulacros', children: [...profileLinks('simulacros'), { label: 'Director rural', to: '/concursos/director-rural' }] },
+  { label: 'Simulacro gratis', to: '/simulacros', children: [...profileLinks('simulacros'), { label: 'Concurso para director rural', to: '/simulacros/director-rural' }] },
   { label: 'Planes y precios', to: '/planes' },
   { label: 'Diario EDUCALEX', to: '/diario' },
   { label: 'Biblioteca normativa', to: '/biblioteca', compact: true, children: [

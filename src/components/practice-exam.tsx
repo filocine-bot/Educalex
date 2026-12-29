@@ -10,21 +10,22 @@ import { publicBank, outlineOf } from "@/lib/public-bank-data";
 import { getTimedExam } from "@/lib/paid-questions.functions";
 import { usePracticeSession } from "@/components/practice-session";
 import { practiceProvenance } from "@/lib/competition-references";
+import { ALL_AREAS, AREA_KEY, saveArea } from "@/components/area-picker";
 import { ResultDetail } from "@/components/practice-results";
 
-const AREA_KEY = "educalex-area-elegida";
 /** Área elegida en las carpetas (ingreso y ascenso). El simulacro con tiempo toma 40 del banco de esa área. */
-function useChosenArea(profile: SimulationProfile) {
-  const areas = outlineOf(profile).filter(c => c.group === "areas" && c.count >= 400);
-  const [area, setArea] = useState<string>("");
+function useChosenArea(profile: SimulationProfile, cargo?: string) {
+  // Rector y director rural se practican por separado: el cargo lo fija la página, sin selector.
+  const areas = profile === "rector" ? [] : outlineOf(profile).filter(c => c.group === "areas" && c.count >= 400);
+  const [area, setArea] = useState<string>(cargo ?? "");
   useEffect(() => { try { const v = localStorage.getItem(AREA_KEY); if (v && areas.some(a => a.id === v)) setArea(v); } catch { /* sin almacenamiento */ } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
-  const choose = (id: string) => { setArea(id); try { localStorage.setItem(AREA_KEY, id); } catch { /* sin almacenamiento */ } };
+  const choose = (id: string) => { setArea(id); saveArea(id || ALL_AREAS); };
   return { areas, area, choose };
 }
 
-export function PracticeExam({ profile }: { profile: SimulationProfile }) {
-  const { areas, area, choose: chooseArea } = useChosenArea(profile);
+export function PracticeExam({ profile, cargo }: { profile: SimulationProfile; cargo?: "director-rural" }) {
+  const { areas, area, choose: chooseArea } = useChosenArea(profile, cargo);
   // Las 40 preguntas se piden al servidor al comenzar; aquí solo hay el título y el número de preguntas.
   const meta = publicBank.timed[profile]!;
   const fetchExam = useServerFn(getTimedExam);
@@ -109,7 +110,7 @@ export function PracticeExam({ profile }: { profile: SimulationProfile }) {
   const question = bank.questions[index];
   if (phase === "done" && result) return <ResultDetail result={result} questions={bank.questions} title={bank.title} onRepeat={() => { setPhase("ready"); setResult(null); }} />;
   if (phase === "ready") return <section className="practice-setup" aria-label="Preparar práctica">
-    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{meta.title}: {meta.count} situaciones pedagógicas</h2><p className="sim-note">{CASOS_SIMULADOS}</p>
+    <p className="course-kicker">{practiceProvenance.label}</p><p className="academic-pending">{practiceProvenance.review}</p><h2>{cargo ? "Simulacro con tiempo de director rural" : meta.title}: {meta.count} situaciones pedagógicas</h2><p className="sim-note">{CASOS_SIMULADOS}</p>
     <ul className="practice-instructions"><li>Una respuesta por pregunta, con opciones A–D. Cada acierto suma un punto, sin penalización por error.</li><li>Puedes cambiar tus respuestas y marcar preguntas para revisar antes de entregar.</li><li>La calificación y las explicaciones aparecen únicamente después de entregar. Al agotarse el tiempo se entregan las respuestas registradas.</li><li>No es una prueba oficial CNSC/ICFES ni reproduce su formato, requisitos o claves.</li><li>El intento en curso se pierde al salir de esta página; si ingresas, las entregas se guardan en tu cuenta. Sin cuenta, son temporales y se pierden al recargar.</li></ul>
     {areas.length > 0 && <div className="practice-area"><label className="practice-duration">{profile === "rector" ? "Cargo" : "Tu área"}<select value={area} onChange={event => { chooseArea(event.target.value); setBank({ title: meta.title, questions: [] }); }}><option value="">{profile === "rector" ? "Rector" : "Simulacro general (sin área)"}</option>{areas.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
       {area ? <table className="practice-area-mix"><caption>{profile === "rector" ? "Así se reparten las 40 preguntas de director rural" : "Así se reparten las 40 preguntas de tu área"}</caption><tbody><tr><th scope="row">Competencias generales</th><td>Lectura crítica 4 · Razonamiento cuantitativo 4 · Competencias blandas 6 · Psicotécnica 6</td><td><b>20</b></td></tr><tr><th scope="row">{profile === "rector" ? "Conocimientos del cargo" : "Saberes específicos"}</th><td>{profile === "rector" ? "Las cuatro gestiones del director rural" : <>Disciplinares y pedagógicas de {areas.find(a => a.id === area)?.title}</>}{profile === "ascenso-reubicacion" ? ", con la prueba pedagógica de ascenso" : ""}</td><td><b>20</b></td></tr></tbody></table>

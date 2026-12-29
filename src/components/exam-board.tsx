@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, BarChart3, BookOpen, ListChecks, MessageCircleQuestion, Sparkles, FlaskConical, Languages, Globe2, Calculator, CheckCircle2, Clock3, GraduationCap, HeartHandshake, Lock, PenLine, RotateCcw, Scale, Users, XCircle, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpen, ListChecks, MessageCircleQuestion, Sparkles, FlaskConical, Languages, Globe2, Calculator, CheckCircle2, Clock3, GraduationCap, HeartHandshake, Lock, PenLine, RotateCcw, Scale, School, Users, XCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
 import { useMyPremium } from "@/components/premium-purchase";
@@ -14,7 +14,9 @@ import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type O
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
-import { AreaFolders, CargoFolders } from "@/components/area-folders";
+import { AreaFolders } from "@/components/area-folders";
+import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
+import { DR_GROUPS, DR_NOTE, drGroupOf } from "@/components/director-rural-home";
 import { TRIAL_PART } from "@/lib/trial-parts";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
@@ -31,8 +33,13 @@ const saveBest = (k: string, v: number) => { try { const b = readBest(); if ((b[
 type View = { kind: "board" } | { kind: "component"; c: OutlineComponent } | { kind: "quiz"; c: OutlineComponent; b: OutlineBlock; questions: PracticeQuestion[]; review?: PracticeQuestion[] } | { kind: "timed" };
 
 /** Preparación completa organizada como la prueba: componentes comunes y pedagógicos, en bloques cortos de práctica. */
-export function ExamBoard({ profile, timed }: { profile: SimulationProfile; timed: ReactNode }) {
+export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfile; timed: ReactNode; cargo?: "director-rural" }) {
   const comps = useMemo(() => outlineOf(profile), [profile]);
+  // Cada persona ve solo lo suyo: su área (ingreso y ascenso) o su cargo (rector o director rural).
+  const areaPick = useMyArea(profile);
+  const area = areaPick.area;
+  const drural = comps.find(c => c.id === "director-rural");
+  const shown = cargo ? comps.filter(c => c.id === cargo) : comps.filter(c => profile === "rector" ? c.group !== "areas" : !area || c.group !== "areas" || c.id === area.id);
   const premium = useMyPremium();
   const { user } = useAccount();
   // Las preguntas pagadas se piden al servidor, que vuelve a comprobar el acceso.
@@ -84,45 +91,36 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
     finally { setLoadingBlock(""); }
   }
 
-  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {CONCURSO_NAME[profile]}</strong><span>Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo.</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
+  const tile = (c: OutlineComponent) => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />;
+  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {cargo ? "Director rural" : CONCURSO_NAME[profile]}</strong><span>{cargo ? DR_NOTE : "Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
 
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}
     {view.kind === "board" && <>
+      {areaPick.pending ? <AreaPicker profile={profile} areas={areaPick.areas} onChoose={areaPick.choose} /> : areaPick.areas.length > 0 && <AreaBar area={area} onChange={() => areaPick.choose("")} />}
       {/* Sin la preparación completa, la página abre con la prueba gratis (antes solo mostraba bloques cerrados). */}
-      {!unlocked && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>}
-      <ExamPromo profile={profile} comps={comps} />
-      <div className="exam-board-head">
+      {!unlocked && !areaPick.pending && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} {...(cargo ? { bank: cargo } : {})} trialOnly /></section>}
+      {!areaPick.pending && <ExamPromo name={cargo ? "Concurso para director rural" : profile === "rector" ? "Concurso para rector" : CONCURSO_NAME[profile]} profile={profile} comps={shown} />}
+      {!areaPick.pending && <div className="exam-board-head">
         <h2>Prepárate por componentes de la prueba</h2>
-        <p>{GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
-      </div>
-      {!unlocked && (INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
-      {profile === "rector" ? <CargoFolders cargos={[
-        { id: "rector", title: "Rector", count: comps.filter(c => c.group !== "areas").reduce((n, c) => n + c.count, 0), carpetas: comps.filter(c => c.group !== "areas").reduce((n, c) => n + (carpetasOf(c)?.length ?? 1), 0), content: <>
-      {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
-      {comps.some(c => c.group === "comunes" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "comunes" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
-      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "comunes")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} />
-      {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
-      {comps.some(c => c.group === "pedagogicas" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
-      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "pedagogicas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
-      </> },
-        ...comps.filter(c => c.id === "director-rural").map(d => ({ id: d.id, title: d.title, count: (carpetasOf(d) ?? []).reduce((n, c) => n + c.count, 0), carpetas: carpetasOf(d)?.length ?? 1, content: <>{(() => { const dr = comps.find(c => c.id === "director-rural"); const drc = dr ? carpetasOf(dr) ?? [] : [];
-        return dr ? <><h4 className="exam-group">Carpetas de Director rural · {drc.reduce((n, c) => n + c.count, 0)} preguntas</h4><div className="exam-grid">{drc.map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div></> : null; })()}</> })),
-      ]} /> : <>
-      {comps.some(c => c.group === "comunes") && <h3 className="exam-group">{GROUP_LABEL[profile].comunes}</h3>}
-      {comps.some(c => c.group === "comunes" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "comunes" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
-      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "comunes")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} />
-      {comps.some(c => c.group === "pedagogicas") && <><h3 className="exam-group">{GROUP_LABEL[profile].propio}</h3>
-      {comps.some(c => c.group === "pedagogicas" && !carpetasOf(c)) && <div className="exam-grid">{comps.filter(c => c.group === "pedagogicas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>}
-      <AreaFolders kind="componente" areas={comps.filter(c => c.group === "pedagogicas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
-      {comps.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3>{<p className="areas-included"><strong>Áreas incluidas:</strong> {comps.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>}
-      <div className="exam-grid">{comps.filter(c => c.group === "areas" && !carpetasOf(c)).map(c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />)}</div>
-      <AreaFolders areas={comps.filter(c => c.group === "areas")} renderCarpeta={c => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />} /></>}
+        <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
+      </div>}
+      {!unlocked && (!cargo && INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
+      {areaPick.pending ? null : <>
+      {area && <><h3 className="exam-group">Tu área · {area.title} · {(carpetasOf(area) ?? []).reduce((n, c) => n + c.count, 0)} preguntas</h3><div className="exam-grid">{(carpetasOf(area) ?? []).map(tile)}</div></>}
+      {cargo && drural && DR_GROUPS.map((g, i) => <Fragment key={g.label}><h3 className="exam-group">{g.label}</h3><div className="exam-grid">{(carpetasOf(drural) ?? []).filter(c => drGroupOf(c) === i).map(tile)}</div></Fragment>)}
+      {(["comunes", "pedagogicas"] as const).map(g => { const items = shown.filter(c => c.group === g); if (items.length === 0) return null; const flat = items.filter(c => !carpetasOf(c));
+        return <Fragment key={g}><h3 className="exam-group">{g === "comunes" ? GROUP_LABEL[profile].comunes : GROUP_LABEL[profile].propio}</h3>
+        {flat.length > 0 && <div className="exam-grid">{flat.map(tile)}</div>}
+        <AreaFolders kind="componente" areas={items} renderCarpeta={tile} /></Fragment>; })}
+      {!area && !cargo && shown.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {shown.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
+      <AreaFolders areas={shown.filter(c => c.group === "areas")} renderCarpeta={tile} /></>}
       </>}
+      {profile === "rector" && <CargoSwitch cargo={cargo} />}
       <EducatiaCard />
       <h3 className="exam-group">Prueba completa</h3>
       <div className="exam-grid">
-        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>{comps.some(c => c.group === "areas" && c.count >= 400) ? "40 preguntas de tu área: 20 generales y 20 específicas" : "40 preguntas cronometradas, estilo examen"}</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
+        <button type="button" className={`exam-tile tone-timed${unlocked ? "" : " is-locked"}`} onClick={() => go({ kind: "timed" })}><Clock3 aria-hidden="true" /><strong>Simulacro con tiempo</strong><small>{cargo ? "40 preguntas de director rural" : profile !== "rector" && comps.some(c => c.group === "areas" && c.count >= 400) ? "40 preguntas de tu área: 20 generales y 20 específicas" : "40 preguntas cronometradas, estilo examen"}</small>{!unlocked && <Lock className="exam-lock" aria-label="Requiere la preparación completa" />}</button>
       </div>
     </>}
 
@@ -150,11 +148,13 @@ export function ExamBoard({ profile, timed }: { profile: SimulationProfile; time
 }
 
 /** Presentación de la preparación con datos reales del perfil (sin cifras de ventas ni testimonios). */
-function ExamPromo({ profile, comps }: { profile: SimulationProfile; comps: OutlineComponent[] }) {
-  const total = comps.reduce((n, c) => n + c.count, 0);
+function ExamPromo({ name, profile, comps }: { name: string; profile: SimulationProfile; comps: OutlineComponent[] }) {
+  // Se cuentan las preguntas de las carpetas (sin las 10 gratis de cada área).
+  const total = comps.reduce((n, c) => n + (carpetasOf(c)?.reduce((m, x) => m + x.count, 0) ?? c.count), 0);
+  const folders = comps.length === 1 ? carpetasOf(comps[0]!)?.length ?? 1 : comps.length;
   return <section className="exam-promo" aria-label="Qué incluye la preparación">
     <div className="exam-promo-copy">
-      <p className="exam-promo-kicker"><Sparkles aria-hidden="true" /> {CONCURSO_NAME[profile]}</p>
+      <p className="exam-promo-kicker"><Sparkles aria-hidden="true" /> {name}</p>
       <h2>Entrena con casos como los de la prueba y llega seguro al examen</h2>
       <p>Preguntas originales con contexto, organizadas por componentes de la prueba. Después de cada respuesta ves la explicación y la norma que la sustenta.</p>
       <ul className="exam-promo-list">
@@ -165,7 +165,7 @@ function ExamPromo({ profile, comps }: { profile: SimulationProfile; comps: Outl
     </div>
     <dl className="exam-promo-stats">
       <div><dt>Preguntas de práctica</dt><dd>{total}</dd></div>
-      <div><dt>Componentes</dt><dd>{comps.length}</dd></div>
+      <div><dt>{comps.length === 1 ? "Carpetas" : "Componentes"}</dt><dd>{folders}</dd></div>
       <div><dt>Simulacro con tiempo</dt><dd>40</dd></div>
       <div><dt>Explicación y norma</dt><dd>100 %</dd></div>
     </dl>
@@ -175,6 +175,12 @@ function ExamPromo({ profile, comps }: { profile: SimulationProfile; comps: Outl
       <li><BarChart3 aria-hidden="true" /><span><strong>3. Mide tu avance</strong> Guarda tu mejor resultado y repite.</span></li>
     </ol>
   </section>;
+}
+
+/** Rector y Director rural son perfiles separados, pero la misma compra abre los dos: este enlace lleva al otro. */
+function CargoSwitch({ cargo }: { cargo?: string | undefined }) {
+  return <aside className="cargo-switch"><School aria-hidden="true" /><p><strong>{cargo ? "¿También te interesa el cargo de rector?" : "¿Te presentas a director rural?"}</strong><span>Tiene su propia página, con sus carpetas. La misma compra abre las dos.</span></p>
+    <Link to={cargo ? "/simulacros/rector" : "/simulacros/director-rural"} className="h2-btn">{cargo ? "Ir a Rector" : "Ir a Director rural"}</Link></aside>;
 }
 
 /** EducatIA dentro de la página: el botón flotante se oculta en los simulacros para no tapar las opciones. */

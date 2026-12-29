@@ -4,7 +4,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, FolderOpen, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
 import { PracticeGame } from "@/components/practice-game";
-import { AreaFolders, CargoFolders } from "@/components/area-folders";
+import { AreaFolders } from "@/components/area-folders";
+import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
@@ -102,23 +103,28 @@ export function FreeTools({ profile }: { profile: SimulationProfile }) {
 /** Página de perfil: pestañas «Prueba gratis» y «Estructura de la prueba»; al final, las competencias con candado y el pago. */
 export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const [tab, setTab] = useState<"prueba" | "estructura" | "areas">("prueba");
-  const hasAreas = areaOutlineOf(profile).length > 0;
+  // Director rural tiene página propia; aquí las áreas son solo las de ingreso y ascenso.
+  const hasAreas = profile !== "rector" && areaOutlineOf(profile).length > 0;
+  const { areas, area, pending, choose } = useMyArea(profile);
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  if (pending) return <AreaPicker profile={profile} areas={areas} onChoose={choose} />;
   return <>
+    {areas.length > 0 && <AreaBar area={area} onChange={() => choose("")} />}
     <ProfileTour profile={profile} />
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
-      {hasAreas && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> {profile === "rector" ? "Director rural" : "Pruebas por área"}</button>}
+      {hasAreas && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> {area ? "Prueba de tu área" : "Pruebas por área"}</button>}
     </div>
     <div role="tabpanel">
-      {tab === "areas" ? <AreaTests profile={profile} /> : tab === "prueba"
+      {tab === "areas" ? <AreaTests key={area?.id ?? "todas"} profile={profile} only={area?.id} /> : tab === "prueba"
         ? <section className="trial-game" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>
         : <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={() => show("prueba")}><Play aria-hidden="true" /> Iniciar prueba gratis</button></>}
     </div>
     {/* Primero se prueba gratis; después la invitación a la preparación completa (orden del embudo, dic. 2026). */}
     <ProfileTopPay profile={profile} />
-    <CompetencyLocks profile={profile} />
+    <CompetencyLocks profile={profile} area={area?.id} />
+    {profile === "rector" && <p className="areas-included"><strong>¿Te presentas a director rural?</strong> Tiene su propia prueba gratis y sus propias carpetas: <Link to="/concursos/director-rural">ir a Director rural</Link>.</p>}
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
       <h2 id="trial-ex-title">Ejemplos de práctica</h2>
       <div className="trial-ex-grid">
@@ -163,15 +169,17 @@ export function ProfileTopPay({ profile, name, note }: { profile: SimulationProf
 const TILE_ICON: Record<string, LucideIcon> = { matematicas: Calculator, sociales: Globe2, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, lectura: BookOpen, cuantitativo: Calculator, blandas: Users, psicotecnica: HeartHandshake, ensenar: GraduationCap, evaluar: PenLine, incluir: HeartHandshake, convivencia: Scale, academica: GraduationCap, acompanamiento: HeartHandshake, directiva: Users, administrativa: Calculator, comunitaria: HeartHandshake, practica: GraduationCap, reflexion: PenLine, carrera: Scale };
 
 /** Competencias que evalúa la preparación completa: con candado hasta pagar; con el pago, enlazan al simulacro. */
-function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
+function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?: string | undefined }) {
   const { level } = useMyPremium();
   const owned = level(profile) >= 3;
   const comps = outlineOf(profile);
   const labels = GROUP_LABEL[profile];
+  const mine = comps.find(c => c.id === area);
   const groups = [
+    { label: mine ? `Tu área · ${mine.title}` : "", items: mine ? carpetasOf(mine) ?? [] : [] },
     { label: labels.comunes, items: comps.filter(c => c.group === "comunes") },
     { label: labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
-    { label: areaGroupLabel(profile), items: comps.filter(c => c.group === "areas") },
+    { label: areaGroupLabel(profile), items: mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas") },
   ].filter(g => g.items.length > 0);
   const tile = (key: string, Icon: LucideIcon, title: string, sub: string, tone: string) => {
     const inner = <><Icon aria-hidden="true" /><strong>{title}</strong><small>{sub}</small>{!owned && <Lock className="exam-lock" aria-label="Se habilita con el pago" />}</>;
@@ -182,21 +190,10 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
   return <section className="comp-locks" aria-labelledby="comp-locks-title">
     <h2 id="comp-locks-title">{owned ? "Tu preparación completa" : "Pasa al siguiente nivel: competencias que se evaluarán"}</h2>
     <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
-    {profile === "rector" ? (() => {
-      const dr = comps.find(c => c.id === "director-rural"); const drc = dr ? carpetasOf(dr) ?? [] : [];
-      const own = comps.filter(c => c.group !== "areas");
-      return <CargoFolders cargos={[
-        { id: "rector", title: "Rector", count: own.reduce((n, c) => n + c.count, 0), carpetas: own.reduce((n, c) => n + (carpetasOf(c)?.length ?? 1), 0), content: <>    {groups.filter(g => g.label !== areaGroupLabel(profile)).map(g => <div key={g.label}>
+    {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
-      <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
-      <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />
-    </div>)}</> },
-        ...(dr ? [{ id: "director-rural", title: "Director rural", count: drc.reduce((n, c) => n + c.count, 0), carpetas: drc.length, content: <><h4 className="exam-group">Carpetas de Director rural · {drc.reduce((n, c) => n + c.count, 0)} preguntas</h4><div className="exam-grid">{drc.map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, "areas"); })}</div></> }] : []),
-      ]} />;
-    })() : groups.map(g => <div key={g.label}>
-      <h3 className="exam-group">{g.label}</h3>
-      <div className="exam-grid">{g.items.filter(c => !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
-      <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />
+      <div className="exam-grid">{g.items.filter(c => g.label.startsWith("Tu área") || !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
+      {!g.label.startsWith("Tu área") && <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />}
     </div>)}
     <h3 className="exam-group">Prueba completa</h3>
     <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas cronometradas, estilo examen", "timed")}</div>
@@ -207,9 +204,9 @@ function CompetencyLocks({ profile }: { profile: SimulationProfile }) {
 }
 
 /** Pruebas por área: una pestaña por área lista; al pulsarla se abre el primer bloque (gratis). Los demás bloques van con la preparación completa. */
-function AreaTests({ profile }: { profile: SimulationProfile }) {
+function AreaTests({ profile, only }: { profile: SimulationProfile; only?: string | undefined }) {
   // Solo el bloque 1 de cada área (gratis) llega al navegador.
-  const areas = areaOutlineOf(profile);
+  const areas = areaOutlineOf(profile).filter(a => !only || a.id === only);
   const [sel, setSel] = useState(areas[0]!.id);
   const [round, setRound] = useState(0);
   const [review, setReview] = useState<PracticeQuestion[] | null>(null);
@@ -228,12 +225,12 @@ function AreaTests({ profile }: { profile: SimulationProfile }) {
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
-    {profile === "rector" ? <p className="areas-included"><strong>Director rural:</strong> carpeta del cargo dentro de la preparación de rector, con 10 preguntas gratis y 400 más en la preparación completa.</p> : <p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>}
+    {!only && <><p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
-    </div>
+    </div></>}
     <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. {free.length < (blocks[0]?.count ?? 0) ? `Las primeras ${free.length} preguntas del bloque 1 son gratis.` : "El bloque 1 es gratis."} Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
-    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · ${free.length < (blocks[0]?.count ?? 0) ? `Bloque 1, primeras ${free.length} (gratis)` : "Bloque 1 (gratis)"}`} questions={review ?? free} review={!!review} halves={area.id === "director-rural"}
+    <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · ${free.length < (blocks[0]?.count ?? 0) ? `Bloque 1, primeras ${free.length} (gratis)` : "Bloque 1 (gratis)"}`} questions={review ?? free} review={!!review} halves
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />
     {rest > 0 && <div className={`area-more${owned ? " is-owned" : ""}`}>
       {owned ? <FolderOpen aria-hidden="true" /> : <Lock aria-hidden="true" />}<p><strong>{owned ? `${rest} preguntas más de ${area.title}: ya son tuyas` : `${rest} preguntas más de ${area.title}`}</strong><span>{owned ? "Están abiertas en tu preparación: toca «Continuar» para practicarlas." : "Se habilitan con la preparación completa, junto con las demás competencias."}</span></p>

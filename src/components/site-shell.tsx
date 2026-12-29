@@ -46,7 +46,7 @@ export function SiteHeader() {
   // «Mi cuenta» solo para quien ya ingresó; quien no tiene cuenta ve «Crear cuenta gratis» e «Ingresar».
   const navItems = headerNavigation.filter(item => user || item.to !== '/mi-cuenta').map(item => item.to === '/simulacros' && item.children ? { ...item, children: item.children.filter(c => mySims.some(m => c.to === `/simulacros/${m}`)) } : item);
   // Director rural tiene página propia, pero su cuenta y su compra son las de rector.
-  const isDirectorRural = pathname.startsWith("/concursos/director-rural");
+  const isDirectorRural = /^\/(concursos|simulacros)\/director-rural/.test(pathname);
   const fromProfile = isDirectorRural ? "rector" : /^\/(?:concursos|simulacros)\/(ingreso-docente|ascenso-reubicacion|coordinador|rector)/.exec(pathname)?.[1];
   const registerSearch = fromProfile ? { perfil: fromProfile } : {};
   const [busy, setBusy] = useState(false);

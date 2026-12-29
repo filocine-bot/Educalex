@@ -3400,3 +3400,19 @@ body.edx-protect main img { -webkit-user-drag: none; }
 @media (max-width:899px){.vt-grid .vt-card:nth-child(5){grid-column:1/-1}}
 .vt-rural .vt-band{background:#0f5a5a}.vt-rural .vt-photo{background:linear-gradient(180deg,#0f5a5a,#8accc4)}
 .vt-band h3 small.vt-sub{display:block;margin:.15rem 0 0!important;max-width:none;text-align:left;color:#fff!important;font-size:.8rem;font-weight:500;line-height:1.25}
+/* Elegir área al entrar al perfil (29 dic 2026) */
+.area-pick{border:3px solid #FFC928;border-radius:16px;background:#fff;padding:1.2rem 1rem;margin:0 0 1.2rem;text-align:center}
+.area-pick h2{font:800 1.5rem/1.2 Poppins,sans-serif;color:#102B50;margin:0}
+.area-pick>p{margin:.4rem 0 1rem;color:#334155}
+.area-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.6rem;text-align:left}
+.area-pick-grid button{display:flex;align-items:center;gap:.6rem;min-height:56px;padding:.5rem .8rem;border:2px solid #c9d6e6;border-radius:12px;background:#f7fafd;color:#102B50;font-weight:700;line-height:1.2;text-align:left;cursor:pointer}
+.area-pick-grid button:hover,.area-pick-grid button:focus-visible{border-color:#102B50;background:#fff6d9}
+.area-pick-grid svg{flex:none;width:24px;height:24px;color:#1c4da0}
+.area-pick-all{margin-top:1rem;min-height:44px;background:none;border:0;color:#102B50;font-weight:700;text-decoration:underline;cursor:pointer}
+.area-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1rem;padding:.5rem .9rem;border-radius:12px;background:#fff6d9;border:1px solid #FFC928;color:#102B50;scroll-margin-top:130px}
+.area-bar svg{width:20px;height:20px;flex:none}.area-bar span{flex:1}
+.area-bar button{min-height:40px;padding:0 1rem;border:2px solid #102B50;border-radius:10px;background:#fff;color:#102B50;font-weight:700;cursor:pointer}
+.cargo-switch{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:1.2rem 0;padding:.8rem 1rem;border-radius:12px;border:1px solid #8accc4;background:#eef8f6;color:#102B50}
+.cargo-switch p{flex:1 1 220px;margin:0}.cargo-switch p span{display:block;font-size:.9rem}.cargo-switch>svg{width:28px;height:28px;color:#0f5a5a}
+.cargo-switch .h2-btn{border:2px solid #0f5a5a;color:#0f5a5a;background:#fff}
+@media (max-width:520px){.area-pick-grid{grid-template-columns:1fr 1fr;gap:.45rem}.area-pick-grid button{padding:.4rem .5rem;font-size:.86rem;gap:.4rem}.area-pick-grid svg{width:20px;height:20px}}
