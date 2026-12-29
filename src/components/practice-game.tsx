@@ -14,6 +14,8 @@ import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
 import { TrialOffer } from "@/components/trial-offer";
 import { CASOS_SIMULADOS } from "@/lib/exam-labels";
 import { trackMk } from "@/lib/marketing-track";
+import { orderTrial, TRIAL_PART } from "@/lib/trial-parts";
+import { QuestionFigureView } from "@/components/question-figure";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -34,7 +36,7 @@ function writeTrial(bank: string, v: SavedTrial | null) {
 
 export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: GameBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
   // Solo las preguntas gratis (nivel Básico) llegan al navegador; los niveles pagados se muestran sin preguntas.
-  const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? t.basic : [] })); }, [bank]);
+  const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? (trialOnly ? orderTrial(bank, t.basic) : t.basic) : [] })); }, [bank, trialOnly]);
   const levels = trialOnly ? allLevels.filter(l => l.number === 1) : allLevels;
   const { progress, save, ready, signedIn } = useGameProgress();
   const premium = useMyPremium();
@@ -48,6 +50,8 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   const feedbackRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLHeadingElement>(null);
   const restored = useRef(false);
+  const [pause, setPause] = useState(false); // descanso entre las dos partes de la prueba gratis
+  const inParts = (r: Run) => trialOnly && !r.review && r.questions.length === TRIAL_PART * 2;
 
   useEffect(() => { if (run && chosen === null) questionRef.current?.focus(); }, [run?.index, run?.level.number, run?.review]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (chosen !== null) feedbackRef.current?.focus(); }, [chosen]);
@@ -65,7 +69,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
       const ok = await attemptsQ.begin(bank, level.number);
       if (!ok) return;
     }
-    setSummary(null); setChosen(null);
+    setSummary(null); setChosen(null); setPause(false);
     setRun({ level, review, questions, index: 0, answers: [], streak: 0, bestStreak: 0, points: 0 });
   }
 
@@ -81,6 +85,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
 
   function next() {
     if (!run) return;
+    if (inParts(run) && run.index + 1 === TRIAL_PART) setPause(true);
     if (run.index + 1 < run.questions.length) { setChosen(null); setRun({ ...run, index: run.index + 1 }); return; }
     finish(run);
   }
@@ -131,31 +136,49 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   const firstLevel = levels.find(l => l.number === 1);
   if (!ready && trialOnly && firstLevel) return <section className="game trial-start" aria-labelledby="trial-start-title" aria-busy="true">
     <h2 id="trial-start-title">Prueba gratis · {firstLevel.questions.length} preguntas</h2>
-    <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
+    <p>En dos partes de 5. Cada respuesta trae su explicación y su norma, y al final ves los temas que debes reforzar.</p>
     <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" disabled><span className="load-spin load-spin-sm" aria-hidden="true" /> Preparando la prueba…</button>
     <div className="load-wait load-wait-inline" role="status" aria-live="polite"><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>
   </section>;
   if (!ready) return <div className="load-wait" role="status" aria-live="polite"><span className="load-spin" aria-hidden="true" /><p>Cargando tu prueba…</p><p className="load-retry">¿Tarda demasiado? <a href="">Reintentar</a><a className="wa" href="https://wa.me/573018747379?text=Hola%2C%20la%20prueba%20de%20EDUCALEX%20no%20me%20carga." target="_blank" rel="noopener noreferrer">Ayuda por WhatsApp</a></p></div>;
 
+  // ---- Mitad de la prueba gratis: resultado parcial y continuar ----
+  if (run && pause) {
+    const right = run.answers.filter(a => a.correct).length;
+    const map = errorMap(run.questions, run.answers.filter(a => !a.correct).map(a => a.id));
+    return <section className="game trial-half" aria-labelledby="trial-half-title">
+      <p className="course-kicker">Parte 1 de 2 · terminada</p>
+      <h2 id="trial-half-title" tabIndex={-1} ref={el => el?.focus()}>Llevas {right} de {TRIAL_PART} correctas</h2>
+      <p>{map.length ? <>Hasta ahora, conviene reforzar: <strong>{map.map(g => g.competency).join(" · ")}</strong>.</> : "¡Muy bien! No tienes errores hasta ahora."}</p>
+      <button type="button" className="h2-btn h2-btn-gold trial-start-btn" onClick={() => setPause(false)}><Play aria-hidden="true" /> Seguir con las otras {TRIAL_PART}</button>
+      <p className="trial-half-note">También son gratis. Al final ves tu resultado completo y los temas por reforzar.</p>
+      {!signedIn && <small>Tu avance queda guardado en este navegador. <Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> para guardarlo en cualquier dispositivo.</small>}
+    </section>;
+  }
+
   // ---- Pregunta en juego ----
   if (run) {
     const q = run.questions[run.index]!;
     const doc = getLibraryDoc(q.documentId);
     const isRight = chosen !== null && chosen === q.correct;
+    const parts = inParts(run);
+    const second = run.index >= TRIAL_PART;
+    const shown = parts ? { n: (run.index % TRIAL_PART) + 1, of: TRIAL_PART, done: run.answers.length - (second ? TRIAL_PART : 0) } : { n: run.index + 1, of: run.questions.length, done: run.answers.length };
     return <section className="game" aria-labelledby="game-question">
       <div className="game-hud" aria-label="Marcador">
         <span><strong>{run.review ? "Repaso de errores" : trialOnly && run.level.number === 1 ? "Prueba gratis · nivel concurso" : `Nivel ${run.level.number} · ${run.level.name}`}</strong></span>
-        <span>Pregunta {run.index + 1} de {run.questions.length}</span>
+        <span>{parts && `Parte ${second ? 2 : 1} de 2 · `}Pregunta {shown.n} de {shown.of}</span>
         {!run.review && <span><Star aria-hidden="true" /> {run.points} puntos</span>}
         <span><Flame aria-hidden="true" /> Racha {run.streak}</span>
       </div>
-      <div className="game-progress" role="progressbar" aria-label="Avance del nivel" aria-valuemin={0} aria-valuemax={run.questions.length} aria-valuenow={run.answers.length}>
-        <span style={{ width: `${(run.answers.length / run.questions.length) * 100}%` }} />
+      <div className="game-progress" role="progressbar" aria-label="Avance del nivel" aria-valuemin={0} aria-valuemax={shown.of} aria-valuenow={shown.done}>
+        <span style={{ width: `${(shown.done / shown.of) * 100}%` }} />
       </div>
       {trialOnly && !signedIn && !run.review && <p className="trial-save-note">Tu avance se guarda en este navegador. <Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> para guardar tu progreso en cualquier dispositivo.</p>}
       <span className="course-kicker">{q.competency}</span>
       {q.context && <p className="question-context"><strong>Situación:</strong> {q.context}</p>}
+      {q.figure && <QuestionFigureView f={q.figure} />}
       <h2 id="game-question" ref={questionRef} tabIndex={-1} className="game-prompt">{q.prompt}</h2>
       <div className="game-options">
         {q.options.map((text, i) => {
@@ -177,7 +200,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
           {doc && <Link to={doc.shelf}>Ver la norma en la biblioteca</Link>}
           <Link to={q.course}>Estudiar el tema</Link>
         </p>
-        <Button variant="navy" onClick={next}>{run.index + 1 < run.questions.length ? "Siguiente pregunta" : "Ver resultados"}</Button>
+        <Button variant="navy" onClick={next}>{run.index + 1 === run.questions.length ? "Ver resultados" : parts && run.index + 1 === TRIAL_PART ? "Ver cómo voy" : "Siguiente pregunta"}</Button>
       </div>}
     </section>;
   }
@@ -222,7 +245,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   const basicLevel = levels.find(l => l.number === 1);
   if (trialOnly && basicLevel) return <section className="game trial-start" aria-labelledby="trial-start-title">
     <h2 id="trial-start-title">Prueba gratis · {basicLevel.questions.length} preguntas</h2>
-    <p>Preguntas tipo prueba, con explicación y norma después de cada respuesta. Al final ves tu resultado y los temas que debes reforzar.</p>
+    <p>En dos partes de 5. Cada respuesta trae su explicación y su norma, y al final ves los temas que debes reforzar.</p>
     <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" onClick={() => void start(basicLevel)}><Play aria-hidden="true" /> Iniciar prueba gratis</button>
     {!signedIn && <small><Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> si quieres guardar tu progreso.</small>}

@@ -3385,3 +3385,10 @@ body.edx-protect main img { -webkit-user-drag: none; }
 .signup-done form{margin-top:1rem;padding-top:1rem;border-top:1px solid #d6e0ee}
 .signup-done form p{font-weight:400;font-size:.92rem}
 .signup-done form button{min-height:44px;font-weight:700;text-decoration:underline;color:#102B50}
+
+/* Mitad de la prueba gratis (5 + 5) */
+.trial-half{display:grid;gap:.8rem;text-align:center;justify-items:center;padding:1.5rem 1rem;border:3px solid #FFC928;border-radius:16px;background:#fff}
+.trial-half h2{font:800 1.5rem Poppins,sans-serif;color:#102B50}
+.trial-half h2:focus{outline:none}
+.trial-half .trial-half-note{font-size:.95rem}
+.trial-half small a{text-decoration:underline;font-weight:700}
