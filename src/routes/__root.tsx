@@ -1,4 +1,5 @@
 import { AccessLinkHelp } from "@/components/access-link-help";
+import { PurchaseActivation } from "@/components/purchase-activation";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -177,7 +178,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AccountProvider><SiteHeader />
       <PracticeSessionProvider><main><Outlet /></main></PracticeSessionProvider>
-      <SiteFooter /><SafeBoundary name="inicio-flotante"><HomeLauncher /></SafeBoundary><SafeBoundary name="whatsapp"><WhatsappLauncher /></SafeBoundary><SafeBoundary name="educatia"><EducatiaLauncher /></SafeBoundary><SafeBoundary name="meta"><MetaPixel /></SafeBoundary><SafeBoundary name="google"><GoogleTag /></SafeBoundary><SafeBoundary name="proteccion"><ContentProtection /></SafeBoundary><PurchaseSummaryHost /><SafeBoundary name="enlace-vencido"><AccessLinkHelp /></SafeBoundary></AccountProvider>
+      <SiteFooter /><SafeBoundary name="inicio-flotante"><HomeLauncher /></SafeBoundary><SafeBoundary name="whatsapp"><WhatsappLauncher /></SafeBoundary><SafeBoundary name="educatia"><EducatiaLauncher /></SafeBoundary><SafeBoundary name="meta"><MetaPixel /></SafeBoundary><SafeBoundary name="google"><GoogleTag /></SafeBoundary><SafeBoundary name="proteccion"><ContentProtection /></SafeBoundary><PurchaseSummaryHost /><SafeBoundary name="activar-compra"><PurchaseActivation /></SafeBoundary><SafeBoundary name="enlace-vencido"><AccessLinkHelp /></SafeBoundary></AccountProvider>
     </QueryClientProvider>
   );
 }

@@ -69,7 +69,7 @@ export const adminMarketingData = createServerFn({ method: "POST" })
     for (let page = 1; page <= 10; page++) {
       const { data: ul, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
       if (error) break;
-      for (const u of ul.users) users.push({ id: u.id, email: u.email ?? "", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null });
+      for (const u of ul.users) if (!u.email?.endsWith("@pase.educalex.co")) users.push({ id: u.id, email: u.email ?? "", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null });
       if (ul.users.length < 1000) break;
     }
     const { data: profiles } = await supabaseAdmin.from("profiles").select("id,preparation_path");

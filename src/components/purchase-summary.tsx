@@ -94,9 +94,9 @@ export function PurchaseSummaryHost() {
         <ol>
           <li><CreditCard aria-hidden="true" /><span><strong>Pagas en Wompi</strong> con Nequi, PSE o tarjeta.</span></li>
           <li><FolderOpen aria-hidden="true" /><span><strong>Tus carpetas se activan de inmediato,</strong> apenas Wompi aprueba el pago.</span></li>
-          <li><Mail aria-hidden="true" /><span><strong>Te llega un correo</strong> con el enlace para entrar.</span></li>
+          <li><Mail aria-hidden="true" /><span><strong>También te llega un correo</strong> para entrar otro día o desde otro equipo.</span></li>
         </ol>
-        <p className="ps-muted">Con PSE o Nequi, la aprobación puede tardar unos minutos. Si no ves el correo, revisa «No deseado» o «Promociones».</p>
+        <p className="ps-muted">Con PSE o Nequi, la aprobación puede tardar unos minutos. Apenas se apruebe, tus carpetas se abren solas en este mismo equipo.</p>
       </div>
       {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact cargo={req.cargo} /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : profile === "ascenso-reubicacion" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><StructureFolders profile={profile} compra /><p className="ps-muted">Incluye el simulacro con tiempo de 40 preguntas, con explicación y norma en cada respuesta.</p></Suspense> : <div className="ps-includes">
         <p className="ps-h">Qué incluye</p>
@@ -113,7 +113,7 @@ export function PurchaseSummaryHost() {
         {signedEmail ? <p>Tu acceso quedará en tu cuenta: <strong>{signedEmail}</strong></p> : <>
           <label>Correo electrónico<input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={badEmail} /></label>
           <label>Escribe de nuevo tu correo<input type="email" inputMode="email" autoComplete="off" value={email2} onChange={e => setEmail2(e.target.value)} onPaste={e => e.preventDefault()} aria-invalid={mismatch} /></label>
-          <p className="ps-muted">A este correo llegará el enlace para entrar a tu preparación. Usa el mismo en Wompi.</p>
+          <p className="ps-muted">Con este correo entras otro día o desde otro equipo. Usa el mismo en Wompi.</p>
           {mismatch ? <p role="alert" className="ps-err">Los correos no coinciden.</p> : badEmail ? <p role="alert" className="ps-err">Escribe un correo válido.</p> : null}
         </>}
       </div>

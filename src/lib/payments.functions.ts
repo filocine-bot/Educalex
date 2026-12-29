@@ -42,7 +42,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (error) throw new Error("No se pudo crear la orden de pago.");
     const { data: u } = await context.supabase.auth.getUser();
     const signature = await integritySignature(reference, amountInCents, "COP", secret);
-    return { url: checkoutUrl({ publicKey: WOMPI_PUBLIC_KEY, reference, amountInCents, signature, redirectUrl: `${SITE}/pago/resultado?volver=${encodeURIComponent(data.returnPath)}`, email: u.user?.email ?? undefined }) };
+    const { claimFor } = await import("@/lib/purchase-claim.server");
+    return { reference, claim: await claimFor(reference).catch(() => ""), url: checkoutUrl({ publicKey: WOMPI_PUBLIC_KEY, reference, amountInCents, signature, redirectUrl: `${SITE}/pago/resultado?volver=${encodeURIComponent(data.returnPath)}`, email: u.user?.email ?? undefined }) };
   });
 
 /** Al volver de Wompi: consulta la transacción en Wompi y, si está aprobada, otorga el acceso. */
@@ -87,7 +88,29 @@ export const startDirectCheckout = createServerFn({ method: "POST" })
     const amountInCents = Math.round(product.priceCOP! * 100);
     const reference = guestReference(product.id);
     const signature = await integritySignature(reference, amountInCents, "COP", secret);
-    return { url: checkoutUrl({ publicKey: WOMPI_PUBLIC_KEY, reference, amountInCents, signature, redirectUrl: `${SITE}/pago/resultado?volver=${encodeURIComponent(data.returnPath)}` }) };
+    const { claimFor } = await import("@/lib/purchase-claim.server");
+    return { reference, claim: await claimFor(reference).catch(() => ""), url: checkoutUrl({ publicKey: WOMPI_PUBLIC_KEY, reference, amountInCents, signature, redirectUrl: `${SITE}/pago/resultado?volver=${encodeURIComponent(data.returnPath)}` }) };
+  });
+
+/**
+ * Abre las carpetas apenas Wompi aprueba, sin correo: el navegador que inició el pago presenta su comprobante.
+ * Si trae el ID de la transacción (al volver de Wompi) se consulta también directamente, sin esperar el aviso.
+ */
+export const claimPurchase = createServerFn({ method: "POST" })
+  .inputValidator(input => z.object({ reference: z.string().regex(/^EDX-[A-Za-z0-9-]{8,64}$/), claim: z.string().regex(/^[a-f0-9]{64}$/), id: z.string().regex(/^[A-Za-z0-9_-]{5,80}$/).optional(), hasSession: z.boolean().default(false) }).parse(input))
+  .handler(async ({ data }): Promise<{ status: string; product?: string; tokenHash?: string; needsLogin?: boolean }> => {
+    const { claimIsValid, openPurchase } = await import("@/lib/purchase-claim.server");
+    if (!(await claimIsValid(data.reference, data.claim))) throw new Error("Comprobante no válido.");
+    let seen = "";
+    if (data.id) {
+      try {
+        const res = await fetchWompiTransaction(data.id);
+        const tx = res.ok ? ((await res.json()) as { data?: { id: string; status: string; reference: string; amount_in_cents: number; currency: string; customer_email?: string } }).data : undefined;
+        if (tx && tx.reference === data.reference) { const { settlePayment } = await import("@/lib/payments.server"); seen = (await settlePayment(tx)).status; }
+      } catch (e) { console.error("comprobante: consulta a Wompi", (e as Error).message); /* queda el aviso automático de Wompi */ }
+    }
+    const r = await openPurchase(data.reference, data.hasSession);
+    return r.status === "PENDING" && seen ? { ...r, status: seen } : r;
   });
 
 const GUEST_LOGIN_WINDOW_MS = 48 * 60 * 60 * 1000;

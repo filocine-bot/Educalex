@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
 import { requestPurchase, type Cargo } from "@/components/purchase-summary";
 import { useMyPremium } from "@/components/premium-purchase";
+import { savePending } from "@/lib/purchase-pending";
 import { startCheckout, startDirectCheckout } from "@/lib/payments.functions";
 import { DIRECTIVE_PROFILES, getProduct, LAUNCH_BUYERS, offersFor, PROFILE_LABEL, purchasable, TEACHER_PROFILES } from "@/lib/payments";
 import type { SimulationProfile } from "@/lib/simulation-bank";
@@ -53,7 +54,8 @@ export function useDirectPay() {
   async function openWompi(product: string, returnPath: string, email: string | null) {
     setBusy(product);
     try {
-      const { url } = await (user ? checkout : direct)({ data: { product, returnPath } });
+      const { url, reference, claim } = await (user ? checkout : direct)({ data: { product, returnPath } });
+      savePending({ reference, claim, returnPath });
       // Solo se deja escrito en Wompi el correo confirmado (no forma parte de la firma ni de la referencia).
       let target = url;
       try { if (email) { const u = new URL(url); u.searchParams.set("customer-data:email", email); target = u.toString(); } } catch { target = url; }
@@ -77,7 +79,7 @@ export function PendingPurchaseResume() {
     if (!p) return;
     setState("opening");
     checkout({ data: { product: p.product, returnPath: p.returnPath } })
-      .then(({ url }) => { window.location.href = url; })
+      .then(({ url, reference, claim }) => { savePending({ reference, claim, returnPath: p.returnPath }); window.location.href = url; })
       .catch(() => setState("error"));
   }, [user, loading, checkout]);
   if (state === "opening") return <p role="status" className="pending-pay">Abriendo el pago seguro de Wompi…</p>;

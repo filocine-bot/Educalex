@@ -28,7 +28,7 @@ export function PurchaseInfographic({ profile, pay, compact = false, cargo }: { 
         return <li key={g.label} className={`tone-${["generales", "blandas", "cargo", "comportamentales"][i]}`}><g.icon aria-hidden="true" /><div><strong>{g.label}</strong><small>{xs.map(x => `${x.title.replace(/^Psicotécnica · /, "")} ${x.count}`).join(" · ")}</small></div><b>{xs.reduce((t, x) => t + x.count, 0)}</b></li>; })}</ul>
       <div className="pinfo-mini-extra"><p><Gift aria-hidden="true" /> Prueba gratis <b>10</b></p><p><Clock3 aria-hidden="true" /> Simulacro con tiempo <b>40</b></p></div>
       <p className="pinfo-mini-pay">Sin costo adicional, esta compra también abre la preparación de rector.</p>
-      <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · el acceso llega a tu correo</p>
+      <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · las carpetas se abren al aprobarse</p>
     </section>;
   }
   if (compact) return <section className="pinfo-mini" aria-label="Qué incluye tu compra">
@@ -38,7 +38,7 @@ export function PurchaseInfographic({ profile, pay, compact = false, cargo }: { 
         return <li key={c.id} className={`tone-${c.id}`}><Icon aria-hidden="true" /><div><strong>{c.title.replace(/^Prueba psicotécnica: .*/, "Prueba psicotécnica")}</strong><small>{cs.map(x => `${x.title} ${x.count}`).join(" · ")}</small></div><b>{count(c)}</b></li>; })}
     </ul>
     <div className="pinfo-mini-extra"><p><Gift aria-hidden="true" /> Prueba gratis <b>10</b></p><p><Clock3 aria-hidden="true" /> Simulacro con tiempo <b>40</b></p></div>
-    <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · el acceso llega a tu correo</p>
+    <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · las carpetas se abren al aprobarse</p>
   </section>;
   return <section className={`pinfo${compact ? " is-compact" : ""}`} aria-labelledby={`pinfo-${profile}`}>
     <header className="pinfo-head">
@@ -61,7 +61,7 @@ export function PurchaseInfographic({ profile, pay, compact = false, cargo }: { 
         <span>Forma de pago</span>
         <p><ShieldCheck aria-hidden="true" /> Pago seguro con Wompi (Grupo Bancolombia)</p>
         <ul className="pinfo-methods"><li><Smartphone aria-hidden="true" /> Nequi</li><li><Landmark aria-hidden="true" /> PSE</li><li><CreditCard aria-hidden="true" /> Tarjetas</li></ul>
-        <p className="pinfo-steps"><Mail aria-hidden="true" /> Pagas, y el enlace de acceso llega a tu correo.</p>
+        <p className="pinfo-steps"><Mail aria-hidden="true" /> Pagas y tus carpetas se abren. También te llega un correo.</p>
       </div>
     </div>
     {!compact && <p className="pinfo-note">Cada bloque se puede presentar 3 veces y la cuenta funciona en 3 dispositivos. Después de cada respuesta ves la explicación y la norma.</p>}
