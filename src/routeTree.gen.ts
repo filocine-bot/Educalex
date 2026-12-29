@@ -47,6 +47,7 @@ import { Route as BibliotecaVideosRouteImport } from './routes/biblioteca.videos
 import { Route as ConcursosIndexRouteImport } from './routes/concursos.index'
 import { Route as ConcursosAscensoReubicacionRouteImport } from './routes/concursos.ascenso-reubicacion'
 import { Route as ConcursosCoordinadorRouteImport } from './routes/concursos.coordinador'
+import { Route as ConcursosDirectorRuralRouteImport } from './routes/concursos.director-rural'
 import { Route as ConcursosIngresoDocenteRouteImport } from './routes/concursos.ingreso-docente'
 import { Route as ConcursosRectorRouteImport } from './routes/concursos.rector'
 import { Route as FormacionIndexRouteImport } from './routes/formacion.index'
@@ -281,6 +282,11 @@ const ConcursosAscensoReubicacionRoute =
 const ConcursosCoordinadorRoute = ConcursosCoordinadorRouteImport.update({
   id: '/concursos/coordinador',
   path: '/concursos/coordinador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConcursosDirectorRuralRoute = ConcursosDirectorRuralRouteImport.update({
+  id: '/concursos/director-rural',
+  path: '/concursos/director-rural',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConcursosIngresoDocenteRoute = ConcursosIngresoDocenteRouteImport.update({
@@ -553,6 +559,7 @@ export interface FileRoutesByFullPath {
   '/biblioteca/videos': typeof BibliotecaVideosRoute
   '/concursos/ascenso-reubicacion': typeof ConcursosAscensoReubicacionRoute
   '/concursos/coordinador': typeof ConcursosCoordinadorRoute
+  '/concursos/director-rural': typeof ConcursosDirectorRuralRoute
   '/concursos/ingreso-docente': typeof ConcursosIngresoDocenteRoute
   '/concursos/rector': typeof ConcursosRectorRoute
   '/formacion/actualizacion-normativa': typeof FormacionActualizacionNormativaRoute
@@ -633,6 +640,7 @@ export interface FileRoutesByTo {
   '/biblioteca/videos': typeof BibliotecaVideosRoute
   '/concursos/ascenso-reubicacion': typeof ConcursosAscensoReubicacionRoute
   '/concursos/coordinador': typeof ConcursosCoordinadorRoute
+  '/concursos/director-rural': typeof ConcursosDirectorRuralRoute
   '/concursos/ingreso-docente': typeof ConcursosIngresoDocenteRoute
   '/concursos/rector': typeof ConcursosRectorRoute
   '/formacion/actualizacion-normativa': typeof FormacionActualizacionNormativaRoute
@@ -716,6 +724,7 @@ export interface FileRoutesById {
   '/biblioteca/videos': typeof BibliotecaVideosRoute
   '/concursos/ascenso-reubicacion': typeof ConcursosAscensoReubicacionRoute
   '/concursos/coordinador': typeof ConcursosCoordinadorRoute
+  '/concursos/director-rural': typeof ConcursosDirectorRuralRoute
   '/concursos/ingreso-docente': typeof ConcursosIngresoDocenteRoute
   '/concursos/rector': typeof ConcursosRectorRoute
   '/formacion/actualizacion-normativa': typeof FormacionActualizacionNormativaRoute
@@ -799,6 +808,7 @@ export interface FileRouteTypes {
     | '/biblioteca/videos'
     | '/concursos/ascenso-reubicacion'
     | '/concursos/coordinador'
+    | '/concursos/director-rural'
     | '/concursos/ingreso-docente'
     | '/concursos/rector'
     | '/formacion/actualizacion-normativa'
@@ -879,6 +889,7 @@ export interface FileRouteTypes {
     | '/biblioteca/videos'
     | '/concursos/ascenso-reubicacion'
     | '/concursos/coordinador'
+    | '/concursos/director-rural'
     | '/concursos/ingreso-docente'
     | '/concursos/rector'
     | '/formacion/actualizacion-normativa'
@@ -961,6 +972,7 @@ export interface FileRouteTypes {
     | '/biblioteca/videos'
     | '/concursos/ascenso-reubicacion'
     | '/concursos/coordinador'
+    | '/concursos/director-rural'
     | '/concursos/ingreso-docente'
     | '/concursos/rector'
     | '/formacion/actualizacion-normativa'
@@ -1036,6 +1048,7 @@ export interface RootRouteChildren {
   BibliotecaVideosRoute: typeof BibliotecaVideosRoute
   ConcursosAscensoReubicacionRoute: typeof ConcursosAscensoReubicacionRoute
   ConcursosCoordinadorRoute: typeof ConcursosCoordinadorRoute
+  ConcursosDirectorRuralRoute: typeof ConcursosDirectorRuralRoute
   ConcursosIngresoDocenteRoute: typeof ConcursosIngresoDocenteRoute
   ConcursosRectorRoute: typeof ConcursosRectorRoute
   FormacionActualizacionNormativaRoute: typeof FormacionActualizacionNormativaRoute
@@ -1338,6 +1351,13 @@ declare module '@tanstack/react-router' {
       path: '/concursos/coordinador'
       fullPath: '/concursos/coordinador'
       preLoaderRoute: typeof ConcursosCoordinadorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/concursos/director-rural': {
+      id: '/concursos/director-rural'
+      path: '/concursos/director-rural'
+      fullPath: '/concursos/director-rural'
+      preLoaderRoute: typeof ConcursosDirectorRuralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concursos/ingreso-docente': {
@@ -1720,6 +1740,7 @@ const rootRouteChildren: RootRouteChildren = {
   BibliotecaVideosRoute: BibliotecaVideosRoute,
   ConcursosAscensoReubicacionRoute: ConcursosAscensoReubicacionRoute,
   ConcursosCoordinadorRoute: ConcursosCoordinadorRoute,
+  ConcursosDirectorRuralRoute: ConcursosDirectorRuralRoute,
   ConcursosIngresoDocenteRoute: ConcursosIngresoDocenteRoute,
   ConcursosRectorRoute: ConcursosRectorRoute,
   FormacionActualizacionNormativaRoute: FormacionActualizacionNormativaRoute,

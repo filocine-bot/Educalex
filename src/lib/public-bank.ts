@@ -41,6 +41,7 @@ export function buildPublicBank(): PublicBank {
     const levels = levelsFor(b);
     out.trial[b] = { levels: levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, count: l.questions.length })), basic: TRIAL_OWN[b] ?? levels.find(l => l.number === 1)?.questions ?? [], meta: bankMetaOf(questionsFor(b)) };
   }
+  out.trial["director-rural"] = { levels: [{ number: 1, name: "Básico", premium: false, count: directorRuralPruebaGratis.length }], basic: directorRuralPruebaGratis, meta: bankMetaOf(directorRuralPruebaGratis) };
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length, ...partsOf(bl.questions) })) }));
     out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (AREA_OWN[a.id] ?? a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));

@@ -7,7 +7,7 @@ import { Award, BookOpen, Play, CheckCircle2, Flame, Lock, Medal, RotateCcw, Sta
 import { Button } from "@/components/ui/button";
 import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
-import { describeBadge, emptyProfile, errorMap, isLevelPlayable, PASS_RATIO, type GameBankKey, pointsFor, PREMIUM_LOCKED, type GameLevel } from "@/lib/game-rules";
+import { describeBadge, emptyProfile, errorMap, isLevelPlayable, PASS_RATIO, type TrialBankKey, pointsFor, PREMIUM_LOCKED, type GameLevel } from "@/lib/game-rules";
 import { applyOutcomePublic, trialOf } from "@/lib/public-bank-data";
 import { useGameProgress } from "@/lib/game-progress";
 import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
@@ -34,7 +34,7 @@ function writeTrial(bank: string, v: SavedTrial | null) {
   try { if (v) localStorage.setItem(trialKey(bank), JSON.stringify(v)); else localStorage.removeItem(trialKey(bank)); } catch { /* almacenamiento no disponible */ }
 }
 
-export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: GameBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
+export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: TrialBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
   // Solo las preguntas gratis (nivel Básico) llegan al navegador; los niveles pagados se muestran sin preguntas.
   const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? (trialOnly ? orderTrial(bank, t.basic) : t.basic) : [] })); }, [bank, trialOnly]);
   const levels = trialOnly ? allLevels.filter(l => l.number === 1) : allLevels;
@@ -105,7 +105,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   // Desde «Prueba gratis» (enlace con ?empezar=1) se abre de inmediato el nivel Básico.
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (!ready || autoStarted.current || bank !== profile) return;
+    if (!ready || autoStarted.current || (bank !== profile && !trialOnly)) return;
     autoStarted.current = true;
     // Si quedó una prueba gratis a medias en este navegador, se retoma donde iba.
     const saved = trialOnly ? readTrial(bank) : null;
@@ -238,7 +238,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         {!trialOnly && nextLevel && nextPlayable?.playable && !r.review && summary.passed && <Button variant="navy" onClick={() => void start(nextLevel)}>Ir al nivel {nextLevel.name}</Button>}
         {!trialOnly && <Button variant="ghost" onClick={() => setSummary(null)}>Volver a los niveles</Button>}
       </div>
-      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
+      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} cargo={bank === "director-rural" ? "Director rural" : undefined} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
     </section>;
   }
 
@@ -283,7 +283,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         </li>;
       })}
     </ol>
-    {mine.badges.includes("nivel:1") && <p className="game-certificate"><Award aria-hidden="true" /> Ya superaste el nivel Básico. <Link to="/certificado" search={{ perfil: bank }}>Descarga tu constancia de participación</Link></p>}
+    {mine.badges.includes("nivel:1") && <p className="game-certificate"><Award aria-hidden="true" /> Ya superaste el nivel Básico. <Link to="/certificado" search={{ perfil: bank === "director-rural" ? "rector" : bank }}>Descarga tu constancia de participación</Link></p>}
     {mine.badges.length > 0 && <div className="game-badges">
       <h3><Medal aria-hidden="true" /> Mis insignias</h3>
       <ul>{mine.badges.map(id => { const b = describeBadge(id); return <li key={id} title={b.description}><Award aria-hidden="true" /> {b.title}</li>; })}</ul>

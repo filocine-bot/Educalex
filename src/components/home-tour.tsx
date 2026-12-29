@@ -12,7 +12,7 @@ const openList = () => document.querySelector('[role="menu"][data-state="open"]'
 const itemsOf = (label: string) => headerNavigation.find(i => i.label === label)?.children?.map(c => c.label) ?? [];
 const join = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}` : xs.join("");
 
-const card = (n: number) => () => document.querySelector(`#perfiles .vt-card:nth-child(${n})`);
+const card = (id: string) => () => document.querySelector(`#prog-${id}`);
 
 /** Recorrido de la portada: cada paso resalta una parte de la página principal. */
 const steps: TourStep[] = [
@@ -81,28 +81,33 @@ const steps: TourStep[] = [
       <li><strong>Componentes comunes:</strong> lectura crítica, razonamiento cuantitativo y competencias blandas.</li>
       <li><strong>Conocimientos disciplinares y competencias pedagógicas:</strong> enseñar, evaluar, incluir, y convivencia y contexto escolar.</li>
       <li><strong>Pruebas por área:</strong> matemáticas, lengua castellana, ciencias naturales, inglés y ciencias sociales.</li></ul></>,
-    target: card(1),
+    target: card("ingreso-docente"),
   },
   {
     title: "Ascenso y reubicación",
     body: <><p>Para docentes del Decreto 1278 que quieren ascender o reubicarse. Sus temas:</p><ul>
       <li><strong>Prueba pedagógica escrita:</strong> práctica pedagógica, evaluación formativa, reflexión docente, inclusión y diversidad, y carrera y proceso.</li>
       <li><strong>Casos de aula por área:</strong> matemáticas, lengua castellana, ciencias naturales, inglés y ciencias sociales.</li></ul></>,
-    target: card(2),
+    target: card("ascenso-reubicacion"),
   },
   {
     title: "Concurso para coordinador",
     body: <><p>Liderazgo pedagógico, convivencia y gestión académica. Sus temas:</p><ul>
       <li><strong>Componentes comunes:</strong> lectura crítica, razonamiento cuantitativo y competencias blandas.</li>
       <li><strong>Funciones del cargo:</strong> gestión académica, acompañamiento e inclusión, gestión directiva y administrativa, y convivencia y mediación.</li></ul></>,
-    target: card(3),
+    target: card("coordinador"),
   },
   {
-    title: "Concurso para rector y director rural",
+    title: "Concurso para rector",
     body: <><p>Dirección, gestión institucional y liderazgo educativo. Sus temas:</p><ul>
       <li><strong>Componentes comunes:</strong> lectura crítica, razonamiento cuantitativo y competencias blandas.</li>
       <li><strong>Funciones del cargo:</strong> gestión directiva, gestión administrativa y financiera, y gestión académica y convivencia.</li></ul></>,
-    target: card(4),
+    target: card("rector"),
+  },
+  {
+    title: "Concurso para director rural",
+    body: <p>Prueba gratis propia y 400 preguntas sobre sedes, aula multigrado, comunidad y gestión escolar. La compra es la misma de rector: con un solo pago recibes las dos.</p>,
+    target: card("director-rural"),
   },
   {
     title: "Los ejes de preparación",

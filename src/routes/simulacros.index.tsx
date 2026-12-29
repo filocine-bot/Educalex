@@ -19,7 +19,7 @@ function SimulacrosIndex() {
     {filtering ? <>Ves {mine.length === 1 ? "el simulacro" : "los simulacros"} de tu perfil: <strong>{label}</strong>. Puedes cambiar tu perfil en el selector de la barra azul.</> : <>Estás viendo los simulacros de todos los perfiles.</>}
     {" "}<Button variant="link" className="px-1" onClick={() => setShowAll(v => !v)}>{filtering ? "Ver todos los perfiles" : "Ver solo mi perfil"}</Button>
   </p>;
-  return <ModulePage path="/simulacros" showItems={false} childNote={note} childFilter={c => !filtering || mine.some(m => c === `/simulacros/${m}`)}>
-    <p>Cuatro prácticas con preguntas originales: 10 preguntas gratis por perfil y, con la preparación completa, el simulacro por componentes de la prueba en bloques cortos de práctica y el simulacro con tiempo de 40 preguntas. {profile ? "Abajo encuentras la de tu perfil." : "Elige tu perfil."}</p>
+  return <ModulePage path="/simulacros" showItems={false} childNote={note} childFilter={c => !filtering || mine.some(m => c === `/simulacros/${m}` || (m === "rector" && c === "/concursos/director-rural"))}>
+    <p>Prácticas con preguntas originales: 10 preguntas gratis por perfil y, con la preparación completa, el simulacro por componentes de la prueba en bloques cortos de práctica y el simulacro con tiempo de 40 preguntas. {profile ? "Abajo encuentras la de tu perfil." : "Elige tu perfil."}</p>
   </ModulePage>;
 }

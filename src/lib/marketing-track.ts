@@ -25,7 +25,7 @@ function origin(): { source: string; medium: string | null; campaign: string | n
   return o;
 }
 const device = () => { const w = window.innerWidth; return w < 640 ? "celular" : w < 1024 ? "tableta" : "computador"; };
-export const programFromPath = (path: string): Program | null => PROGRAMS.find(p => path.includes(`/${p}`)) ?? null;
+export const programFromPath = (path: string): Program | null => /\/director-rural/.test(path) ? "rector" : PROGRAMS.find(p => path.includes(`/${p}`)) ?? null;
 
 export function trackMk(event: Ev, program?: Program | null) {
   if (typeof window === "undefined") return;
@@ -44,7 +44,7 @@ export function installMkClickListener() {
     if (/wa\.me|api\.whatsapp/.test(href) && !/text=.*Diario/.test(href)) { trackMk("clic_whatsapp", programFromPath(window.location.pathname)); return; }
     const t = (el.textContent ?? "").trim();
     if (el.tagName === "BUTTON" && /^(pagar|comprar ahora|quiero mejorar)/i.test(t)) {
-      const card = el.closest("[id^='prog-']")?.id.replace("prog-", "") ?? null;
+      const card = el.closest("[id^='prog-']")?.id.replace("prog-", "").replace("director-rural", "rector") ?? null;
       const prog = (PROGRAMS as readonly string[]).includes(card ?? "") ? card as Program : programFromPath(window.location.pathname);
       trackMk("clic_comprar", prog);
       void import("@/lib/analytics").then(a => a.trackBeginCheckout(prog)).catch(() => {});

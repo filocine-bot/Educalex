@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { LEGAL_OWNER } from "@/lib/legal-content";
 import { WhatsappIcon } from "@/components/brand-icons";
 
-const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", rector: "rector y director rural", coordinador: "coordinador" };
+const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", "director-rural": "director rural", rector: "rector y director rural", coordinador: "coordinador" };
 
 /** Mensaje general, elegido por Enadis (28 dic 2026). */
 export const WHATSAPP_GENERAL = "Hola, vengo de la página de EDUCALEX. Quiero información sobre la formación y los simulacros para prepararme para el concurso docente o directivo docente.";

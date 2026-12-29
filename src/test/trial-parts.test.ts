@@ -3,7 +3,7 @@ import { orderTrial, TRIAL_PART } from "@/lib/trial-parts";
 import { publicBank, trialOf } from "@/lib/public-bank-data";
 const words = (t = "") => t.split(/\s+/).filter(Boolean).length;
 describe("prueba gratis en dos partes de 5", () => {
-  for (const p of ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"] as const)
+  for (const p of ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector", "director-rural"] as const)
     it(`${p}: conserva las 10 preguntas y abre con temas variados y lecturas cortas`, () => {
       const base = trialOf(p).basic, out = orderTrial(p, base);
       expect(base).toHaveLength(TRIAL_PART * 2);

@@ -45,7 +45,9 @@ export function SiteHeader() {
   const mySims = simulacrosFor(profile);
   // «Mi cuenta» solo para quien ya ingresó; quien no tiene cuenta ve «Crear cuenta gratis» e «Ingresar».
   const navItems = headerNavigation.filter(item => user || item.to !== '/mi-cuenta').map(item => item.to === '/simulacros' && item.children ? { ...item, children: item.children.filter(c => mySims.some(m => c.to === `/simulacros/${m}`)) } : item);
-  const fromProfile = /^\/(?:concursos|simulacros)\/(ingreso-docente|ascenso-reubicacion|coordinador|rector)/.exec(pathname)?.[1];
+  // Director rural tiene página propia, pero su cuenta y su compra son las de rector.
+  const isDirectorRural = pathname.startsWith("/concursos/director-rural");
+  const fromProfile = isDirectorRural ? "rector" : /^\/(?:concursos|simulacros)\/(ingreso-docente|ascenso-reubicacion|coordinador|rector)/.exec(pathname)?.[1];
   const registerSearch = fromProfile ? { perfil: fromProfile } : {};
   const [busy, setBusy] = useState(false);
   useEffect(() => installMkClickListener(), []);
@@ -71,7 +73,7 @@ export function SiteHeader() {
       <Link className="nav-item header-home-link" to="/" activeOptions={{ exact: true }}><Home aria-hidden="true" className="header-home-icon" />Inicio</Link>
       <DropdownMenu modal={false}><DropdownMenuTrigger asChild><Button className="mobile-menu-button" variant="heroOutline" aria-label="Abrir menú general"><Menu aria-hidden="true" /><span>Menú</span></Button></DropdownMenuTrigger><DropdownMenuContent align="end" className="header-menu-content mobile-header-menu"><DropdownMenuLabel>EDUCALEX</DropdownMenuLabel>{!user && <>{sessionItems}<DropdownMenuSeparator /></>}{navItems.map(item => <MenuSection key={item.to} item={item} />)}{institutionalLinks.map(item => <MenuLink key={item.to} item={item} />)}{user && <><DropdownMenuSeparator />{sessionItems}</>}</DropdownMenuContent></DropdownMenu>
     </div></div>
-    {!user && <div className="guest-bar"><div className="site-container guest-bar-inner"><span className="gb-ask">¿Primera vez en EDUCALEX?</span>{fromProfile ? <Link to={`/concursos/${fromProfile}` as "/concursos/rector"} search={{ empezar: 1 } as never} className="guest-try">Probar gratis</Link> : <Link to="/simulacros" className="guest-try">Probar gratis</Link>}<Link to="/registro" search={registerSearch} className="header-register">Crear cuenta<span className="gb-long">{"\u00a0"}gratis</span></Link><Link to="/ingresar" className="guest-login"><span className="gb-long">Ya tengo cuenta</span><span className="gb-short">Ingresar</span></Link></div></div>}
+    {!user && <div className="guest-bar"><div className="site-container guest-bar-inner"><span className="gb-ask">¿Primera vez en EDUCALEX?</span>{fromProfile ? <Link to={`/concursos/${isDirectorRural ? "director-rural" : fromProfile}` as "/concursos/rector"} search={{ empezar: 1 } as never} className="guest-try">Probar gratis</Link> : <Link to="/simulacros" className="guest-try">Probar gratis</Link>}<Link to="/registro" search={registerSearch} className="header-register">Crear cuenta<span className="gb-long">{"\u00a0"}gratis</span></Link><Link to="/ingresar" className="guest-login"><span className="gb-long">Ya tengo cuenta</span><span className="gb-short">Ingresar</span></Link></div></div>}
     <div className="profile-bar"><div className="site-container profile-bar-inner">
       <div className="profile-bar-start">{user ? <ProfileSelector /> : <span className="preparation-label">Aprende. Avanza. Transforma.</span>}<SiteSearch /></div>
       <nav className="profile-desktop-nav" aria-label="Navegación de preparación">{user ? <><Link className="nav-item" to="/mi-panel">Mi panel</Link>{groups.map(group => <NavGroup key={group.label} group={group} />)}<Link className="nav-item" to="/mi-progreso">Mi progreso</Link></> : <>{institutionalLinks.map(item => <Link key={item.to} className="nav-item" to={item.to}>{item.label}</Link>)}</>}</nav>

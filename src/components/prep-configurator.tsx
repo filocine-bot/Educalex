@@ -134,7 +134,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
  * una barra fija abajo cuando ese recuadro sale de la vista. Usa el mismo ProfilePayButton (mismo producto,
  * mismo Wompi y misma vuelta al simulacro); no cambia nada del cobro. Si la persona ya pagó, no aparece.
  */
-function ProfileTopPay({ profile }: { profile: SimulationProfile }) {
+export function ProfileTopPay({ profile, name, note }: { profile: SimulationProfile; name?: string; note?: string }) {
   const { level } = useMyPremium();
   const ref = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
@@ -150,7 +150,7 @@ function ProfileTopPay({ profile }: { profile: SimulationProfile }) {
   if (owned || !product) return null;
   return <>
     <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
-      <p><strong>Preparación completa · {CONCURSO_NAME[profile]}</strong><span>Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo.</span></p>
+      <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo."}</span></p>
       <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
     </div>
     <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>

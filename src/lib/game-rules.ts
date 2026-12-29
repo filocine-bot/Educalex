@@ -5,6 +5,8 @@ import type { PracticeQuestion, SimulationProfile } from "@/lib/simulation-types
 
 /** Banco del modo juego: el específico de cada perfil o el núcleo común (lectura, razonamiento, blandas, pedagógicas). */
 export type GameBankKey = SimulationProfile | "nucleo-comun";
+/** Bancos con prueba gratis: incluye el perfil Director rural, que no tiene niveles pagados propios (van con rector). */
+export type TrialBankKey = GameBankKey | "director-rural";
 
 export const QUESTIONS_PER_LEVEL = 10;
 export const PASS_RATIO = 0.7;
@@ -53,7 +55,7 @@ export type ProfileProgress = {
   badges: string[];
 };
 
-export type GameProgress = Partial<Record<GameBankKey, ProfileProgress>>;
+export type GameProgress = Partial<Record<TrialBankKey, ProfileProgress>>;
 
 export const emptyProfile = (): ProfileProgress => ({ unlocked: 1, best: {}, points: 0, bestStreak: 0, correctIds: [], badges: [] });
 
@@ -131,7 +133,7 @@ export function applyOutcomeWith(meta: BankMeta, current: ProfileProgress, outco
 /** Une dos progresos (por ejemplo, el del navegador y el de la cuenta) quedándose con lo mejor de cada uno. */
 export function mergeProgress(a: GameProgress, b: GameProgress): GameProgress {
   const out: GameProgress = {};
-  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<GameBankKey>) {
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<TrialBankKey>) {
     const x = a[key], y = b[key];
     if (!x || !y) { out[key] = (x ?? y)!; continue; }
     const best: Record<number, number> = { ...x.best };

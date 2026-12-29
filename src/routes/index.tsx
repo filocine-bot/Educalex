@@ -1,12 +1,13 @@
 import { HowItWorks } from "@/components/how-it-works";
 import { HomeTour } from "@/components/home-tour";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookMarked, Bot, ChartNoAxesCombined, CheckCircle2, ClipboardCheck, Compass, FileText, GraduationCap, Library, Mail, Play, Scale, Settings, ShieldCheck, Trophy, Users, Video } from "lucide-react";
+import { ArrowRight, BookMarked, Bot, ChartNoAxesCombined, CheckCircle2, ClipboardCheck, Compass, FileText, GraduationCap, Library, Mail, Play, Scale, School, Settings, ShieldCheck, Trophy, Users, Video } from "lucide-react";
 import { pageHead } from "@/lib/educalex-content";
 import fotoIngreso from "@/assets/perfil-ingreso-docente.webp";
 import fotoAscenso from "@/assets/perfil-ascenso-reubicacion.webp";
 import fotoCoordinador from "@/assets/perfil-coordinador.webp";
 import fotoRector from "@/assets/perfil-rector.webp";
+import dibujoRural from "@/assets/perfil-director-rural.svg";
 import robot from "@/assets/educalex-robot.webp";
 import { FounderSpotlight } from "@/components/founder-card";
 import { ShareQr } from "@/components/share-qr";
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 const programs = [
   { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "14 pruebas por área disciplinar", "Prueba específica de orientación escolar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
   { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "6 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
-  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector y director rural", sub: "Para aspirantes a rector o director rural", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector", sub: "Para aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
+  { profile: "rector", id: "director-rural", icon: School, tone: "rural", photo: dibujoRural, alt: "Escuela rural entre montañas, con la bandera de Colombia", name: "Concurso para director rural", sub: "Para aspirantes a director rural", pitch: "¡Lidera la escuela que tu vereda necesita!", items: ["400 preguntas de director rural", "Gestión de sedes y aula multigrado", "Comunidad y convivencia", "Incluye también la preparación de rector"], to: "/concursos/director-rural" },
   { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Concurso para coordinador", sub: "Para aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
 ] as const;
 
@@ -65,7 +67,7 @@ function Index() {
       <div className="site-container">
         <h2 id="vt-title" className="vt-title"><span aria-hidden="true" className="vt-line" />Programas y precios<span aria-hidden="true" className="vt-line" /></h2>
         <p className="vt-sub"><span className="vt-sub-extra">¡Prepárate para alcanzar tu próxima meta profesional! </span>Selecciona tu perfil, conoce el precio y comienza tu preparación.</p>
-        <div className="vt-grid">{programs.map(p => <article key={p.profile} id={`prog-${p.profile}`} className={`vt-card vt-${p.tone}`}>
+        <div className="vt-grid">{programs.map(p => <article key={p.to} id={`prog-${"id" in p ? p.id : p.profile}`} className={`vt-card vt-${p.tone}`}>
           <div className="vt-band"><p.icon aria-hidden="true" /><h3>{p.name}{"sub" in p && p.sub ? <small className="vt-sub">{p.sub}</small> : null}</h3></div>
           <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
           <div className="vt-body">
@@ -101,7 +103,7 @@ function Index() {
           <li><Compass aria-hidden="true" /><strong>Casos situacionales contextualizados</strong><span>Situaciones escolares reales de distintas regiones de Colombia.</span></li>
           <li><MessageCircle aria-hidden="true" /><strong>Retroalimentación pedagógica argumentada</strong><span>Cada respuesta explica por qué es correcta o no.</span></li>
           <li><Scale aria-hidden="true" /><strong>Fundamentación normativa colombiana</strong><span>La norma que respalda cada respuesta, explicada en contexto.</span></li>
-          <li><Users aria-hidden="true" /><strong>Preparación especializada por perfil</strong><span>Ingreso, ascenso, rector y coordinador, cada uno con sus componentes.</span></li>
+          <li><Users aria-hidden="true" /><strong>Preparación especializada por perfil</strong><span>Ingreso, ascenso, rector, director rural y coordinador, cada uno con sus componentes.</span></li>
           <li><ClipboardCheck aria-hidden="true" /><strong>Simulacros con tiempo</strong><span>40 preguntas cronometradas para practicar bajo presión.</span></li>
           <li><CreditCard aria-hidden="true" /><strong>Pago único sin suscripciones</strong><span>Un solo pago y tu acceso no tiene fecha de vencimiento.</span></li>
         </ul>
