@@ -177,8 +177,8 @@ function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?:
   const mine = comps.find(c => c.id === area);
   const groups = [
     { label: mine ? `Tu área · ${mine.title}` : "", items: mine ? carpetasOf(mine) ?? [] : [] },
-    { label: labels.comunes, items: comps.filter(c => c.group === "comunes") },
-    { label: labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
+    { label: mine ? `Práctica adicional · ${labels.comunes}` : labels.comunes, items: comps.filter(c => c.group === "comunes") },
+    { label: mine ? `Práctica adicional · ${labels.propio}` : labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
     { label: areaGroupLabel(profile), items: mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas") },
   ].filter(g => g.items.length > 0);
   const tile = (key: string, Icon: LucideIcon, title: string, sub: string, tone: string) => {

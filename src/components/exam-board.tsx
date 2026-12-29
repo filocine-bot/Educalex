@@ -110,7 +110,7 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
       {area && <><h3 className="exam-group">Tu área · {area.title} · {(carpetasOf(area) ?? []).reduce((n, c) => n + c.count, 0)} preguntas</h3><div className="exam-grid">{(carpetasOf(area) ?? []).map(tile)}</div></>}
       {cargo && drural && DR_GROUPS.map((g, i) => <Fragment key={g.label}><h3 className="exam-group">{g.label}</h3><div className="exam-grid">{(carpetasOf(drural) ?? []).filter(c => drGroupOf(c) === i).map(tile)}</div></Fragment>)}
       {(["comunes", "pedagogicas"] as const).map(g => { const items = shown.filter(c => c.group === g); if (items.length === 0) return null; const flat = items.filter(c => !carpetasOf(c));
-        return <Fragment key={g}><h3 className="exam-group">{g === "comunes" ? GROUP_LABEL[profile].comunes : GROUP_LABEL[profile].propio}</h3>
+        return <Fragment key={g}><h3 className="exam-group">{area ? "Práctica adicional · " : ""}{g === "comunes" ? GROUP_LABEL[profile].comunes : GROUP_LABEL[profile].propio}</h3>
         {flat.length > 0 && <div className="exam-grid">{flat.map(tile)}</div>}
         <AreaFolders kind="componente" areas={items} renderCarpeta={tile} /></Fragment>; })}
       {!area && !cargo && shown.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {shown.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
