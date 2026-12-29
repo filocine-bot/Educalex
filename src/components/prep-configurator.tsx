@@ -1,5 +1,5 @@
 import { Fold } from "@/components/fold";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FlaskConical, Languages, Globe2, Bot, Calculator, ChartNoAxesCombined, CheckCircle2, Clock3, Compass, FolderOpen, GraduationCap, HeartHandshake, LayoutList, Lock, PenLine, Play, Scale, Settings, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import { ProfilePayButton, useDirectPay } from "@/components/direct-pay";
@@ -9,7 +9,9 @@ import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
-import { areaCarpetas, areaOutlineOf, carpetasOf, outlineOf, publicBank } from "@/lib/public-bank-data";
+import { areaCarpetas, areaOutlineOf, carpetasOf, outlineOf, publicBank, type OutlineComponent } from "@/lib/public-bank-data";
+import { FolderTile, TrialBanner } from "@/components/folder-tile";
+import { ProfileTabs } from "@/components/profile-tabs";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
 import { dilemmas } from "@/lib/dilemmas";
@@ -102,28 +104,21 @@ export function FreeTools({ profile }: { profile: SimulationProfile }) {
 
 /** Página de perfil: pestañas «Prueba gratis» y «Estructura de la prueba»; al final, las competencias con candado y el pago. */
 export function ProfileHome({ profile }: { profile: SimulationProfile }) {
-  const [tab, setTab] = useState<"prueba" | "estructura" | "areas">("prueba");
   // Director rural tiene página propia; aquí las áreas son solo las de ingreso y ascenso.
   const hasAreas = profile !== "rector" && areaOutlineOf(profile).length > 0;
-  const { areas, area, pending, choose, picked } = useMyArea(profile);
-  const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  const { areas, area, pending, choose } = useMyArea(profile);
   if (pending) return <AreaPicker profile={profile} areas={areas} onChoose={choose} />;
   return <>
     {areas.length > 0 && <AreaBar area={area} onChange={() => choose("")} />}
     <ProfileTour profile={profile} />
-    <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
-      <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
-      <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
-      {hasAreas && !area && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> Pruebas por área</button>}
-    </div>
-    <div role="tabpanel">
-      {tab === "areas" && !area ? <AreaTests profile={profile} /> : tab === "prueba"
-        ? <section className="trial-game" aria-label="Prueba gratis"><PracticeGame key={area?.id ?? "todas"} profile={profile} area={area} autoStart={picked} trialOnly /></section>
-        : <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={() => show("prueba")}><Play aria-hidden="true" /> Iniciar prueba gratis</button></>}
-    </div>
-    {/* Primero se prueba gratis; después la invitación a la preparación completa (orden del embudo, dic. 2026). */}
+    <ProfileTabs key={area?.id ?? "todas"}
+      folders={startTrial => <CompetencyLocks profile={profile} area={area?.id} onTrial={startTrial} />}
+      trial={(auto, k) => <PracticeGame key={`${area?.id ?? "todas"}-${k}`} profile={profile} area={area} autoStart={auto} trialOnly />}
+      extra={[
+        { id: "estructura", label: "Estructura de la prueba", icon: <LayoutList aria-hidden="true" />, content: startTrial => <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={startTrial}><Play aria-hidden="true" /> Iniciar prueba gratis</button></> },
+        ...(hasAreas && !area ? [{ id: "areas", label: "Pruebas por área", icon: <Calculator aria-hidden="true" />, content: () => <AreaTests profile={profile} /> }] : []),
+      ]} />
     <ProfileTopPay profile={profile} {...(area ? { name: `${CONCURSO_NAME[profile]} · ${area.title}`, note: "Las carpetas de tu área, lo demás que se evalúa y el simulacro con tiempo. Pago único; el acceso llega a tu correo." } : {})} />
-    <CompetencyLocks profile={profile} area={area?.id} />
     {profile === "rector" && <p className="areas-included"><strong>¿Te presentas a director rural?</strong> Tiene su propia prueba gratis y sus propias carpetas: <Link to="/concursos/director-rural">ir a Director rural</Link>.</p>}
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
       <h2 id="trial-ex-title">Ejemplos de práctica</h2>
@@ -169,37 +164,30 @@ export function ProfileTopPay({ profile, name, note, cargo }: { cargo?: "directo
 const TILE_ICON: Record<string, LucideIcon> = { matematicas: Calculator, sociales: Globe2, lengua: BookOpen, naturales: FlaskConical, ingles: Languages, lectura: BookOpen, cuantitativo: Calculator, blandas: Users, psicotecnica: HeartHandshake, ensenar: GraduationCap, evaluar: PenLine, incluir: HeartHandshake, convivencia: Scale, academica: GraduationCap, acompanamiento: HeartHandshake, directiva: Users, administrativa: Calculator, comunitaria: HeartHandshake, practica: GraduationCap, reflexion: PenLine, carrera: Scale };
 
 /** Competencias que evalúa la preparación completa: con candado hasta pagar; con el pago, enlazan al simulacro. */
-function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?: string | undefined }) {
+function CompetencyLocks({ profile, area, onTrial }: { profile: SimulationProfile; area?: string | undefined; onTrial: () => void }) {
   const { level } = useMyPremium();
   const owned = level(profile) >= 3;
   const comps = outlineOf(profile);
-  const labels = GROUP_LABEL[profile];
   const mine = comps.find(c => c.id === area);
-  const groups = [
-    { label: mine ? `Tu área · ${mine.title}` : "", items: mine ? areaCarpetas(mine) : [] },
-    { label: mine ? `Práctica adicional · ${labels.comunes}` : labels.comunes, items: comps.filter(c => c.group === "comunes") },
-    { label: mine ? `Práctica adicional · ${labels.propio}` : labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
-    { label: areaGroupLabel(profile), items: mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas") },
-  ].filter(g => g.items.length > 0);
-  const tile = (key: string, Icon: LucideIcon, title: string, sub: string, tone: string) => {
-    const inner = <><Icon aria-hidden="true" /><strong>{title}</strong><small>{sub}</small>{!owned && <Lock className="exam-lock" aria-label="Se habilita con el pago" />}</>;
-    return owned
-      ? <Link key={key} to={SIM_PATH[profile]} className={`exam-tile tone-${tone}`}>{inner}</Link>
-      : <div key={key} className={`exam-tile tone-${tone} is-locked`}>{inner}</div>;
-  };
-  return <section className="comp-locks" aria-labelledby="comp-locks-title">
-    <h2 id="comp-locks-title">{owned ? `Tu preparación completa${mine ? ` en ${mine.title}` : ""}` : `Pasa al siguiente nivel${mine ? ` en ${mine.title}` : ""}: competencias que se evaluarán`}</h2>
-    <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
-    {groups.map(g => <div key={g.label}>
-      <h3 className="exam-group">{g.label}</h3>
-      <div className="exam-grid">{g.items.filter(c => g.label.startsWith("Tu área") || !carpetasOf(c)).map(c => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, c.group); })}</div>
-      {!g.label.startsWith("Tu área") && <AreaFolders kind={g.items.some(c => c.group === "areas") ? "area" : "componente"} areas={g.items} renderCarpeta={(c, a) => { const n = c.blocks.length; return tile(c.id, TILE_ICON[c.id] ?? BookOpen, c.title, `${c.count} preguntas · ${n} ${n === 1 ? "bloque" : "bloques"}`, a.group); }} />}
-    </div>)}
+  // Ejemplos: solo preguntas gratuitas del perfil y del área elegida.
+  const pool = useMemo(() => [...(area ? publicBank.areaFree[profile]?.[area] ?? [] : []), ...publicBank.trial[profile]!.basic], [profile, area]);
+  const actions = <><button type="button" className="h2-btn folder-try" onClick={onTrial}><Play aria-hidden="true" /> Prueba gratis</button><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></>;
+  const tile = (c: OutlineComponent, tone: string) => <FolderTile key={c.id} folder={c} icon={TILE_ICON[c.id] ?? BookOpen} tone={tone} owned={owned} to={SIM_PATH[profile]} pool={pool} actions={actions} />;
+  const general = comps.filter(c => c.group !== "areas");
+  const loose = general.filter(c => !carpetasOf(c));
+  const areas = mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas");
+  const total = (mine ? areaCarpetas(mine) : general).reduce((n, c) => n + c.count, 0);
+  return <section className="comp-locks is-explorer" aria-labelledby="comp-locks-title">
+    {!owned && <TrialBanner onStart={onTrial} text={mine ? `5 de ${mine.title} y 5 de lo demás que se evalúa. Sin crear cuenta.` : "Con explicación y norma en cada respuesta. Sin crear cuenta."} />}
+    <h2 id="comp-locks-title">{owned ? `Tu preparación completa${mine ? ` en ${mine.title}` : ""}` : `Lo que incluye tu preparación${mine ? ` en ${mine.title}` : ""}`}</h2>
+    <p>{owned ? "Toca una carpeta para practicar." : <><strong>{total} preguntas.</strong> Toca una carpeta para ver qué trae.</>}</p>
+    {mine && <><h3 className="exam-group">Tu área · {mine.title}</h3><div className="exam-grid">{areaCarpetas(mine).map(c => tile(c, "areas"))}</div></>}
+    {areas.length > 0 && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><AreaFolders areas={areas} renderCarpeta={c => tile(c, "areas")} /></>}
+    {general.filter(c => carpetasOf(c)).map(c => <div key={c.id}><h3 className="exam-group">{c.title}</h3><div className="exam-grid">{carpetasOf(c)!.map(x => tile(x, c.group))}</div></div>)}
+    {loose.length > 0 && <><h3 className="exam-group">{mine ? "Práctica adicional, para todas las áreas" : "Práctica general"}</h3><div className="exam-grid">{loose.map(c => tile(c, c.group))}</div></>}
     <h3 className="exam-group">Prueba completa</h3>
-    <div className="exam-grid">{tile("timed", Clock3, "Simulacro con tiempo", "40 preguntas cronometradas, estilo examen", "timed")}</div>
-    {owned
-      ? <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold comp-locks-go">Ir a mi simulacro <ArrowRight aria-hidden="true" /></Link>
-      : <div className="trial-paybar comp-locks-pay"><p><strong>Preparación completa · {cop(priceOf(profile))}</strong><span>Pago único. Al pagar te llega al correo el enlace que activa tu simulacro.</span></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>}
+    <div className="exam-grid"><FolderTile folder={{ id: "timed", title: "Simulacro con tiempo", count: 40, blocks: [{ id: "t", label: "", count: 40 }] }} icon={Clock3} tone="timed" owned={owned} to={SIM_PATH[profile]} pool={[]} actions={actions} /></div>
+    {owned && <Link to={SIM_PATH[profile]} className="h2-btn h2-btn-gold comp-locks-go">Ir a mi simulacro <ArrowRight aria-hidden="true" /></Link>}
   </section>;
 }
 

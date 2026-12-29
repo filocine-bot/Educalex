@@ -10,12 +10,13 @@ import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
 import { CASOS_SIMULADOS, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
-import { areaCarpetas, carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
+import { publicBank, areaCarpetas, carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { AreaFolders } from "@/components/area-folders";
 import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
+import { FolderPanel } from "@/components/folder-tile";
 import { DR_GROUPS, DR_NOTE, drGroupOf } from "@/lib/director-rural-groups";
 import { TRIAL_PART } from "@/lib/trial-parts";
 import { QuestionFigureView } from "@/components/question-figure";
@@ -130,7 +131,7 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
       <h2 id="comp-title" className="exam-comp-title">{view.c.title}</h2>
       <p className="exam-comp-what">{view.c.what} {view.c.count} preguntas, de menor a mayor dificultad.</p>
       <p className="sim-note">{CASOS_SIMULADOS}</p>
-      {!unlocked ? payBox : <ol className="exam-blocks">{view.c.blocks.map(b => { const k = keyOf(b); const left = MAX_PAID_ATTEMPTS - used(b); const done = !unlimited && left <= 0; return <li key={b.id}>
+      {!unlocked ? <><FolderPanel folder={view.c} pool={[...(area ? publicBank.areaFree[profile]?.[area.id] ?? [] : []), ...publicBank.trial[cargo ?? profile]!.basic]} />{payBox}</> : <ol className="exam-blocks">{view.c.blocks.map(b => { const k = keyOf(b); const left = MAX_PAID_ATTEMPTS - used(b); const done = !unlimited && left <= 0; return <li key={b.id}>
         <div><strong>{b.label}</strong><small>Preguntas {b.from} a {b.to}{best[k] !== undefined && <> · mejor resultado {best[k]}/{b.count}</>}{!unlimited && <> · intentos {used(b)} de {MAX_PAID_ATTEMPTS}</>}</small></div>
         {done ? <span className="game-lock"><Lock aria-hidden="true" /> Sin intentos</span> : <Button variant="navy" disabled={loadingBlock !== ""} onClick={() => void startBlock(view.c, b)}>{loadingBlock === b.id ? "Abriendo…" : best[k] !== undefined ? "Repetir" : "Empezar"}</Button>}
       </li>; })}</ol>}
