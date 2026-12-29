@@ -3416,3 +3416,5 @@ body.edx-protect main img { -webkit-user-drag: none; }
 .cargo-switch p{flex:1 1 220px;margin:0}.cargo-switch p span{display:block;font-size:.9rem}.cargo-switch>svg{width:28px;height:28px;color:#0f5a5a}
 .cargo-switch .h2-btn{border:2px solid #0f5a5a;color:#0f5a5a;background:#fff}
 @media (max-width:520px){.area-pick-grid{grid-template-columns:1fr 1fr;gap:.45rem}.area-pick-grid button{padding:.4rem .5rem;font-size:.86rem;gap:.4rem}.area-pick-grid svg{width:20px;height:20px}}
+.vt-area{display:grid;gap:.2rem;font-size:.82rem;font-weight:700;color:#102B50}
+.vt-area select{width:100%;min-height:44px;padding:0 .5rem;border:2px solid #1c4da0;border-radius:10px;background:#fff6d9;color:#102B50;font-size:16px;font-weight:600;cursor:pointer}

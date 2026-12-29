@@ -9,7 +9,7 @@ import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
 import { ProfileTour } from "@/components/profile-tour";
 import { ProfileStructure } from "@/components/profile-structure";
 import { AREA_GROUP_LABEL, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
-import { areaOutlineOf, carpetasOf, outlineOf, publicBank } from "@/lib/public-bank-data";
+import { areaCarpetas, areaOutlineOf, carpetasOf, outlineOf, publicBank } from "@/lib/public-bank-data";
 import { BlockQuiz } from "@/components/exam-board";
 import { useMyPremium } from "@/components/premium-purchase";
 import { dilemmas } from "@/lib/dilemmas";
@@ -105,7 +105,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
   const [tab, setTab] = useState<"prueba" | "estructura" | "areas">("prueba");
   // Director rural tiene página propia; aquí las áreas son solo las de ingreso y ascenso.
   const hasAreas = profile !== "rector" && areaOutlineOf(profile).length > 0;
-  const { areas, area, pending, choose } = useMyArea(profile);
+  const { areas, area, pending, choose, picked } = useMyArea(profile);
   const show = (t: "prueba" | "estructura" | "areas") => { setTab(t); requestAnimationFrame(() => document.getElementById("perfil-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   if (pending) return <AreaPicker profile={profile} areas={areas} onChoose={choose} />;
   return <>
@@ -114,15 +114,15 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
     <div id="perfil-tabs" className="prof-tabs" role="tablist" aria-label="Contenido del perfil">
       <button type="button" role="tab" aria-selected={tab === "prueba"} className={tab === "prueba" ? "active" : ""} onClick={() => show("prueba")}><Play aria-hidden="true" /> Prueba gratis</button>
       <button type="button" role="tab" aria-selected={tab === "estructura"} className={tab === "estructura" ? "active" : ""} onClick={() => show("estructura")}><LayoutList aria-hidden="true" /> Estructura de la prueba</button>
-      {hasAreas && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> {area ? "Prueba de tu área" : "Pruebas por área"}</button>}
+      {hasAreas && !area && <button type="button" role="tab" aria-selected={tab === "areas"} className={tab === "areas" ? "active" : ""} onClick={() => show("areas")}><Calculator aria-hidden="true" /> Pruebas por área</button>}
     </div>
     <div role="tabpanel">
-      {tab === "areas" ? <AreaTests key={area?.id ?? "todas"} profile={profile} only={area?.id} /> : tab === "prueba"
-        ? <section className="trial-game" aria-label="Prueba gratis"><PracticeGame profile={profile} trialOnly /></section>
+      {tab === "areas" && !area ? <AreaTests profile={profile} /> : tab === "prueba"
+        ? <section className="trial-game" aria-label="Prueba gratis"><PracticeGame key={area?.id ?? "todas"} profile={profile} area={area} autoStart={picked} trialOnly /></section>
         : <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={() => show("prueba")}><Play aria-hidden="true" /> Iniciar prueba gratis</button></>}
     </div>
     {/* Primero se prueba gratis; después la invitación a la preparación completa (orden del embudo, dic. 2026). */}
-    <ProfileTopPay profile={profile} />
+    <ProfileTopPay profile={profile} {...(area ? { name: `${CONCURSO_NAME[profile]} · ${area.title}`, note: "Las carpetas de tu área, lo demás que se evalúa y el simulacro con tiempo. Pago único; el acceso llega a tu correo." } : {})} />
     <CompetencyLocks profile={profile} area={area?.id} />
     {profile === "rector" && <p className="areas-included"><strong>¿Te presentas a director rural?</strong> Tiene su propia prueba gratis y sus propias carpetas: <Link to="/concursos/director-rural">ir a Director rural</Link>.</p>}
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
@@ -176,7 +176,7 @@ function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?:
   const labels = GROUP_LABEL[profile];
   const mine = comps.find(c => c.id === area);
   const groups = [
-    { label: mine ? `Tu área · ${mine.title}` : "", items: mine ? carpetasOf(mine) ?? [] : [] },
+    { label: mine ? `Tu área · ${mine.title}` : "", items: mine ? areaCarpetas(mine) : [] },
     { label: mine ? `Práctica adicional · ${labels.comunes}` : labels.comunes, items: comps.filter(c => c.group === "comunes") },
     { label: mine ? `Práctica adicional · ${labels.propio}` : labels.propio, items: comps.filter(c => c.group === "pedagogicas") },
     { label: areaGroupLabel(profile), items: mine || profile === "rector" ? [] : comps.filter(c => c.group === "areas") },
@@ -188,7 +188,7 @@ function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?:
       : <div key={key} className={`exam-tile tone-${tone} is-locked`}>{inner}</div>;
   };
   return <section className="comp-locks" aria-labelledby="comp-locks-title">
-    <h2 id="comp-locks-title">{owned ? "Tu preparación completa" : "Pasa al siguiente nivel: competencias que se evaluarán"}</h2>
+    <h2 id="comp-locks-title">{owned ? `Tu preparación completa${mine ? ` en ${mine.title}` : ""}` : `Pasa al siguiente nivel${mine ? ` en ${mine.title}` : ""}: competencias que se evaluarán`}</h2>
     <p>{owned ? "Elige un componente y practica en bloques cortos." : "Organizadas en bloques cortos de práctica. Se habilitan cuando pagas."}</p>
     {groups.map(g => <div key={g.label}>
       <h3 className="exam-group">{g.label}</h3>
@@ -204,9 +204,9 @@ function CompetencyLocks({ profile, area }: { profile: SimulationProfile; area?:
 }
 
 /** Pruebas por área: una pestaña por área lista; al pulsarla se abre el primer bloque (gratis). Los demás bloques van con la preparación completa. */
-function AreaTests({ profile, only }: { profile: SimulationProfile; only?: string | undefined }) {
+function AreaTests({ profile }: { profile: SimulationProfile }) {
   // Solo el bloque 1 de cada área (gratis) llega al navegador.
-  const areas = areaOutlineOf(profile).filter(a => !only || a.id === only);
+  const areas = areaOutlineOf(profile);
   const [sel, setSel] = useState(areas[0]!.id);
   const [round, setRound] = useState(0);
   const [review, setReview] = useState<PracticeQuestion[] | null>(null);
@@ -225,10 +225,10 @@ function AreaTests({ profile, only }: { profile: SimulationProfile; only?: strin
   const restart = () => { setReview(null); setRound(r => r + 1); };
   const open = (id: string) => { setSel(id); restart(); };
   return <section className="area-tests" aria-label="Pruebas por área">
-    {!only && <><p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>
+    <p className="areas-included"><strong>Áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación: <a href="https://wa.me/573018747379" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> antes de comprar.</p>
     <div className="area-tabs" role="tablist" aria-label="Áreas disciplinares">
       {areas.map(a => <button key={a.id} type="button" role="tab" aria-selected={a.id === sel} className={a.id === sel ? "active" : ""} onClick={() => open(a.id)}>{a.title}</button>)}
-    </div></>}
+    </div>
     <p className="area-note"><strong>{area.title}:</strong> {area.count} preguntas en {blocks.length} bloques. {free.length < (blocks[0]?.count ?? 0) ? `Las primeras ${free.length} preguntas del bloque 1 son gratis.` : "El bloque 1 es gratis."} Referencia: {area.basis}{profile === "ingreso-docente" ? ", mientras el ICFES publica los ejes 2026" : ""}.</p>
     <BlockQuiz key={`${sel}-${round}-${review ? "r" : "n"}`} title={`${area.title} · ${free.length < (blocks[0]?.count ?? 0) ? `Bloque 1, primeras ${free.length} (gratis)` : "Bloque 1 (gratis)"}`} questions={review ?? free} review={!!review} halves
       onFinish={() => {}} onReview={wrong => setReview(wrong)} onRepeat={restart} onExit={restart} />

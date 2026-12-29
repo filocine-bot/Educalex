@@ -10,7 +10,7 @@ import { ProfilePayButton } from "@/components/direct-pay";
 import { getLibraryDoc } from "@/lib/educalex-sitemap";
 import { errorMap, PREMIUM_LOCKED } from "@/lib/game-rules";
 import { CASOS_SIMULADOS, GROUP_LABEL, areaGroupLabel } from "@/lib/exam-labels";
-import { carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
+import { areaCarpetas, carpetasOf, outlineOf, type CarpetaComponent, type OutlineBlock, type OutlineComponent } from "@/lib/public-bank-data";
 import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
@@ -99,15 +99,15 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
     {view.kind === "board" && <>
       {areaPick.pending ? <AreaPicker profile={profile} areas={areaPick.areas} onChoose={areaPick.choose} /> : areaPick.areas.length > 0 && <AreaBar area={area} onChange={() => areaPick.choose("")} />}
       {/* Sin la preparación completa, la página abre con la prueba gratis (antes solo mostraba bloques cerrados). */}
-      {!unlocked && !areaPick.pending && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame profile={profile} {...(cargo ? { bank: cargo } : {})} trialOnly /></section>}
-      {!areaPick.pending && <ExamPromo name={cargo ? "Concurso para director rural" : profile === "rector" ? "Concurso para rector" : CONCURSO_NAME[profile]} profile={profile} comps={shown} />}
+      {!unlocked && !areaPick.pending && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame key={area?.id ?? "todas"} profile={profile} area={area} autoStart={areaPick.picked} {...(cargo ? { bank: cargo } : {})} trialOnly /></section>}
+      {!areaPick.pending && !unlocked && <ExamPromo name={cargo ? "Concurso para director rural" : profile === "rector" ? "Concurso para rector" : CONCURSO_NAME[profile]} profile={profile} comps={shown} />}
       {!areaPick.pending && <div className="exam-board-head">
-        <h2>Prepárate por componentes de la prueba</h2>
-        <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
+        <h2>{area ? `Tu preparación en ${area.title}` : "Prepárate por componentes de la prueba"}</h2>
+        <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : area ? "Primero, lo propio de tu área; después, lo demás que se evalúa." : GROUP_LABEL[profile].intro} Elige un componente y practica en bloques cortos.</p>
       </div>}
       {!unlocked && (!cargo && INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
       {areaPick.pending ? null : <>
-      {area && <><h3 className="exam-group">Tu área · {area.title} · {(carpetasOf(area) ?? []).reduce((n, c) => n + c.count, 0)} preguntas</h3><div className="exam-grid">{(carpetasOf(area) ?? []).map(tile)}</div></>}
+      {area && <><h3 className="exam-group">Tu área · {area.title} · {(carpetasOf(area) ?? []).reduce((n, c) => n + c.count, 0)} preguntas</h3><div className="exam-grid">{areaCarpetas(area).map(tile)}</div></>}
       {cargo && drural && DR_GROUPS.map((g, i) => <Fragment key={g.label}><h3 className="exam-group">{g.label}</h3><div className="exam-grid">{(carpetasOf(drural) ?? []).filter(c => drGroupOf(c) === i).map(tile)}</div></Fragment>)}
       {(["comunes", "pedagogicas"] as const).map(g => { const items = shown.filter(c => c.group === g); if (items.length === 0) return null; const flat = items.filter(c => !carpetasOf(c));
         return <Fragment key={g}><h3 className="exam-group">{area ? "Práctica adicional · " : ""}{g === "comunes" ? GROUP_LABEL[profile].comunes : GROUP_LABEL[profile].propio}</h3>

@@ -14,6 +14,8 @@ import { BuyLevelButton, useMyPremium } from "@/components/premium-purchase";
 import { TrialOffer } from "@/components/trial-offer";
 import { CASOS_SIMULADOS } from "@/lib/exam-labels";
 import { trackMk } from "@/lib/marketing-track";
+import { areaTrial } from "@/lib/area-trial";
+import { CONCURSO_NAME } from "@/lib/profile-names";
 import { orderTrial, TRIAL_PART } from "@/lib/trial-parts";
 import { QuestionFigureView } from "@/components/question-figure";
 
@@ -34,9 +36,10 @@ function writeTrial(bank: string, v: SavedTrial | null) {
   try { if (v) localStorage.setItem(trialKey(bank), JSON.stringify(v)); else localStorage.removeItem(trialKey(bank)); } catch { /* almacenamiento no disponible */ }
 }
 
-export function PracticeGame({ profile, bank = profile, trialOnly = false, intro }: { profile: SimulationProfile; bank?: TrialBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
+export function PracticeGame({ profile, bank = profile, trialOnly = false, intro, area, autoStart = false }: { area?: { id: string; title: string } | undefined; autoStart?: boolean; profile: SimulationProfile; bank?: TrialBankKey; trialOnly?: boolean; intro?: React.ReactNode }) {
   // Solo las preguntas gratis (nivel Básico) llegan al navegador; los niveles pagados se muestran sin preguntas.
-  const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? (trialOnly ? orderTrial(bank, t.basic) : t.basic) : [] })); }, [bank, trialOnly]);
+  const allLevels = useMemo<GameLevel[]>(() => { const t = trialOf(bank); return t.levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, questions: l.number === 1 ? (trialOnly ? (area && areaTrial(profile, area.id)) || orderTrial(bank, t.basic) : t.basic) : [] })); }, [bank, trialOnly, profile, area?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const saveKey = area ? `${bank}:${area.id}` : bank; // cada área guarda su propio avance
   const levels = trialOnly ? allLevels.filter(l => l.number === 1) : allLevels;
   const { progress, save, ready, signedIn } = useGameProgress();
   const premium = useMyPremium();
@@ -57,7 +60,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   useEffect(() => { if (chosen !== null) feedbackRef.current?.focus(); }, [chosen]);
   useEffect(() => {
     if (!trialOnly || !ready || !restored.current) return;
-    if (run && !run.review) writeTrial(bank, { ids: run.questions.map(q => q.id), index: run.index, answers: run.answers, streak: run.streak, bestStreak: run.bestStreak, points: run.points, chosen, at: Date.now() });
+    if (run && !run.review) writeTrial(saveKey, { ids: run.questions.map(q => q.id), index: run.index, answers: run.answers, streak: run.streak, bestStreak: run.bestStreak, points: run.points, chosen, at: Date.now() });
   }, [run, chosen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function start(level: GameLevel, review = false, questions = level.questions) {
@@ -95,7 +98,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const right = r.answers.filter(a => a.correct).length;
     const ok = right / r.answers.length >= PASS_RATIO;
     if (r.review) { setSummary({ run: r, newBadges: [], passed: ok }); return; }
-    if (trialOnly) writeTrial(bank, null);
+    if (trialOnly) writeTrial(saveKey, null);
     const { progress: updated, newBadges } = applyOutcomePublic(bank, mine, { level: r.level.number, answers: r.answers, pointsEarned: r.points, bestStreak: r.bestStreak });
     save({ ...progress, [bank]: updated });
     setSummary({ run: r, newBadges, passed: ok });
@@ -108,7 +111,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     if (!ready || autoStarted.current || (bank !== profile && !trialOnly)) return;
     autoStarted.current = true;
     // Si quedó una prueba gratis a medias en este navegador, se retoma donde iba.
-    const saved = trialOnly ? readTrial(bank) : null;
+    const saved = trialOnly ? readTrial(saveKey) : null;
     const basicLvl = levels.find(l => l.number === 1);
     let resumed = false;
     if (saved && basicLvl) {
@@ -118,12 +121,12 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         setRun({ level: basicLvl, review: false, questions: qs, index: saved.index, answers: saved.answers, streak: saved.streak, bestStreak: saved.bestStreak, points: saved.points });
         setChosen(saved.chosen);
         resumed = true;
-      } else writeTrial(bank, null);
+      } else writeTrial(saveKey, null);
     }
     restored.current = true;
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("empezar") !== "1") return;
+      if (params.get("empezar") !== "1" && !autoStart) return;
       const basic = levels.find(l => l.number === 1);
       if (basic && !resumed) { void start(basic); setTimeout(() => document.querySelector(".game")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); }
       params.delete("empezar");
@@ -135,7 +138,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
   // Mientras carga, la tarjeta de la prueba gratis ya se ve (con el botón en espera), para que nadie crea que falló.
   const firstLevel = levels.find(l => l.number === 1);
   if (!ready && trialOnly && firstLevel) return <section className="game trial-start" aria-labelledby="trial-start-title" aria-busy="true">
-    <h2 id="trial-start-title">Prueba gratis · {firstLevel.questions.length} preguntas</h2>
+    <h2 id="trial-start-title">Prueba gratis{area ? ` de ${area.title}` : ""} · {firstLevel.questions.length} preguntas</h2>
     <p>En dos partes de 5. Cada respuesta trae su explicación y su norma, y al final ves los temas que debes reforzar.</p>
     <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" disabled><span className="load-spin load-spin-sm" aria-hidden="true" /> Preparando la prueba…</button>
@@ -167,7 +170,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
     const shown = parts ? { n: (run.index % TRIAL_PART) + 1, of: TRIAL_PART, done: run.answers.length - (second ? TRIAL_PART : 0) } : { n: run.index + 1, of: run.questions.length, done: run.answers.length };
     return <section className="game" aria-labelledby="game-question">
       <div className="game-hud" aria-label="Marcador">
-        <span><strong>{run.review ? "Repaso de errores" : trialOnly && run.level.number === 1 ? "Prueba gratis · nivel concurso" : `Nivel ${run.level.number} · ${run.level.name}`}</strong></span>
+        <span><strong>{run.review ? "Repaso de errores" : trialOnly && run.level.number === 1 ? (area ? `Prueba gratis · ${area.title}` : "Prueba gratis · nivel concurso") : `Nivel ${run.level.number} · ${run.level.name}`}</strong></span>
         <span>{parts && `Parte ${second ? 2 : 1} de 2 · `}Pregunta {shown.n} de {shown.of}</span>
         {!run.review && <span><Star aria-hidden="true" /> {run.points} puntos</span>}
         <span><Flame aria-hidden="true" /> Racha {run.streak}</span>
@@ -238,14 +241,14 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         {!trialOnly && nextLevel && nextPlayable?.playable && !r.review && summary.passed && <Button variant="navy" onClick={() => void start(nextLevel)}>Ir al nivel {nextLevel.name}</Button>}
         {!trialOnly && <Button variant="ghost" onClick={() => setSummary(null)}>Volver a los niveles</Button>}
       </div>
-      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} cargo={bank === "director-rural" ? "Director rural" : undefined} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
+      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} cargo={bank === "director-rural" ? "Director rural" : area ? `${CONCURSO_NAME[profile]} · ${area.title}` : undefined} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
     </section>;
   }
 
   // ---- Prueba gratis: un solo botón que inicia el test ----
   const basicLevel = levels.find(l => l.number === 1);
   if (trialOnly && basicLevel) return <section className="game trial-start" aria-labelledby="trial-start-title">
-    <h2 id="trial-start-title">Prueba gratis · {basicLevel.questions.length} preguntas</h2>
+    <h2 id="trial-start-title">Prueba gratis{area ? ` de ${area.title}` : ""} · {basicLevel.questions.length} preguntas</h2>
     <p>En dos partes de 5. Cada respuesta trae su explicación y su norma, y al final ves los temas que debes reforzar.</p>
     <p className="sim-note">{CASOS_SIMULADOS}</p>
     <button type="button" className="h2-btn h2-btn-gold trial-start-btn" onClick={() => void start(basicLevel)}><Play aria-hidden="true" /> Iniciar prueba gratis</button>

@@ -10,6 +10,7 @@ import fotoRector from "@/assets/perfil-rector.webp";
 import fotoRural from "@/assets/perfil-director-rural.webp";
 import robot from "@/assets/educalex-robot.webp";
 import { FounderSpotlight } from "@/components/founder-card";
+import { AreaSelect } from "@/components/area-picker";
 import { ShareQr } from "@/components/share-qr";
 import { BuyNowButton, priceOf } from "@/components/commercial-pay";
 import heroFoto from "@/assets/educalex-hero-docentes.webp";
@@ -21,8 +22,8 @@ export const Route = createFileRoute("/")({ head: () => pageHead("Preparación p
 
 
 const programs = [
-  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "14 pruebas por área disciplinar", "Prueba específica de orientación escolar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
-  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "6 pruebas por área disciplinar", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
+  { profile: "ingreso-docente", icon: Trophy, tone: "blue", photo: fotoIngreso, alt: "Docente con su cuaderno, sonriendo", name: "Ingreso a la carrera docente", pitch: "¡Prepárate para alcanzar tu nombramiento docente!", items: ["Lectura crítica, razonamiento y competencias blandas", "Pedagógica: enseñar, evaluar e incluir", "15 áreas: elige la tuya y ve solo lo que necesitas", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ingreso-docente" },
+  { profile: "ascenso-reubicacion", icon: ChartNoAxesCombined, tone: "green", photo: fotoAscenso, alt: "Docente con su maletín frente a la institución educativa", name: "Ascenso y reubicación salarial", pitch: "¡Tu experiencia merece nuevas oportunidades de crecimiento profesional!", items: ["Práctica pedagógica y evaluación formativa", "Reflexión docente e inclusión", "15 áreas: elige la tuya y ve solo lo que necesitas", "Simulacro con tiempo (40 preguntas)"], to: "/concursos/ascenso-reubicacion" },
   { profile: "rector", icon: Users, tone: "navy", photo: fotoRector, alt: "Rector con su carpeta frente a la institución, junto a la bandera de Colombia", name: "Concurso para rector", sub: "Para aspirantes a rector", pitch: "¡Prepárate para liderar y transformar instituciones educativas!", items: ["Componentes comunes de la prueba", "Gestión directiva", "Gestión administrativa y financiera", "Gestión académica y convivencia"], to: "/concursos/rector" },
   { profile: "rector", id: "director-rural", icon: School, tone: "rural", photo: fotoRural, alt: "Director rural sonriente en su escuela, junto a la bandera de Colombia", name: "Concurso para director rural", sub: "Para aspirantes a director rural", pitch: "¡Lidera la escuela que tu vereda necesita!", items: ["400 preguntas de director rural", "Gestión de sedes y aula multigrado", "Comunidad y convivencia", "Incluye también la preparación de rector"], to: "/concursos/director-rural" },
   { profile: "coordinador", icon: Settings, tone: "red", photo: fotoCoordinador, alt: "Coordinadora con los brazos cruzados frente al colegio", name: "Concurso para coordinador", sub: "Para aspirantes a coordinador", pitch: "¡Convierte tu experiencia pedagógica en liderazgo institucional!", items: ["Componentes comunes de la prueba", "Gestión académica y directiva", "Acompañamiento e inclusión", "Convivencia y mediación"], to: "/concursos/coordinador" },
@@ -72,6 +73,7 @@ function Index() {
           <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
           <div className="vt-body">
             <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
+            {(p.profile === "ingreso-docente" || p.profile === "ascenso-reubicacion") && <AreaSelect profile={p.profile} to={p.to} />}
             <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
             <p className="vt-mode">Un solo pago · sin suscripción</p>
             <BuyNowButton profile={p.profile} label="Comprar ahora" showPrice={false} className="vt-buy" />

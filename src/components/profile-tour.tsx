@@ -30,16 +30,15 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
     const list = (items: { title: string; count: number }[]) => items.map(c => `${c.title} (${c.count})`).join(", ");
     const comunes = comps.filter(c => c.group === "comunes");
     const propio = comps.filter(c => c.group === "pedagogicas");
-    const areaTab = "de tu área";
     const s: TourStep[] = [
       {
         title: `Bienvenida al perfil: ${NAME[profile]}`,
-        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong>, <strong>Estructura de la prueba</strong>{areas.length > 0 && <> y <strong>Prueba de tu área</strong></>}. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
+        body: <p>Arriba están las pestañas del perfil: <strong>Prueba gratis</strong> y <strong>Estructura de la prueba</strong>. Tócalas para cambiar lo que ves. Te muestro cada una.</p>,
         target: () => document.querySelector("#perfil-tabs"),
       },
       {
         title: "Prueba gratis",
-        body: <p>10 preguntas de este perfil, con la explicación de cada respuesta y la norma que la sustenta. Al terminar ves tu resultado y los temas que debes reforzar. No necesitas cuenta.</p>,
+        body: <p>10 preguntas de este perfil{areas.length > 0 && <> (5 de tu área y 5 de lo demás que se evalúa)</>}, con la explicación de cada respuesta y la norma que la sustenta. Al terminar ves tu resultado y los temas que debes reforzar. No necesitas cuenta.</p>,
         before: tab("Prueba gratis"),
         target: panel,
       },
@@ -50,12 +49,6 @@ export function ProfileTour({ profile }: { profile: SimulationProfile }) {
         target: panel,
       },
     ];
-    if (areas.length > 0) s.push({
-      title: "Prueba de tu área",
-      body: <p>10 preguntas gratis del área que elegiste. Arriba, en «Tu área», puedes cambiarla.</p>,
-      before: tab(areaTab),
-      target: panel,
-    });
     s.push({
       title: "Los temas que se evalúan",
       body: <><p>El simulacro completo, organizado en bloques cortos de práctica (entre paréntesis, cuántas preguntas hay):</p><ul>

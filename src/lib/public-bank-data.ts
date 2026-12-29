@@ -13,6 +13,12 @@ export const areaOutlineOf = (p: SimulationProfile): OutlineComponent[] => outli
 export const trialOf = (b: TrialBankKey) => publicBank.trial[b]!;
 export const applyOutcomePublic = (b: TrialBankKey, current: ProfileProgress, outcome: LevelOutcome) => applyOutcomeWith(trialOf(b).meta, current, outcome);
 
+/** Carpetas del área elegida: primero lo propio del área y después lo que comparten todas. */
+export function areaCarpetas(c: OutlineComponent): CarpetaComponent[] {
+  const general = (x: CarpetaComponent) => /^(Lectura crítica|Razonamiento cuantitativo|Competencias blandas|Prueba psicotécnica)/.test(x.title) ? 1 : 0;
+  return [...(carpetasOf(c) ?? [])].sort((a, b) => general(a) - general(b));
+}
+
 /** Carpetas con nombre dentro de una prueba por área (docente orientador, 19 dic 2026): agrupa los bloques «Carpeta · bloque N». */
 export type CarpetaComponent = OutlineComponent & { src: string };
 export function carpetasOf(c: OutlineComponent): CarpetaComponent[] | null {

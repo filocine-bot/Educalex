@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { AREA_ICON } from "@/components/area-folders";
 import { BookOpen } from "lucide-react";
@@ -35,15 +36,16 @@ export function useMyArea(profile: SimulationProfile) {
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
   }, [areas]);
-  const choose = useCallback((id: string) => { setValue(id); saveArea(id); }, []);
-  return { areas, area: areas.find(a => a.id === value), pending: areas.length > 0 && !value, choose };
+  const [picked, setPicked] = useState(false); // recién elegida: la prueba gratis abre de una vez
+  const choose = useCallback((id: string) => { setValue(id); setPicked(id !== ""); saveArea(id); }, []);
+  return { picked, areas, area: areas.find(a => a.id === value), pending: areas.length > 0 && !value, choose };
 }
 
 export function AreaPicker({ profile, areas, onChoose }: { profile: SimulationProfile; areas: { id: string; title: string }[]; onChoose: (id: string) => void }) {
   const pick = (id: string) => { onChoose(id); requestAnimationFrame(() => document.getElementById("mi-area")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   return <section className="area-pick" aria-labelledby="area-pick-title">
-    <h2 id="area-pick-title">{profile === "ascenso-reubicacion" ? "¿Cuál es tu área?" : "¿A qué área te presentas?"}</h2>
-    <p>Tócala y verás solo la preparación de tu área. Puedes cambiarla cuando quieras.</p>
+    <h2 id="area-pick-title">Selecciona tu área</h2>
+    <p>{profile === "ascenso-reubicacion" ? "Toca el área en la que enseñas" : "Toca el área a la que aspiras"} y llegas de una vez a tu prueba y tus carpetas.</p>
     <div className="area-pick-grid">{areas.map(a => { const Icon = AREA_ICON[a.id] ?? BookOpen; return <button key={a.id} type="button" onClick={() => pick(a.id)}><Icon aria-hidden="true" /><span>{a.title}</span></button>; })}</div>
     <button type="button" className="area-pick-all" onClick={() => pick(ALL_AREAS)}>Mi área no aparece o aún no la sé</button>
   </section>;
@@ -51,4 +53,16 @@ export function AreaPicker({ profile, areas, onChoose }: { profile: SimulationPr
 
 export function AreaBar({ area, onChange }: { area: { title: string } | undefined; onChange: () => void }) {
   return <p id="mi-area" className="area-bar"><MapPin aria-hidden="true" /><span>{area ? <>Tu área: <strong>{area.title}</strong></> : <strong>Estás viendo todas las áreas</strong>}</span><button type="button" onClick={onChange}>{area ? "Cambiar" : "Elegir mi área"}</button></p>;
+}
+
+/** Lista «Selecciona tu área» de las tarjetas de la portada: al elegir, lleva directo a la prueba gratis de esa área. */
+export function AreaSelect({ profile, to }: { profile: SimulationProfile; to: "/concursos/ingreso-docente" | "/concursos/ascenso-reubicacion" }) {
+  const navigate = useNavigate();
+  const { areas, area } = useMyArea(profile);
+  const go = (id: string) => { if (!id) return; saveArea(id); void navigate({ to, search: { empezar: 1 } as never }); };
+  return <label className="vt-area"><span>Selecciona tu área</span>
+    <select value="" onChange={e => go(e.target.value)}>
+      <option value="">{area ? `Tu área: ${area.title}` : "Elige aquí…"}</option>
+      {areas.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
+    </select></label>;
 }
