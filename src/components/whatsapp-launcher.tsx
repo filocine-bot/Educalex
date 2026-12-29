@@ -5,7 +5,7 @@ import { WhatsappIcon } from "@/components/brand-icons";
 const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", rector: "rector y director rural", coordinador: "coordinador" };
 
 /** Mensaje general, elegido por Enadis (28 dic 2026). */
-export const WHATSAPP_GENERAL = "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
+export const WHATSAPP_GENERAL = "Hola, vengo de la página de EDUCALEX. Quiero información sobre la formación para prepararme para el concurso docente o directivo docente.";
 
 /** Mensaje que llega escrito según la sección desde donde escribe la persona. */
 export function whatsappMessage(path: string): string {
