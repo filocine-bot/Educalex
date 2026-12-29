@@ -3364,3 +3364,16 @@ html.ps-open .cookie-banner{display:none!important}
 /* Quien ya pagó: la carpeta del área se ve abierta, sin candado (23 dic 2026) */
 .area-more.is-owned { background: #eaf8f2; border-color: #bfe5d2; }
 .area-more.is-owned > svg { color: #1f8a5b; }
+
+/* Protección de contenido en simulacros y pruebas (28 dic 2026) */
+body.edx-protect main, body.edx-protect main * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.edx-protect main :is(input, textarea, select, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+body.edx-protect main img { -webkit-user-drag: none; }
+.edx-watermark { position: fixed; inset: 0; z-index: 40; pointer-events: none; background-repeat: repeat; }
+.edx-print-notice { display: none; }
+@media print {
+  body.edx-protect * { visibility: hidden !important; }
+  body.edx-protect main, body.edx-protect footer, body.edx-protect .edx-watermark { display: none !important; }
+  body.edx-protect .edx-print-notice { display: block !important; position: fixed; top: 0; left: 0; right: 0; padding: 40px; font-size: 16px; color: #102B55; background: #fff; visibility: visible !important; }
+  body.edx-protect .edx-print-notice * { visibility: visible !important; }
+}
