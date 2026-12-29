@@ -3377,3 +3377,11 @@ body.edx-protect main img { -webkit-user-drag: none; }
   body.edx-protect .edx-print-notice { display: block !important; position: fixed; top: 0; left: 0; right: 0; padding: 40px; font-size: 16px; color: #102B55; background: #fff; visibility: visible !important; }
   body.edx-protect .edx-print-notice * { visibility: visible !important; }
 }
+
+/* Tras el registro: empezar la prueba sin esperar el correo */
+.signup-done h2{margin:0 0 .4rem;font-size:1.5rem;color:#102B50}
+.signup-done .sn-start{display:flex;justify-content:center;min-height:56px;font-size:1.1rem;background:#FFC928;color:#102B50}
+.signup-done .sn-more{display:flex;justify-content:center;margin-top:.5rem;font-weight:600;text-decoration:underline;color:#102B50}
+.signup-done form{margin-top:1rem;padding-top:1rem;border-top:1px solid #d6e0ee}
+.signup-done form p{font-weight:400;font-size:.92rem}
+.signup-done form button{min-height:44px;font-weight:700;text-decoration:underline;color:#102B50}
