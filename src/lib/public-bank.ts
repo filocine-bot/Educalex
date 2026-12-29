@@ -5,11 +5,12 @@ import { bankMetaOf, levelsFor, questionsFor, type GameBankKey, type BankMeta } 
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { AREA_FREE_MAX } from "@/lib/exam-labels";
 import { ingresoPruebaGratis } from "@/lib/bank-v3/ingreso-prueba-gratis-2026";
+import { coordinadorPruebaGratis } from "@/lib/bank-v3/coordinador-prueba-gratis-2026";
 import { timedBank, type PracticeQuestion, type SimulationProfile } from "@/lib/simulation-bank";
 
 export const PUBLIC_PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"];
 /** Preguntas propias de la prueba gratis; si un perfil no está aquí, usa su nivel Básico. */
-const TRIAL_OWN: Partial<Record<GameBankKey, PracticeQuestion[]>> = { "ingreso-docente": ingresoPruebaGratis };
+const TRIAL_OWN: Partial<Record<GameBankKey, PracticeQuestion[]>> = { "ingreso-docente": ingresoPruebaGratis, coordinador: coordinadorPruebaGratis };
 const BANKS: GameBankKey[] = [...PUBLIC_PROFILES, "nucleo-comun"];
 
 export type OutlineBlock = { id: string; label: string; from: number; to: number; count: number; parts?: [string, number][] };

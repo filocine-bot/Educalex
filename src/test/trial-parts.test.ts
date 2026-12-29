@@ -11,7 +11,7 @@ describe("prueba gratis en dos partes de 5", () => {
       const first = out.slice(0, TRIAL_PART), second = out.slice(TRIAL_PART);
       expect(new Set(first.map(q => q.competency)).size).toBeGreaterThanOrEqual(3);
       const load = (qs: typeof out) => qs.reduce((n, q) => n + words(q.context), 0);
-      if (p !== "ingreso-docente") expect(load(first)).toBeLessThan(load(second));
+      if (p !== "ingreso-docente" && p !== "coordinador") expect(load(first)).toBeLessThan(load(second));
       for (const q of out) expect(words(q.context), q.id).toBeLessThanOrEqual(q.competency === "Lectura crítica" ? 90 : 60);
     });
 });
