@@ -154,7 +154,7 @@ export function ProfileTopPay({ profile, name, note, cargo }: { cargo?: "directo
   if (owned || !product) return null;
   return <>
     <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
-      <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todas las carpetas y el simulacro con tiempo. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo."}</span></p>
+      <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todas las carpetas y el simulacro con tiempo. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Entra con el correo del pago</Link></p>
       <ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />
     </div>
     <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>

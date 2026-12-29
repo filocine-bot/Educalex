@@ -3515,3 +3515,11 @@ body.edx-protect main img { -webkit-user-drag: none; }
 body:has(.game-options) .cookie-banner{padding:8px 10px;gap:8px;font-size:.8rem;bottom:.4rem}
 body:has(.game-options) .cookie-banner p{line-height:1.35}
 @media (max-width:640px){.cmap-sum li{padding:.55rem .6rem}.cmap-sum li button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}.cmap-sum ul{gap:.5rem}.vt-area select{padding:0 .4rem}}
+/* Enlace de acceso vencido (29 dic 2026) */
+.link-help-bg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:1rem;background:rgb(9 22 42/.72);overflow:auto}
+.link-help{position:relative;width:100%;max-width:460px;padding:1.4rem 1.2rem;border-radius:18px;border-top:6px solid #FFC928;background:#fff;color:#102B50}
+.link-help h2{margin:.4rem 0;font:800 1.35rem/1.25 Poppins,sans-serif}.link-help-ic{width:38px;height:38px;color:#1c4da0}
+.link-help-x{position:absolute;right:.6rem;top:.6rem;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;cursor:pointer}
+.link-help form{display:grid;gap:.7rem;margin-top:.8rem}.link-help label{display:grid;gap:.3rem;font-weight:700}.link-help input{min-height:48px;padding:0 .8rem;border:2px solid #102B50;border-radius:10px;font-size:16px}
+.link-help .h2-btn{justify-content:center;color:#102B50}.link-help-msg{margin:.7rem 0 0;font-weight:700;color:#b3261e}
+html:has(.link-help) .cookie-banner,html:has(.link-help) .whatsapp-launcher,html:has(.link-help) .educatia-launcher{display:none!important}
