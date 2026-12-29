@@ -11,6 +11,12 @@ describe("prueba gratis del área elegida", () => {
       expect(qs.slice(0, 5).every(q => own.has(q.id) && !/lectura crítica|cuantitativo|psicotécnica/i.test(q.competency))).toBe(true);
       expect(qs.slice(5).every(q => /-pg-/.test(q.id))).toBe(true);
       if (p === "ascenso-reubicacion") expect(qs.some(q => /lectura crítica|cuantitativo/i.test(q.competency))).toBe(false);
+      for (const q of qs.slice(0, 5)) {
+        const w = q.options.map(o => o.split(/\s+/).length);
+        expect(q.id, "pregunta nueva").toMatch(/-n-/); expect(q.title).toBeTruthy();
+        expect(q.context!.split(/\s+/).length, q.id).toBeLessThanOrEqual(60);
+        expect(Math.max(...w) / Math.min(...w), q.id).toBeLessThanOrEqual(1.1);
+      }
       expect(new Set(qs.map(q => q.correct)).size).toBeGreaterThanOrEqual(3);
     });
 });

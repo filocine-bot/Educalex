@@ -14,7 +14,7 @@ describe("prueba por área Filosofía (ingreso)", () => {
     expect(new Set(area.questions.map(q => q.id)).size).toBe(410);
     const b = blocksOf(area);
     expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
-    expect(b[0]!.questions.every(q => q.id.startsWith("fil-g-"))).toBe(true);
+    expect(b[0]!.questions.every(q => /^fil-[gn]-/.test(q.id))).toBe(true);
     const comp = outlineOf("ingreso-docente").find(c => c.id === "filosofia")!;
     const carpetas = carpetasOf(comp)!;
     expect(carpetas.map(c => [c.title, c.count])).toEqual([
@@ -69,6 +69,6 @@ describe("prueba por área Filosofía (ingreso)", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "filosofia" && c.group === "areas")).toBe(true);
     const free = buildPublicBank().areaFree["ingreso-docente"]!["filosofia"]!;
     expect(free).toHaveLength(10);
-    expect(free.every(q => q.id.startsWith("fil-g-"))).toBe(true);
+    expect(free.every(q => /^fil-[gn]-/.test(q.id))).toBe(true);
   });
 });

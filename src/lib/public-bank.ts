@@ -3,6 +3,7 @@
 // Las preguntas pagadas no entran aquí: se piden al servidor con paid-questions.functions.ts.
 import { bankMetaOf, levelsFor, questionsFor, type GameBankKey, type BankMeta } from "@/lib/game-engine";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
+import { AREA_TRIAL_NEW } from "@/lib/bank-v3/areas-prueba-gratis-2026";
 import { AREA_FREE_MAX } from "@/lib/exam-labels";
 import { ingresoPruebaGratis } from "@/lib/bank-v3/ingreso-prueba-gratis-2026";
 import { coordinadorPruebaGratis } from "@/lib/bank-v3/coordinador-prueba-gratis-2026";
@@ -44,7 +45,7 @@ export function buildPublicBank(): PublicBank {
   out.trial["director-rural"] = { levels: [{ number: 1, name: "Básico", premium: false, count: directorRuralPruebaGratis.length }], basic: directorRuralPruebaGratis, meta: bankMetaOf(directorRuralPruebaGratis) };
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length, ...partsOf(bl.questions) })) }));
-    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (AREA_OWN[a.id] ?? a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
+    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (AREA_OWN[a.id] ?? a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX).map(q => AREA_TRIAL_NEW[a.id]?.[q.id] ?? q)]));
     out.timed[p] = { title: timedBank(p).title, count: timedBank(p).questions.length };
     out.competencyCounts[p] = Object.entries(timedBank(p).questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
   }

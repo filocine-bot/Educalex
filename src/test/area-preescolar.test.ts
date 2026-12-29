@@ -13,7 +13,7 @@ describe("prueba por área Preescolar (ingreso)", () => {
     expect(new Set(area.questions.map(q => q.id)).size).toBe(410);
     const b = blocksOf(area);
     expect(b[0]!.label).toBe("Bloque 1: Prueba gratis");
-    expect(b[0]!.questions.every(q => q.id.startsWith("pre-g-"))).toBe(true);
+    expect(b[0]!.questions.every(q => /^pre-[gn]-/.test(q.id))).toBe(true);
     const comp = outlineOf("ingreso-docente").find(c => c.id === "preescolar")!;
     const carpetas = carpetasOf(comp)!;
     expect(carpetas.map(c => [c.title, c.count])).toEqual([
@@ -59,6 +59,6 @@ describe("prueba por área Preescolar (ingreso)", () => {
     expect(examComponents("ingreso-docente").some(c => c.id === "preescolar" && c.group === "areas")).toBe(true);
     const free = buildPublicBank().areaFree["ingreso-docente"]!["preescolar"]!;
     expect(free).toHaveLength(10);
-    expect(free.every(q => q.id.startsWith("pre-g-"))).toBe(true);
+    expect(free.every(q => /^pre-[gn]-/.test(q.id))).toBe(true);
   });
 });
