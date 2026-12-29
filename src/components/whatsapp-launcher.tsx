@@ -4,19 +4,25 @@ import { WhatsappIcon } from "@/components/brand-icons";
 
 const PROFILE_NAMES: Record<string, string> = { "ingreso-docente": "ingreso docente", "ascenso-reubicacion": "ascenso y reubicación", rector: "rector y director rural", coordinador: "coordinador" };
 
+/** Mensaje general, elegido por Enadis (28 dic 2026). */
+export const WHATSAPP_GENERAL = "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
+
 /** Mensaje que llega escrito según la sección desde donde escribe la persona. */
 export function whatsappMessage(path: string): string {
   const profile = Object.keys(PROFILE_NAMES).find(p => path.includes(p));
   if (path.startsWith("/planes") || path.startsWith("/pago")) return "Hola, quiero información sobre los planes de Educalex.";
   if (path.startsWith("/asesoria-investigacion")) return "Hola, Dra. Enadis. Quiero información sobre la asesoría en investigación.";
   if (path.startsWith("/simulacros")) return profile ? `Hola, tengo una pregunta sobre el simulacro de ${PROFILE_NAMES[profile]} en Educalex.` : "Hola, tengo una pregunta sobre los simulacros de Educalex.";
-  if (path.startsWith("/concursos")) return profile ? `Hola, quiero prepararme para el concurso de ${PROFILE_NAMES[profile]} con Educalex.` : "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
-  if (path.startsWith("/mi-") || path.startsWith("/ingresar") || path.startsWith("/registro")) return "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
-  return "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
+  if (path.startsWith("/concursos")) return profile ? `Hola, quiero prepararme para el concurso de ${PROFILE_NAMES[profile]} con Educalex.` : WHATSAPP_GENERAL;
+  if (path.startsWith("/mi-") || path.startsWith("/ingresar") || path.startsWith("/registro")) return WHATSAPP_GENERAL;
+  return WHATSAPP_GENERAL;
 }
 
 export const whatsappHref = (path: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage(path))}`;
 export const WHATSAPP_NUMBER = LEGAL_OWNER.phone.replace(/\D/g, "");
+
+/** Enlace con el mensaje general, para los logos del inicio, el pie de página y Contacto. */
+export const whatsappGeneralHref = () => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_GENERAL)}`;
 
 /** Botón flotante de WhatsApp, sobre el de EducatIA. */
 export function WhatsappLauncher() {

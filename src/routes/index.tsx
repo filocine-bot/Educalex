@@ -13,7 +13,7 @@ import { ShareQr } from "@/components/share-qr";
 import { BuyNowButton, priceOf } from "@/components/commercial-pay";
 import heroFoto from "@/assets/educalex-hero-docentes.webp";
 import { CreditCard, Gift, Landmark, Lock, Smartphone, MessageCircle } from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/components/whatsapp-launcher";
+import { whatsappGeneralHref } from "@/components/whatsapp-launcher";
 import { SOCIAL } from "@/lib/social";
 
 export const Route = createFileRoute("/")({ head: () => pageHead("Preparación para el concurso docente 2026 en Colombia", "Simulacros tipo ICFES por niveles, normas verificadas en fuentes oficiales y cursos para docentes, coordinadores y rectores. Concurso CNSC, ascenso y reubicación. Empieza gratis."), component: Index });
@@ -90,7 +90,7 @@ function Index() {
           <ul><li><CheckCircle2 aria-hidden="true" /> 10 preguntas tipo concurso</li><li><CheckCircle2 aria-hidden="true" /> Explicación y norma en cada respuesta</li><li><CheckCircle2 aria-hidden="true" /> Tu resultado y temas por reforzar, sin crear cuenta</li></ul>
           <Link to="/simulacros" className="vt-free-btn">Probar gratis <ArrowRight aria-hidden="true" /></Link>
         </div>
-        <p className="vt-help">¿Dudas antes de comprar? <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Asesoría por WhatsApp</a></p>
+        <p className="vt-help">¿Dudas antes de comprar? <a href={whatsappGeneralHref()} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" /> Asesoría por WhatsApp</a></p>
       </div>
     </section>
 
@@ -175,7 +175,7 @@ function Index() {
           <h2 id="h2-contact-title">Contacto institucional</h2>
           <p className="h2-lead">EDUCALEX · San Pelayo, Córdoba. Te respondemos por WhatsApp y correo.</p>
           <div className="h2-contact-links">
-            <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="h2-btn h2-btn-wa">WhatsApp EDUCALEX +57 301 874 7379</a>
+            <a href={whatsappGeneralHref()} target="_blank" rel="noopener noreferrer" className="h2-btn h2-btn-wa">WhatsApp EDUCALEX +57 301 874 7379</a>
             <a href="mailto:educalexcolombia@gmail.com" className="h2-btn h2-btn-light"><Mail aria-hidden="true" /> educalexcolombia@gmail.com</a>
             <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer" className="h2-btn h2-btn-light">Instagram {SOCIAL.instagram.handle}</a>
             <a href={SOCIAL.facebook.url} target="_blank" rel="noopener noreferrer" className="h2-btn h2-btn-light">Facebook {SOCIAL.facebook.handle}</a>
