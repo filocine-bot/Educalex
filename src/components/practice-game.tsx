@@ -241,7 +241,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
         {!trialOnly && nextLevel && nextPlayable?.playable && !r.review && summary.passed && <Button variant="navy" onClick={() => void start(nextLevel)}>Ir al nivel {nextLevel.name}</Button>}
         {!trialOnly && <Button variant="ghost" onClick={() => setSummary(null)}>Volver a los niveles</Button>}
       </div>
-      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} cargo={bank === "director-rural" ? "Director rural" : area ? `${CONCURSO_NAME[profile]} · ${area.title}` : undefined} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
+      {trialOnly && !r.review && myLevel < 3 && <TrialOffer profile={profile} right={right} total={r.answers.length} weak={map.map(g => g.competency)} payCargo={bank === "director-rural" ? "director-rural" : undefined} cargo={bank === "director-rural" ? "Director rural" : area ? `${CONCURSO_NAME[profile]} · ${area.title}` : undefined} strong={[...new Set(r.questions.filter(q => !wrongIds.includes(q.id)).map(q => (q as { competency?: string }).competency).filter((c): c is string => !!c && !map.some(g => g.competency === c)))]} />}
     </section>;
   }
 

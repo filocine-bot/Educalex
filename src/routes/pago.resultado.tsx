@@ -47,7 +47,7 @@ function Resultado() {
   }, [state?.status, tries]);
 
   const profile = state?.product ? getProduct(state.product)?.profiles[0] : undefined;
-  const simPath = profile ? `/simulacros/${profile}` : volver;
+  const simPath = volver === "/simulacros/director-rural" ? volver : profile ? `/simulacros/${profile}` : volver;
   const canPlay = state?.status === "APPROVED" && !state.needsLogin && (!!user || state.guestLogin);
 
   // Con el acceso activo y la sesión abierta, se lleva a la persona directo a su simulacro.

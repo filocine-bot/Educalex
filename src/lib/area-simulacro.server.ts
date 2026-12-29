@@ -8,7 +8,8 @@ import type { PracticeBank, PracticeQuestion, SimulationProfile } from "@/lib/si
 
 export const SIMULACRO_GENERALES: [string, number][] = [["Lectura crítica", 4], ["Razonamiento cuantitativo", 4], ["Competencias blandas", 6], ["Prueba psicotécnica", 6]];
 export const SIMULACRO_ESPECIFICOS = 20;
-const AREA_PREFIX = "area:";
+const AREA_PREFIX = "area:"; // orden anterior: se conserva para revisar entregas ya guardadas
+const AREA_PREFIX_2 = "area2:"; // desde el 29 dic 2026: primero los saberes del área y después lo general
 
 type Carpeta = { title: string; qs: PracticeQuestion[] };
 function carpetas(profile: SimulationProfile, areaId: string): { title: string; list: Carpeta[] } | null {
@@ -48,15 +49,18 @@ export function simulacroPlan(profile: SimulationProfile, areaId: string): { tit
   return c.list.map(x => ({ title: x.title, count: counts.get(x) ?? 0, general: !!generalOf(x) }));
 }
 
-export function areaTimedBank(profile: SimulationProfile, areaId: string): PracticeBank | null {
+export function areaTimedBank(profile: SimulationProfile, areaId: string, areaFirst = true): PracticeBank | null {
   const c = carpetas(profile, areaId); const plan = simulacroPlan(profile, areaId);
   if (!c || !plan) return null;
-  const questions = c.list.flatMap((x, k) => spaced(x.qs, plan[k]!.count));
+  const parts = c.list.map((x, k) => ({ general: plan[k]!.general, qs: spaced(x.qs, plan[k]!.count) }));
+  const ordered = areaFirst ? [...parts.filter(x => !x.general), ...parts.filter(x => x.general)] : parts;
+  const questions = ordered.flatMap(x => x.qs);
   return { title: `Simulacro con tiempo · ${c.title}`, questions };
 }
-export const areaVersion = (areaId: string) => AREA_PREFIX + areaId;
+export const areaVersion = (areaId: string) => AREA_PREFIX_2 + areaId;
 /** Banco con que se respondió: simulacro por área («area:<id>») o el de siempre. */
 export function timedBankForVersion(profile: SimulationProfile, version: string | undefined): PracticeBank {
-  if (version?.startsWith(AREA_PREFIX)) { const b = areaTimedBank(profile, version.slice(AREA_PREFIX.length)); if (b) return b; }
+  if (version?.startsWith(AREA_PREFIX_2)) { const b = areaTimedBank(profile, version.slice(AREA_PREFIX_2.length)); if (b) return b; }
+  if (version?.startsWith(AREA_PREFIX)) { const b = areaTimedBank(profile, version.slice(AREA_PREFIX.length), false); if (b) return b; }
   return bankForVersion(profile, version);
 }

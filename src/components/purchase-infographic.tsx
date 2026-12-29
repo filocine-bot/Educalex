@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { BookOpen, Clock3, CreditCard, Gift, HeartHandshake, Landmark, Mail, School, ShieldCheck, Smartphone, Trees, Users } from "lucide-react";
 import { carpetasOf, outlineOf, type OutlineComponent } from "@/lib/public-bank-data";
+import { DR_GROUPS, drGroupOf } from "@/lib/director-rural-groups";
 import { getProduct } from "@/lib/payments";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import type { SimulationProfile } from "@/lib/simulation-types";
@@ -13,11 +14,23 @@ export const INFOGRAPHIC_PROFILES: SimulationProfile[] = ["rector", "coordinador
 const ICON: Record<string, typeof BookOpen> = { generales: BookOpen, blandas: Users, cargo: School, comportamentales: HeartHandshake, "director-rural": Trees };
 const cop = (n: number) => `$ ${n.toLocaleString("es-CO")}`;
 
-export function PurchaseInfographic({ profile, pay, compact = false }: { profile: SimulationProfile; pay?: ReactNode; compact?: boolean }) {
+export function PurchaseInfographic({ profile, pay, compact = false, cargo }: { cargo?: "director-rural" | undefined; profile: SimulationProfile; pay?: ReactNode; compact?: boolean }) {
   const comps = outlineOf(profile).filter(c => c.group !== "areas");
   const count = (c: OutlineComponent) => carpetasOf(c)?.reduce((t, x) => t + x.count, 0) ?? c.count;
   const total = comps.reduce((t, c) => t + count(c), 0);
   const price = getProduct(`completo-${profile}`)?.priceCOP ?? 0;
+  if (cargo) {
+    const dr = outlineOf(profile).find(c => c.id === cargo);
+    const cs = dr ? carpetasOf(dr) ?? [] : [];
+    return <section className="pinfo-mini" aria-label="Qué incluye tu compra">
+      <p className="pinfo-mini-total"><strong>{cs.reduce((t, x) => t + x.count, 0)}</strong> preguntas de director rural <span>· organizadas como la prueba de la CNSC</span></p>
+      <ul className="pinfo-mini-list">{DR_GROUPS.map((g, i) => { const xs = cs.filter(c => drGroupOf(c) === i);
+        return <li key={g.label} className={`tone-${["generales", "blandas", "cargo", "comportamentales"][i]}`}><g.icon aria-hidden="true" /><div><strong>{g.label}</strong><small>{xs.map(x => `${x.title.replace(/^Psicotécnica · /, "")} ${x.count}`).join(" · ")}</small></div><b>{xs.reduce((t, x) => t + x.count, 0)}</b></li>; })}</ul>
+      <div className="pinfo-mini-extra"><p><Gift aria-hidden="true" /> Prueba gratis <b>10</b></p><p><Clock3 aria-hidden="true" /> Simulacro con tiempo <b>40</b></p></div>
+      <p className="pinfo-mini-pay">Sin costo adicional, esta compra también abre la preparación de rector.</p>
+      <p className="pinfo-mini-pay"><ShieldCheck aria-hidden="true" /> Wompi: <span>Nequi</span><span>PSE</span><span>Tarjetas</span> · el acceso llega a tu correo</p>
+    </section>;
+  }
   if (compact) return <section className="pinfo-mini" aria-label="Qué incluye tu compra">
     <p className="pinfo-mini-total"><strong>{total}</strong> preguntas de práctica <span>· organizadas como la prueba de la CNSC</span></p>
     <ul className="pinfo-mini-list">

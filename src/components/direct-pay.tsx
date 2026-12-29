@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, CreditCard, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-session";
-import { requestPurchase } from "@/components/purchase-summary";
+import { requestPurchase, type Cargo } from "@/components/purchase-summary";
 import { useMyPremium } from "@/components/premium-purchase";
 import { startCheckout, startDirectCheckout } from "@/lib/payments.functions";
 import { DIRECTIVE_PROFILES, getProduct, LAUNCH_BUYERS, offersFor, PROFILE_LABEL, purchasable, TEACHER_PROFILES } from "@/lib/payments";
@@ -46,9 +46,9 @@ export function useDirectPay() {
     return () => { window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible); };
   }, []);
   // Primero el resumen de compra; al confirmar se ejecuta el mismo pago de siempre (mismo producto y referencia).
-  function pay(product: string, returnPath: string) {
+  function pay(product: string, returnPath: string, cargo?: Cargo) {
     setError("");
-    requestPurchase({ product, go: email => void openWompi(product, returnPath, email) });
+    requestPurchase({ product, cargo, go: email => void openWompi(product, returnPath, email) });
   }
   async function openWompi(product: string, returnPath: string, email: string | null) {
     setBusy(product);
@@ -130,16 +130,16 @@ export function PlanPayButton({ tier }: { tier: "docente" | "directivo" }) {
 const SIM_PATH = { "ingreso-docente": "/simulacros/ingreso-docente", "ascenso-reubicacion": "/simulacros/ascenso-reubicacion", rector: "/simulacros/rector", coordinador: "/simulacros/coordinador" } as const;
 
 /** Botón «Pagar» del acceso completo de un perfil (o «Ir al simulacro» si ya lo tiene). */
-export function ProfilePayButton({ profile, className }: { profile: SimulationProfile; className?: string }) {
+export function ProfilePayButton({ profile, className, cargo }: { cargo?: Cargo | undefined; profile: SimulationProfile; className?: string }) {
   const { level } = useMyPremium();
   const { pay, busy, error } = useDirectPay();
   const id = `completo-${profile}`;
   const product = getProduct(id);
-  if (level(profile) >= 3) return <Link to={SIM_PATH[profile]} className={className}>Simulacro completo <CheckCircle2 aria-hidden="true" /></Link>;
+  if (level(profile) >= 3) return <Link to={cargo ? "/simulacros/director-rural" : SIM_PATH[profile]} className={className}>Simulacro completo <CheckCircle2 aria-hidden="true" /></Link>;
   if (!product || !purchasable(product)) return null;
   return <>
-    <button type="button" className={className} disabled={busy !== null} onClick={() => pay(id, SIM_PATH[profile])}>
-      <CreditCard aria-hidden="true" /> {busy ? "Abriendo Wompi…" : `Pagar ${cop(product.priceCOP!)}`}
+    <button type="button" className={className} disabled={busy !== null} onClick={() => pay(id, cargo ? "/simulacros/director-rural" : SIM_PATH[profile], cargo)}>
+      <CreditCard aria-hidden="true" /> {busy ? "Abriendo Wompi…" : `Pagar ${cargo ? "Director rural · " : ""}${cop(product.priceCOP!)}`}
     </button>
     {error && <span role="alert" className="text-destructive">{error}</span>}
   </>;

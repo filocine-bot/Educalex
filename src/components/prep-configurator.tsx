@@ -140,7 +140,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
  * una barra fija abajo cuando ese recuadro sale de la vista. Usa el mismo ProfilePayButton (mismo producto,
  * mismo Wompi y misma vuelta al simulacro); no cambia nada del cobro. Si la persona ya pagó, no aparece.
  */
-export function ProfileTopPay({ profile, name, note }: { profile: SimulationProfile; name?: string; note?: string }) {
+export function ProfileTopPay({ profile, name, note, cargo }: { cargo?: "director-rural"; profile: SimulationProfile; name?: string; note?: string }) {
   const { level } = useMyPremium();
   const ref = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
@@ -157,11 +157,11 @@ export function ProfileTopPay({ profile, name, note }: { profile: SimulationProf
   return <>
     <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
       <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo."}</span></p>
-      <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
+      <ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />
     </div>
     <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>
       <span><strong>Preparación completa</strong><small>Pago único</small></span>
-      <ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" />
+      <ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />
     </div>
   </>;
 }

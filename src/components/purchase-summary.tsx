@@ -18,7 +18,9 @@ const PurchaseIngresoSummary = lazy(() => import("@/components/purchase-ingreso"
 // Ascenso (21 dic 2026): el mismo organizador gráfico de la estructura de la prueba. Solo cambia «Qué incluye».
 const StructureFolders = lazy(() => import("@/components/structure-folders").then(m => ({ default: m.StructureFolders })));
 
-type Request = { product: string; go: (email: string | null) => void };
+/** cargo: Director rural tiene su propio botón y resumen; el producto que se cobra es el de siempre. */
+export type Cargo = "director-rural";
+type Request = { cargo?: Cargo | undefined; product: string; go: (email: string | null) => void };
 let current: Request | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(l => l());
@@ -75,7 +77,7 @@ export function PurchaseSummaryHost() {
     close();
     go(signedEmail ?? email.trim());
   };
-  const name = profile ? CONCURSO_NAME[profile] : product.title;
+  const name = req.cargo ? "Concurso para director rural" : profile ? CONCURSO_NAME[profile] : product.title;
 
   return <Dialog open onOpenChange={o => { if (!o) close(); }}>
     <DialogContent className={`purchase-summary max-h-[92vh] overflow-y-auto ${profile && (INFOGRAPHIC_PROFILES.includes(profile) || profile === "ingreso-docente" || profile === "ascenso-reubicacion") ? "ps-wide sm:max-w-4xl" : "sm:max-w-lg"}`}>
@@ -87,7 +89,7 @@ export function PurchaseSummaryHost() {
         <p className="ps-name">Preparación completa · {name}</p>
         <p className="ps-price"><strong>{cop(product.priceCOP!)}</strong> COP · un solo pago · sin suscripción · tu acceso no vence</p>
       </div>
-      {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : profile === "ascenso-reubicacion" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><StructureFolders profile={profile} compra /><p className="ps-muted">Incluye el simulacro con tiempo de 40 preguntas, con explicación y norma en cada respuesta.</p></Suspense> : <div className="ps-includes">
+      {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact cargo={req.cargo} /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : profile === "ascenso-reubicacion" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><StructureFolders profile={profile} compra /><p className="ps-muted">Incluye el simulacro con tiempo de 40 preguntas, con explicación y norma en cada respuesta.</p></Suspense> : <div className="ps-includes">
         <p className="ps-h">Qué incluye</p>
         {profile ? (includes ? <ul>
           {includes.components.length > 0 && <li><CheckCircle2 aria-hidden="true" /> Componentes de la prueba: {includes.components.join(", ")}</li>}

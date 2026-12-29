@@ -17,6 +17,14 @@ describe("simulacro con tiempo por área (21 dic 2026)", () => {
       }
     });
   }
+  it("primero van las 20 del área; las entregas anteriores conservan su orden", () => {
+    const now = areaTimedBank("ingreso-docente", "matematicas")!.questions, old = timedBankForVersion("ingreso-docente", "area:matematicas").questions;
+    const general = (c: string) => /^(Lectura crítica|Razonamiento cuantitativo|Competencias blandas|Prueba psicotécnica)/.test(c);
+    expect(now.slice(0, 20).some(q => general(q.competency))).toBe(false);
+    expect(now.slice(20).every(q => general(q.competency))).toBe(true);
+    expect(general(old[0]!.competency)).toBe(true);
+    expect(old.map(q => q.id).sort()).toEqual(now.map(q => q.id).sort());
+  });
   it("un área desconocida vuelve al simulacro general", () => {
     expect(areaTimedBank("ingreso-docente", "nada")).toBeNull();
     expect(timedBankForVersion("ingreso-docente", "area:nada").questions).toHaveLength(40);

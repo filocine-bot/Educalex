@@ -76,7 +76,7 @@ function Index() {
             {(p.profile === "ingreso-docente" || p.profile === "ascenso-reubicacion") && <AreaSelect profile={p.profile} to={p.to} />}
             <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
             <p className="vt-mode">Un solo pago · sin suscripción</p>
-            <BuyNowButton profile={p.profile} label="Comprar ahora" showPrice={false} className="vt-buy" />
+            <BuyNowButton profile={p.profile} cargo={"id" in p ? "director-rural" : undefined} label="Comprar ahora" showPrice={false} className="vt-buy" />
             <Link to={p.to} search={{ empezar: 1 }} className="vt-try"><Play aria-hidden="true" /> PROBAR GRATIS</Link>
             <Link to={p.to} className="vt-more">Ver qué incluye</Link>
           </div>

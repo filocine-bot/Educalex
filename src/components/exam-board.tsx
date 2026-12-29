@@ -16,7 +16,7 @@ import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.function
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { AreaFolders } from "@/components/area-folders";
 import { AreaBar, AreaPicker, useMyArea } from "@/components/area-picker";
-import { DR_GROUPS, DR_NOTE, drGroupOf } from "@/components/director-rural-home";
+import { DR_GROUPS, DR_NOTE, drGroupOf } from "@/lib/director-rural-groups";
 import { TRIAL_PART } from "@/lib/trial-parts";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
@@ -92,7 +92,7 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
   }
 
   const tile = (c: OutlineComponent) => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />;
-  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {cargo ? "Director rural" : CONCURSO_NAME[profile]}</strong><span>{cargo ? DR_NOTE : "Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></div>;
+  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {cargo ? "Director rural" : CONCURSO_NAME[profile]}</strong><span>{cargo ? DR_NOTE : "Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" /></div>;
 
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}
