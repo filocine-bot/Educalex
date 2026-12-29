@@ -6,11 +6,16 @@ import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { AREA_FREE_MAX } from "@/lib/exam-labels";
 import { ingresoPruebaGratis } from "@/lib/bank-v3/ingreso-prueba-gratis-2026";
 import { coordinadorPruebaGratis } from "@/lib/bank-v3/coordinador-prueba-gratis-2026";
+import { rectorPruebaGratis } from "@/lib/bank-v3/rector-prueba-gratis-2026";
+import { directorRuralPruebaGratis } from "@/lib/bank-v3/director-rural-prueba-gratis-2026";
+import { ascensoPruebaGratis } from "@/lib/bank-v3/ascenso-prueba-gratis-2026";
 import { timedBank, type PracticeQuestion, type SimulationProfile } from "@/lib/simulation-bank";
 
 export const PUBLIC_PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"];
 /** Preguntas propias de la prueba gratis; si un perfil no está aquí, usa su nivel Básico. */
-const TRIAL_OWN: Partial<Record<GameBankKey, PracticeQuestion[]>> = { "ingreso-docente": ingresoPruebaGratis, coordinador: coordinadorPruebaGratis };
+const TRIAL_OWN: Partial<Record<GameBankKey, PracticeQuestion[]>> = { "ingreso-docente": ingresoPruebaGratis, coordinador: coordinadorPruebaGratis, rector: rectorPruebaGratis, "ascenso-reubicacion": ascensoPruebaGratis };
+/** Lo mismo para una carpeta de cargo o área. */
+const AREA_OWN: Record<string, PracticeQuestion[]> = { "director-rural": directorRuralPruebaGratis };
 const BANKS: GameBankKey[] = [...PUBLIC_PROFILES, "nucleo-comun"];
 
 export type OutlineBlock = { id: string; label: string; from: number; to: number; count: number; parts?: [string, number][] };
@@ -38,7 +43,7 @@ export function buildPublicBank(): PublicBank {
   }
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length, ...partsOf(bl.questions) })) }));
-    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
+    out.areaFree[p] = Object.fromEntries(AREA_TESTS[p].map(a => [a.id, (AREA_OWN[a.id] ?? a.free ?? blocksOf(a)[0]?.questions ?? []).slice(0, AREA_FREE_MAX)]));
     out.timed[p] = { title: timedBank(p).title, count: timedBank(p).questions.length };
     out.competencyCounts[p] = Object.entries(timedBank(p).questions.reduce<Record<string, number>>((acc, q) => ({ ...acc, [q.competency]: (acc[q.competency] ?? 0) + 1 }), {}));
   }

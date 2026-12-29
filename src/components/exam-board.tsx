@@ -15,6 +15,7 @@ import { getPaidBlock } from "@/lib/paid-questions.functions";
 import { getPaidAttempts, startBlockAttempt } from "@/lib/paid-attempts.functions";
 import { MAX_PAID_ATTEMPTS, type PaidAttempts } from "@/lib/paid-attempts";
 import { AreaFolders, CargoFolders } from "@/components/area-folders";
+import { TRIAL_PART } from "@/lib/trial-parts";
 import { QuestionFigureView } from "@/components/question-figure";
 import { CONCURSO_NAME } from "@/lib/profile-names";
 import { INFOGRAPHIC_PROFILES, PurchaseInfographic } from "@/components/purchase-infographic";
@@ -196,17 +197,20 @@ function Tile({ c, locked, onOpen }: { c: OutlineComponent; locked: boolean; onO
 }
 
 type Ans = { q: PracticeQuestion; chosen: number; ok: boolean };
-export function BlockQuiz({ title, questions, review, onFinish, onReview, onRepeat, onNext, onExit }: { title: string; questions: PracticeQuestion[]; review: boolean; onFinish: (right: number) => void; onReview: (wrong: PracticeQuestion[]) => void; onRepeat?: (() => void) | undefined; onNext?: (() => void) | undefined; onExit: () => void }) {
+export function BlockQuiz({ title, questions, review, halves, onFinish, onReview, onRepeat, onNext, onExit }: { halves?: boolean; title: string; questions: PracticeQuestion[]; review: boolean; onFinish: (right: number) => void; onReview: (wrong: PracticeQuestion[]) => void; onRepeat?: (() => void) | undefined; onNext?: (() => void) | undefined; onExit: () => void }) {
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Ans[]>([]);
   const [done, setDone] = useState(false);
+  // Prueba gratis de 10 en dos partes de 5, con pausa en la mitad.
+  const parts = !!halves && !review && questions.length === TRIAL_PART * 2;
+  const [half, setHalf] = useState(false);
   // Al elegir una opción, la explicación se trae a la vista (en celular quedaba debajo, fuera de la pantalla).
   const feedbackRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (chosen !== null) feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [chosen]);
   const q = questions[i]!;
   function pick(o: number) { if (chosen !== null) return; setChosen(o); setAnswers(a => [...a, { q, chosen: o, ok: o === q.correct }]); }
-  function next() { if (i + 1 < questions.length) { setI(i + 1); setChosen(null); return; } setDone(true); onFinish(answers.filter(a => a.ok).length); }
+  function next() { if (i + 1 < questions.length) { setI(i + 1); setChosen(null); if (parts && i + 1 === TRIAL_PART) setHalf(true); return; } setDone(true); onFinish(answers.filter(a => a.ok).length); }
   if (done) {
     const right = answers.filter(a => a.ok).length;
     const wrong = answers.filter(a => !a.ok).map(a => a.q);
@@ -222,12 +226,19 @@ export function BlockQuiz({ title, questions, review, onFinish, onReview, onRepe
       </div>
     </section>;
   }
+  if (half) return <section className="game trial-half" aria-labelledby="bq-half">
+    <p className="course-kicker">Parte 1 de 2 · terminada</p>
+    <h2 id="bq-half" tabIndex={-1} ref={el => el?.focus()}>Llevas {answers.filter(a => a.ok).length} de {TRIAL_PART} correctas</h2>
+    <Button variant="navy" onClick={() => setHalf(false)}>Seguir con las otras 5</Button>
+    <p className="trial-half-note">También son gratis. Al final ves tu resultado completo y los temas por reforzar.</p>
+  </section>;
   const doc = getLibraryDoc(q.documentId);
   const isRight = chosen !== null && chosen === q.correct;
   return <section className="game" aria-labelledby="bq-q">
-    <div className="game-hud"><span><strong>{review ? "Repaso de errores" : title}</strong></span><span>Pregunta {i + 1} de {questions.length}</span></div>
+    <div className="game-hud"><span><strong>{review ? "Repaso de errores" : title}</strong></span><span>{parts ? `Parte ${i < TRIAL_PART ? 1 : 2} de 2 · Pregunta ${(i % TRIAL_PART) + 1} de ${TRIAL_PART}` : `Pregunta ${i + 1} de ${questions.length}`}</span></div>
     <div className="game-progress" role="progressbar" aria-label="Avance del bloque" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answers.length}><span style={{ width: `${(answers.length / questions.length) * 100}%` }} /></div>
     <span className="course-kicker">{q.competency}</span>
+    {q.title && <p className="game-case-title">{q.title}</p>}
     {q.context && <p className="question-context"><strong>Situación:</strong> {q.context}</p>}
     {q.figure && <QuestionFigureView f={q.figure} />}
     <h2 id="bq-q" className="game-prompt">{q.prompt}</h2>
