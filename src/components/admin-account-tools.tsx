@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { adminLookupAccount, adminResetAccount } from "@/lib/devices.functions";
+import { adminBuyerAccess, adminLookupAccount, adminResetAccount } from "@/lib/devices.functions";
 import { adminSettleTransaction, adminWompiLog } from "@/lib/payments.functions";
 
 type Info = Awaited<ReturnType<typeof adminLookupAccount>>;
@@ -93,5 +93,35 @@ export function AdminWompiLog() {
       <thead><tr className="text-left"><th className="p-1 border-b">Fecha</th><th className="p-1 border-b">Estado</th><th className="p-1 border-b">Resultado</th><th className="p-1 border-b">Detalle</th></tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i}><td className="p-1 border-b whitespace-nowrap">{new Date(r.received_at).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" })}</td><td className="p-1 border-b">{r.http_status}</td><td className="p-1 border-b">{r.outcome}{r.wompi_status ? ` (${r.wompi_status})` : ""}</td><td className="p-1 border-b">{[r.event, r.detail, r.transaction_id].filter(Boolean).join(" · ")}</td></tr>)}</tbody>
     </table></div>)}
+  </section>;
+}
+
+const ORDER_ES: Record<string, string> = { APPROVED: "aprobado", PENDING: "sin terminar", DECLINED: "rechazado", VOIDED: "anulado", ERROR: "con error" };
+/** Alguien pagó y no ve sus carpetas: revisar su compra y enviarle el acceso por WhatsApp. */
+export function AdminBuyerAccess() {
+  const run = useServerFn(adminBuyerAccess);
+  const [email, setEmail] = useState("");
+  const [r, setR] = useState<Awaited<ReturnType<typeof adminBuyerAccess>> | null>(null);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function go(link: boolean) { setBusy(true); setMsg(""); try { setR(await run({ data: { email, link } })); } catch (e) { setMsg((e as Error).message); if (!link) setR(null); } finally { setBusy(false); } }
+  const text = r?.url ? `Hola, tu preparación en EDUCALEX ya está activa. Toca este enlace y luego «Abrir mis carpetas»: ${r.url}` : "";
+  return <section className="admin-tools space-y-3" aria-labelledby="admin-buyer-title">
+    <h2 id="admin-buyer-title" className="text-xl font-bold">Alguien pagó y no ve sus carpetas</h2>
+    <p className="text-sm">Escribe el correo con el que pagó. Verás si tiene la compra activa y podrás enviarle el acceso por WhatsApp, sin depender del correo.</p>
+    <form onSubmit={(e: FormEvent) => { e.preventDefault(); void go(false); }} className="flex flex-wrap gap-2">
+      <label htmlFor="admin-buyer" className="sr-only">Correo de la persona</label>
+      <Input id="admin-buyer" type="email" required placeholder="correo de la persona" value={email} onChange={e => { setEmail(e.target.value); setR(null); }} className="max-w-sm" />
+      <Button type="submit" disabled={busy}>{busy ? "Revisando…" : "Revisar"}</Button>
+    </form>
+    {msg && <p role="alert">{msg}</p>}
+    {r && <div className="space-y-2">
+      <p><strong>{r.products.length > 0 ? "✅ Sus carpetas están activas." : "⚠️ No tiene ninguna compra activa."}</strong> {r.lastSignIn ? `Último ingreso: ${new Date(r.lastSignIn).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}.` : "Nunca ha entrado a su cuenta: por eso las ve en candado."}</p>
+      {r.orders.length > 0 && <ul className="text-sm list-disc pl-5">{r.orders.map((o, i) => <li key={i}>{new Date(o.created_at).toLocaleDateString("es-CO")} · {o.product.replace("completo-", "")} · pago {ORDER_ES[o.status] ?? o.status}</li>)}</ul>}
+      {r.products.length > 0 ? <Button type="button" disabled={busy} onClick={() => void go(true)}>Crear enlace de acceso</Button> : <p className="text-sm">Copia el ID del pago desde Wompi y úsalo en «Activar un pago de Wompi».</p>}
+      {r.url && <><p className="text-sm"><strong>Envíalo solo a esa persona:</strong> abre su cuenta. Sirve una vez y vence pronto.</p>
+        <textarea readOnly rows={4} className="w-full max-w-xl border rounded p-2 text-sm" value={text} onFocus={e => e.currentTarget.select()} aria-label="Mensaje para WhatsApp" />
+        <p><a className="underline font-bold" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">Abrir WhatsApp con el mensaje</a></p></>}
+    </div>}
   </section>;
 }

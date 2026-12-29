@@ -72,3 +72,31 @@ export const adminResetAccount = createServerFn({ method: "POST" })
     if (error) throw new Error("No se pudo guardar el cambio.");
     return { ok: true };
   });
+
+/**
+ * Administración: qué tiene una persona que dice haber pagado y, si compró, un enlace de acceso de un solo uso
+ * para enviárselo por WhatsApp cuando el correo no le llega (29 dic 2026). No crea cuentas ni regala accesos.
+ */
+export const adminBuyerAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ email: z.string().trim().toLowerCase().email(), link: z.boolean().default(false) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context as never);
+    const { supabaseAdmin, user } = await findUserByEmail(data.email);
+    const [access, orders] = await Promise.all([
+      supabaseAdmin.from("premium_access").select("product").eq("user_id", user.id),
+      supabaseAdmin.from("payment_orders").select("product,status,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5),
+    ]);
+    if (access.error || orders.error) throw new Error("No se pudieron consultar las compras. Intenta de nuevo.");
+    const products = (access.data ?? []).map(a => a.product as string);
+    const info = { email: data.email, products, orders: (orders.data ?? []) as { product: string; status: string; created_at: string }[], lastSignIn: user.last_sign_in_at ?? null };
+    if (!data.link) return { ...info, url: null };
+    if (products.length === 0) throw new Error("Esta cuenta no tiene una compra activa: primero usa «Activar un pago de Wompi».");
+    const { getProduct } = await import("@/lib/payments");
+    const { data: l, error } = await supabaseAdmin.auth.admin.generateLink({ type: "magiclink", email: data.email });
+    const token = l?.properties?.hashed_token;
+    if (error || !token) throw new Error("No se pudo crear el enlace. Intenta de nuevo en un minuto.");
+    const profile = getProduct(products[products.length - 1] ?? "")?.profiles[0] ?? "";
+    // La clave va después de #: no viaja al servidor ni a la vista previa de WhatsApp, y solo se usa al tocar el botón.
+    return { ...info, url: `https://www.educalex.co/acceso#token_hash=${token}&perfil=${profile}` };
+  });
