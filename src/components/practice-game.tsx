@@ -177,6 +177,7 @@ export function PracticeGame({ profile, bank = profile, trialOnly = false, intro
       </div>
       {trialOnly && !signedIn && !run.review && <p className="trial-save-note">Tu avance se guarda en este navegador. <Link to="/registro" search={{ perfil: profile }}>Crea una cuenta</Link> para guardar tu progreso en cualquier dispositivo.</p>}
       <span className="course-kicker">{q.competency}</span>
+      {q.title && <p className="game-case-title">{q.title}</p>}
       {q.context && <p className="question-context"><strong>Situación:</strong> {q.context}</p>}
       {q.figure && <QuestionFigureView f={q.figure} />}
       <h2 id="game-question" ref={questionRef} tabIndex={-1} className="game-prompt">{q.prompt}</h2>

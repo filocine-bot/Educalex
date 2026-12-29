@@ -4,9 +4,12 @@
 import { bankMetaOf, levelsFor, questionsFor, type GameBankKey, type BankMeta } from "@/lib/game-engine";
 import { AREA_TESTS, blocksOf, examComponents } from "@/lib/exam-components";
 import { AREA_FREE_MAX } from "@/lib/exam-labels";
+import { ingresoPruebaGratis } from "@/lib/bank-v3/ingreso-prueba-gratis-2026";
 import { timedBank, type PracticeQuestion, type SimulationProfile } from "@/lib/simulation-bank";
 
 export const PUBLIC_PROFILES: SimulationProfile[] = ["ingreso-docente", "ascenso-reubicacion", "coordinador", "rector"];
+/** Preguntas propias de la prueba gratis; si un perfil no está aquí, usa su nivel Básico. */
+const TRIAL_OWN: Partial<Record<GameBankKey, PracticeQuestion[]>> = { "ingreso-docente": ingresoPruebaGratis };
 const BANKS: GameBankKey[] = [...PUBLIC_PROFILES, "nucleo-comun"];
 
 export type OutlineBlock = { id: string; label: string; from: number; to: number; count: number; parts?: [string, number][] };
@@ -30,7 +33,7 @@ export function buildPublicBank(): PublicBank {
   const out: PublicBank = { trial: {}, outline: {}, areaFree: {}, timed: {}, competencyCounts: {} };
   for (const b of BANKS) {
     const levels = levelsFor(b);
-    out.trial[b] = { levels: levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, count: l.questions.length })), basic: levels.find(l => l.number === 1)?.questions ?? [], meta: bankMetaOf(questionsFor(b)) };
+    out.trial[b] = { levels: levels.map(l => ({ number: l.number, name: l.name, premium: l.premium, count: l.questions.length })), basic: TRIAL_OWN[b] ?? levels.find(l => l.number === 1)?.questions ?? [], meta: bankMetaOf(questionsFor(b)) };
   }
   for (const p of PUBLIC_PROFILES) {
     out.outline[p] = examComponents(p).map(c => ({ id: c.id, group: c.group, title: c.title, what: c.what, ...(c.basis ? { basis: c.basis } : {}), count: c.questions.length, blocks: blocksOf(c).map(bl => ({ id: bl.id, label: bl.label, from: bl.from, to: bl.to, count: bl.questions.length, ...partsOf(bl.questions) })) }));

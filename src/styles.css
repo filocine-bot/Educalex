@@ -3392,3 +3392,4 @@ body.edx-protect main img { -webkit-user-drag: none; }
 .trial-half h2:focus{outline:none}
 .trial-half .trial-half-note{font-size:.95rem}
 .trial-half small a{text-decoration:underline;font-weight:700}
+.game-case-title{font:800 1.35rem/1.25 Poppins,sans-serif;color:#102B50;margin:.35rem 0 .2rem}

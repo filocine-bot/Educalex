@@ -16,6 +16,8 @@ export type PracticeQuestion = {
   /** Nivel de complejidad: 1 identificar · 2 aplicar · 3 analizar · 4 evaluar y decidir. */
   level?: 1 | 2 | 3 | 4;
   competency: string;
+  /** Título corto que presenta el caso (prueba gratis). */
+  title?: string;
   /** Situación o caso (estructura tipo ICFES): se muestra antes de la tarea. */
   context?: string;
   /** Tarea de evaluación: lo que se pide resolver. */
