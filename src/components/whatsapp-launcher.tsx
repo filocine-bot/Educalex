@@ -10,9 +10,9 @@ export function whatsappMessage(path: string): string {
   if (path.startsWith("/planes") || path.startsWith("/pago")) return "Hola, quiero información sobre los planes de Educalex.";
   if (path.startsWith("/asesoria-investigacion")) return "Hola, Dra. Enadis. Quiero información sobre la asesoría en investigación.";
   if (path.startsWith("/simulacros")) return profile ? `Hola, tengo una pregunta sobre el simulacro de ${PROFILE_NAMES[profile]} en Educalex.` : "Hola, tengo una pregunta sobre los simulacros de Educalex.";
-  if (path.startsWith("/concursos")) return profile ? `Hola, quiero prepararme para el concurso de ${PROFILE_NAMES[profile]} con Educalex.` : "Hola, quiero prepararme para el concurso docente con Educalex.";
+  if (path.startsWith("/concursos")) return profile ? `Hola, quiero prepararme para el concurso de ${PROFILE_NAMES[profile]} con Educalex.` : "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
   if (path.startsWith("/mi-") || path.startsWith("/ingresar") || path.startsWith("/registro")) return "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
-  return "Hola, quiero información sobre Educalex.";
+  return "Hola, vengo de la página de EDUCALEX y quiero información para mi concurso docente";
 }
 
 export const whatsappHref = (path: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage(path))}`;
