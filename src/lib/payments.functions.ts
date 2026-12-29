@@ -51,14 +51,16 @@ export const confirmTransaction = createServerFn({ method: "POST" })
   .inputValidator(input => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{5,80}$/) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { grantIfApproved } = await import("@/lib/payments.server");
+    const { grantIfApproved, mailAccountAccess } = await import("@/lib/payments.server");
     const res = await fetchWompiTransaction(data.id);
     if (!res.ok) throw new Error("No se pudo consultar el pago en Wompi.");
     const tx = ((await res.json()) as { data?: { id: string; status: string; reference: string; amount_in_cents: number; currency: string } }).data;
     if (!tx) throw new Error("Transacción no encontrada.");
     const { data: order } = await supabaseAdmin.from("payment_orders").select("user_id").eq("reference", tx.reference).maybeSingle();
     if (!order || order.user_id !== context.userId) throw new Error("Este pago no corresponde a tu cuenta.");
-    return grantIfApproved(tx);
+    const r = await grantIfApproved(tx);
+    if (r.first) await mailAccountAccess(r);
+    return { status: r.status, ...(r.product ? { product: r.product } : {}) };
   });
 
 /** Accesos premium y compras de la persona. */

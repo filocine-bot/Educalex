@@ -17,8 +17,12 @@ export async function sendAccessEmail(email: string, profile: string): Promise<s
   return "correo enviado";
 }
 
-/** Actualiza la orden con el estado real de Wompi y otorga el acceso si el pago fue aprobado y el monto coincide. */
-export async function grantIfApproved(tx: Tx): Promise<{ status: string; product?: string }> {
+/**
+ * Actualiza la orden con el estado real de Wompi y otorga el acceso si el pago fue aprobado y el monto coincide.
+ * `first` es verdadero solo la primera vez que queda aprobada: Wompi y la página de regreso avisan casi a la vez
+ * y así el correo de acceso sale una sola vez.
+ */
+export async function grantIfApproved(tx: Tx): Promise<{ status: string; product?: string; userId?: string; first?: boolean }> {
   const { data: order, error } = await supabaseAdmin.from("payment_orders").select("reference,user_id,product,amount_in_cents,currency,status").eq("reference", tx.reference).maybeSingle();
   if (error || !order) return { status: "UNKNOWN" };
   if (tx.amount_in_cents !== order.amount_in_cents || tx.currency !== order.currency) {
@@ -27,11 +31,24 @@ export async function grantIfApproved(tx: Tx): Promise<{ status: string; product
     return { status: "ERROR" };
   }
   const status = STATUSES.has(tx.status) ? tx.status : "ERROR";
-  if (order.status !== "APPROVED") await supabaseAdmin.from("payment_orders").update({ status, transaction_id: tx.id, updated_at: new Date().toISOString() }).eq("reference", tx.reference);
   if (status === "APPROVED") {
-    await supabaseAdmin.from("premium_access").upsert({ user_id: order.user_id, product: order.product, reference: order.reference }, { onConflict: "user_id,product", ignoreDuplicates: true });
+    // Primero el acceso: si falla, la orden no queda como aprobada y Wompi vuelve a avisar.
+    const { error: accessError } = await supabaseAdmin.from("premium_access").upsert({ user_id: order.user_id, product: order.product, reference: order.reference }, { onConflict: "user_id,product", ignoreDuplicates: true });
+    if (accessError) { console.error("wompi: acceso no registrado", tx.reference, accessError.message); throw new Error("no se pudo activar el acceso"); }
   }
-  return { status: order.status === "APPROVED" ? "APPROVED" : status, product: order.product };
+  let first = false;
+  if (order.status !== "APPROVED") {
+    const { data: changed } = await supabaseAdmin.from("payment_orders").update({ status, transaction_id: tx.id, updated_at: new Date().toISOString() }).eq("reference", tx.reference).neq("status", "APPROVED").select("reference");
+    first = status === "APPROVED" && (changed?.length ?? 0) > 0;
+  }
+  return { status: order.status === "APPROVED" ? "APPROVED" : status, product: order.product, userId: order.user_id, first };
+}
+
+/** Pago hecho con la sesión abierta: el correo de acceso va a la cuenta de la persona. */
+export async function mailAccountAccess(r: { userId?: string; product?: string }): Promise<string> {
+  const { data } = await supabaseAdmin.auth.admin.getUserById(r.userId ?? "");
+  const email = data.user?.email;
+  return email ? sendAccessEmail(email, getProduct(r.product ?? "")?.profiles[0] ?? "") : "correo no enviado: la cuenta no tiene correo";
 }
 
 /**
@@ -41,7 +58,10 @@ export async function grantIfApproved(tx: Tx): Promise<{ status: string; product
  */
 export async function settlePayment(tx: Tx): Promise<{ status: string; product?: string; mail?: string; detail?: string }> {
   const { data: existing } = await supabaseAdmin.from("payment_orders").select("reference").eq("reference", tx.reference).maybeSingle();
-  if (existing) return grantIfApproved(tx);
+  if (existing) {
+    const r = await grantIfApproved(tx);
+    return { status: r.status, ...(r.product ? { product: r.product } : {}), ...(r.first ? { mail: await mailAccountAccess(r) } : {}) };
+  }
   const productId = parseGuestReference(tx.reference);
   if (!productId) return { status: "UNKNOWN", detail: "referencia sin producto" };
   if (tx.status !== "APPROVED") return { status: STATUSES.has(tx.status) ? tx.status : "ERROR", detail: "pago no aprobado aún" };
@@ -68,6 +88,6 @@ export async function settlePayment(tx: Tx): Promise<{ status: string; product?:
   if (error && error.code !== "23505") { console.error("wompi: orden no registrada", tx.reference, error.message); throw new Error("no se pudo registrar la orden"); }
   const result = await grantIfApproved(tx);
   // Enlace de acceso al correo del pago (cuenta nueva o existente). Si falla, no afecta el acceso ya otorgado.
-  const mail = await sendAccessEmail(email, product.profiles[0] ?? "");
-  return { ...result, mail, detail: created.data.user ? "cuenta nueva" : "cuenta existente" };
+  const mail = result.first ? await sendAccessEmail(email, product.profiles[0] ?? "") : undefined;
+  return { status: result.status, ...(result.product ? { product: result.product } : {}), ...(mail ? { mail } : {}), detail: created.data.user ? "cuenta nueva" : "cuenta existente" };
 }
