@@ -6,6 +6,6 @@ describe("WhatsApp", () => {
     expect(whatsappMessage("/planes")).toContain("planes");
     expect(whatsappMessage("/simulacros/rector")).toContain("simulacro de rector");
     expect(whatsappMessage("/asesoria-investigacion")).toContain("asesoría");
-    expect(whatsappMessage("/")).toContain("información sobre Educalex");
+    expect(whatsappMessage("/")).toContain("vengo de la página de EDUCALEX y quiero información para mi concurso docente");
   });
 });
