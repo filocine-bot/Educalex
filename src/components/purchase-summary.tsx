@@ -4,7 +4,7 @@
 // (mismo producto, misma referencia, misma firma); solo se deja escrito el correo en Wompi.
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, CreditCard, Lock } from "lucide-react";
+import { CheckCircle2, CreditCard, FolderOpen, Lock, Mail } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAccount } from "@/components/account-session";
 import { getProduct, purchasable } from "@/lib/payments";
@@ -88,6 +88,15 @@ export function PurchaseSummaryHost() {
       <div className="ps-box">
         <p className="ps-name">Preparación completa · {name}</p>
         <p className="ps-price"><strong>{cop(product.priceCOP!)}</strong> COP · un solo pago · sin suscripción · tu acceso no vence</p>
+      </div>
+      <div className="ps-after">
+        <p className="ps-h">Qué pasa después de pagar</p>
+        <ol>
+          <li><CreditCard aria-hidden="true" /><span><strong>Pagas en Wompi</strong> con Nequi, PSE o tarjeta.</span></li>
+          <li><FolderOpen aria-hidden="true" /><span><strong>Tus carpetas se activan de inmediato,</strong> apenas Wompi aprueba el pago.</span></li>
+          <li><Mail aria-hidden="true" /><span><strong>Te llega un correo</strong> con el enlace para entrar.</span></li>
+        </ol>
+        <p className="ps-muted">Con PSE o Nequi, la aprobación puede tardar unos minutos. Si no ves el correo, revisa «No deseado» o «Promociones».</p>
       </div>
       {profile && INFOGRAPHIC_PROFILES.includes(profile) ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseInfographic profile={profile} compact cargo={req.cargo} /></Suspense> : profile === "ingreso-docente" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><PurchaseIngresoSummary /></Suspense> : profile === "ascenso-reubicacion" ? <Suspense fallback={<p className="ps-muted">Cargando el detalle…</p>}><StructureFolders profile={profile} compra /><p className="ps-muted">Incluye el simulacro con tiempo de 40 preguntas, con explicación y norma en cada respuesta.</p></Suspense> : <div className="ps-includes">
         <p className="ps-h">Qué incluye</p>

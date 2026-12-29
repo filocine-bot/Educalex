@@ -10,7 +10,7 @@ export function ClearAnswers({ profile, cargo }: { profile: SimulationProfile; c
     ["¿Qué recibo al pagar?", docente ? "Todas las pruebas de las 15 áreas, la práctica general y el simulacro con tiempo. Un solo pago abre Ingreso docente y Ascenso y reubicación." : profile === "rector" ? `Todas las competencias${cargo ? " de director rural" : " de rector"} y el simulacro con tiempo. La misma compra abre Rector y Director rural.` : "Todas las competencias del cargo de coordinador y el simulacro con tiempo."],
     ["¿Cuánto cuesta?", `${priceOf(profile)} COP. Es un solo pago: no hay mensualidades y tu acceso no vence.`],
     ["¿Cómo pago?", "Toca «Pagar», escribe tu correo y se abre Wompi: Nequi, PSE o tarjeta."],
-    ["¿Cómo entro después de pagar?", "Te llega un correo con el enlace de acceso. Para volver otro día, toca «Ya tengo cuenta» y escribe el mismo correo. No usas contraseña."],
+    ["¿Cuándo se activa y cómo entro?", "Apenas Wompi aprueba el pago, tus carpetas se activan de inmediato y te llega un correo con el enlace de acceso. Para volver otro día, toca «Ya tengo cuenta» y escribe el mismo correo. No usas contraseña."],
     ["¿Cuántas veces puedo practicar?", "Cada bloque, hasta 3 veces. El repaso de errores y el simulacro con tiempo no tienen límite."],
     ["¿Son las preguntas del examen?", "No. Son preguntas originales de EDUCALEX, con la misma estructura: caso, pregunta y cuatro opciones. Nadie puede tener las preguntas reales."],
     ["¿EDUCALEX ofrece empleo o inscripciones?", "No. EDUCALEX es formación. Las inscripciones y las fechas oficiales se consultan en SIMO y en la CNSC."],

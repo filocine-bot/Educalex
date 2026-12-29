@@ -103,22 +103,19 @@ export function ExamBoard({ profile, timed, cargo }: { profile: SimulationProfil
   }
 
   const tile = (c: OutlineComponent) => <Tile key={c.id} c={c} locked={!unlocked} onOpen={() => go({ kind: "component", c })} />;
-  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {cargo ? "Director rural" : CONCURSO_NAME[profile]}</strong><span>{cargo ? DR_NOTE : "Desbloquea todos los componentes de la prueba. Pago único; el enlace de acceso llega a tu correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" /></div>;
+  const payBox = <div className="trial-paybar"><p><strong>Preparación completa · {cargo ? "Director rural" : CONCURSO_NAME[profile]}</strong><span>{cargo ? DR_NOTE : "Desbloquea todos los componentes de la prueba. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo."}</span><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></p><ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" /></div>;
 
   return <div ref={topRef} className="exam-board">
     {err && <p role="alert" className="exam-err">{err}</p>}
     {view.kind === "board" && <>
       {areaPick.pending ? <AreaPicker profile={profile} areas={areaPick.areas} onChoose={areaPick.choose} /> : areaPick.areas.length > 0 && <AreaBar area={area} onChange={() => areaPick.choose("")} />}
-      {/* Sin la preparación completa, la página abre con la prueba gratis (antes solo mostraba bloques cerrados). */}
-      {!unlocked && !areaPick.pending && <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame key={area?.id ?? "todas"} profile={profile} area={area} autoStart={areaPick.picked} {...(cargo ? { bank: cargo } : {})} trialOnly /></section>}
-      {!areaPick.pending && !unlocked && <ExamPromo name={cargo ? "Concurso para director rural" : profile === "rector" ? "Concurso para rector" : CONCURSO_NAME[profile]} profile={profile} comps={shown} />}
       {!areaPick.pending && <div className="exam-board-head">
         <h2>{area ? `Tu preparación en ${area.title}` : "Prepárate por componentes de la prueba"}</h2>
         <p>{cargo ? "Las 400 preguntas de director rural, organizadas por competencias." : area ? "Primero, lo propio de tu área; después, lo demás que se evalúa." : GROUP_LABEL[profile].intro} Elige por dónde empezar.</p>
       </div>}
-      {!unlocked && (!cargo && INFOGRAPHIC_PROFILES.includes(profile) ? <PurchaseInfographic profile={profile} pay={<><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /><Link to="/ingresar" className="trial-recover">¿Ya pagaste? Recupera tu acceso con el correo del pago</Link></>} /> : payBox)}
       {areaPick.pending ? null : <>
-      <CompetencyMap profile={profile} area={area} cargo={cargo} owned={unlocked} to="" onOpen={(id, c) => id === "timed" ? go({ kind: "timed" }) : c && go({ kind: "component", c })} actions={<ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />} />
+      <CompetencyMap profile={profile} area={area} cargo={cargo} owned={unlocked} to="" onOpen={(id, c) => id === "timed" ? go({ kind: "timed" }) : c && go({ kind: "component", c })} actions={<ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />} middle={unlocked ? null : <section className="trial-game exam-free" aria-label="Prueba gratis"><PracticeGame key={area?.id ?? "todas"} profile={profile} area={area} {...(cargo ? { bank: cargo } : {})} trialOnly /></section>} />
+      {!unlocked && payBox}
       {!area && !cargo && shown.some(c => c.group === "areas") && <><h3 className="exam-group">{areaGroupLabel(profile)}</h3><p className="areas-included"><strong>Áreas incluidas:</strong> {shown.filter(c => c.group === "areas").map(c => c.title).join(", ")}. Si tu área no aparece, todavía no está incluida en esta preparación.</p>
       <AreaFolders areas={shown.filter(c => c.group === "areas")} renderCarpeta={tile} /></>}
       </>}

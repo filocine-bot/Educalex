@@ -18,7 +18,7 @@ const iconOf = (t: string) => ICONS.find(([r]) => r.test(t))?.[1] ?? Sparkles;
  * Infografía de lo que se evalúa (pedida por Enadis, 29 dic 2026): cada competencia es un botón con su prueba.
  * Sin pago se despliega lo que trae, con un ejemplo gratis; con el pago, el botón abre esa prueba.
  */
-export function CompetencyMap({ profile, area, cargo, owned, to, onOpen, actions }: { profile: SimulationProfile; area?: OutlineComponent | undefined; cargo?: "director-rural" | undefined; owned: boolean; to: string; onOpen?: ((id: string, c?: OutlineComponent) => void) | undefined; actions?: ReactNode }) {
+export function CompetencyMap({ profile, area, cargo, owned, to, onOpen, actions, middle }: { middle?: ReactNode; profile: SimulationProfile; area?: OutlineComponent | undefined; cargo?: "director-rural" | undefined; owned: boolean; to: string; onOpen?: ((id: string, c?: OutlineComponent) => void) | undefined; actions?: ReactNode }) {
   const [open, setOpen] = useState<string | null>(null);
   const stages = useMemo(() => stagesOf(profile, { area, cargo }), [profile, area, cargo]);
   const pool = useMemo(() => [...(area ? publicBank.areaFree[profile]?.[area.id] ?? [] : []), ...publicBank.trial[cargo ?? profile]!.basic], [profile, area, cargo]);
@@ -33,14 +33,26 @@ export function CompetencyMap({ profile, area, cargo, owned, to, onOpen, actions
       <span className="cmap-meter" aria-hidden="true"><i style={{ width: `${Math.max(12, Math.round(c.count / max * 100))}%` }} /></span><span className="cmap-n">{c.count} preguntas</span>
       <span className="cmap-go">{owned ? <>Empezar <ArrowRight aria-hidden="true" /></> : <>{on ? "Cerrar" : "Ver esta prueba"} <ChevronDown aria-hidden="true" /></>}</span></>;
     const cls = `cmap-card t-${tone}${on ? " is-on" : ""}`;
-    if (owned) return onOpen ? <button key={c.id} type="button" className={cls} onClick={() => onOpen(c.id, c)}>{inner}</button> : <Link key={c.id} to={to} hash={`abrir=${c.id}`} className={cls}>{inner}</Link>;
-    return [<button key={c.id} type="button" className={cls} aria-expanded={on} onClick={() => setOpen(on ? null : c.id)}>{inner}</button>, on && <FolderPanel key={`${c.id}-p`} folder={c} pool={pool} actions={actions} />];
+    if (owned) return onOpen ? <button key={c.id} id={`comp-${c.id}`} type="button" className={cls} onClick={() => onOpen(c.id, c)}>{inner}</button> : <Link key={c.id} id={`comp-${c.id}`} to={to} hash={`abrir=${c.id}`} className={cls}>{inner}</Link>;
+    return [<button key={c.id} id={`comp-${c.id}`} type="button" className={cls} aria-expanded={on} onClick={() => setOpen(on ? null : c.id)}>{inner}</button>, on && <FolderPanel key={`${c.id}-p`} folder={c} pool={pool} actions={actions} />];
   };
+  const share = (s: { items: OutlineComponent[] }) => s.items.reduce((n, c) => n + c.count, 0);
+  const core = stages.filter(s => s.tone !== "more");
+  // Desde el resumen, tocar una competencia baja a su carpeta (y la abre si aún no ha pagado).
+  const jump = (c: OutlineComponent) => { if (!owned) setOpen(c.id); requestAnimationFrame(() => document.getElementById(`comp-${c.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })); };
   const timed = { id: "timed", group: "comunes", title: "Simulacro con tiempo", what: "", count: 40, blocks: [{ id: "timed", label: "Simulacro", from: 1, to: 40, count: 40 }] } as OutlineComponent;
   return <div className="cmap" aria-label={`Infografía: qué se evalúa en ${name}`}>
     <header className="cmap-hub"><span className="cmap-hub-ic"><Hub aria-hidden="true" /></span><div><p>Lo que se evalúa</p><h3>{name}</h3></div>
       <ul><li><b>{main.length}</b> competencias</li><li><b>{total}</b> preguntas</li><li><b>1</b> simulacro final</li></ul></header>
-    <p className="cmap-ask">¿Por dónde quieres empezar? <span>Toca una competencia y abre su prueba.</span></p>
+    <section className="cmap-sum" aria-label="Resumen de lo que se evalúa">
+      <p className="cmap-sum-t">Así se reparten las {total} preguntas de tu preparación</p>
+      <div className="cmap-bar" aria-hidden="true">{core.map(s => <i key={s.id} className={`t-${s.tone}`} style={{ flexGrow: share(s) }}>{Math.round(share(s) / total * 100)} %</i>)}</div>
+      <ul>{core.map((s, i) => <li key={s.id} className={`t-${s.tone}`}><p><b>{i + 1}</b><strong>{s.title}</strong><em>{share(s)} preguntas</em></p><div>{s.items.map(c => <button key={c.id} type="button" onClick={() => jump(c)}>{cleanTitle(c.title)}</button>)}</div></li>)}</ul>
+      <small>Es la organización de la práctica en EDUCALEX, no la distribución oficial de la prueba.</small>
+    </section>
+    {middle}
+    <h3 className="cmap-folders">Tus carpetas de simulacros</h3>
+    <p className="cmap-ask">¿Por dónde quieres empezar? <span>Toca una carpeta y abre su prueba.</span></p>
     <ol className="cmap-road">
       {stages.map((s, i) => <li key={s.id} className={`cmap-stage t-${s.tone}`}>
         <div className="cmap-head"><b>{i + 1}</b><div><h4>{s.title}</h4><p>{s.note}</p></div></div>

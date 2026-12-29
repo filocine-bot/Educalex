@@ -17,8 +17,7 @@ export function DirectorRuralHome() {
   const { level } = useMyPremium();
   const owned = level("rector") >= 3;
   const folders = (onTrial: () => void) => <section className="comp-locks is-explorer" aria-label="Lo que incluye tu preparación">
-    {!owned && <TrialBanner onStart={onTrial} text="Con explicación y norma en cada respuesta. Sin crear cuenta." />}
-    <CompetencyMap profile="rector" cargo="director-rural" owned={owned} to="/simulacros/director-rural" actions={<><button type="button" className="h2-btn folder-try" onClick={onTrial}><Play aria-hidden="true" /> Prueba gratis</button><ProfilePayButton profile="rector" cargo="director-rural" className="h2-btn h2-btn-gold" /></>} />
+    <CompetencyMap profile="rector" cargo="director-rural" owned={owned} to="/simulacros/director-rural" actions={<><button type="button" className="h2-btn folder-try" onClick={onTrial}><Play aria-hidden="true" /> Prueba gratis</button><ProfilePayButton profile="rector" cargo="director-rural" className="h2-btn h2-btn-gold" /></>} middle={owned ? null : <TrialBanner onStart={onTrial} text="Con explicación y norma en cada respuesta. Sin crear cuenta." />} />
   </section>;
   return <>
     <ProfileTabs folders={folders} trial={(auto, k) => <PracticeGame key={k} profile="rector" bank="director-rural" autoStart={auto} trialOnly />} />

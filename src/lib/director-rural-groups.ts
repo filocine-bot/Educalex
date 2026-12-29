@@ -8,4 +8,4 @@ export const DR_GROUPS = [
   { label: "Conocimientos del cargo", icon: School },
   { label: "Prueba psicotécnica", icon: HeartHandshake },
 ];
-export const DR_NOTE = "Incluye las 400 preguntas de director rural y también la preparación de rector. Pago único; el acceso llega a tu correo.";
+export const DR_NOTE = "Incluye las 400 preguntas de director rural y también la preparación de rector. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo.";

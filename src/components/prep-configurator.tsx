@@ -120,7 +120,7 @@ export function ProfileHome({ profile }: { profile: SimulationProfile }) {
         { id: "estructura", label: "Estructura de la prueba", icon: <LayoutList aria-hidden="true" />, content: startTrial => <><ProfileStructure profile={profile} /><button type="button" className="h2-btn h2-btn-gold pst-back" onClick={startTrial}><Play aria-hidden="true" /> Iniciar prueba gratis</button></> },
         ...(hasAreas && !area ? [{ id: "areas", label: "Pruebas por área", icon: <Calculator aria-hidden="true" />, content: () => <AreaTests profile={profile} /> }] : []),
       ]} />
-    <ProfileTopPay profile={profile} {...(area ? { name: `${CONCURSO_NAME[profile]} · ${area.title}`, note: "Las carpetas de tu área, lo demás que se evalúa y el simulacro con tiempo. Pago único; el acceso llega a tu correo." } : {})} />
+    <ProfileTopPay profile={profile} {...(area ? { name: `${CONCURSO_NAME[profile]} · ${area.title}`, note: "Las carpetas de tu área, lo demás que se evalúa y el simulacro con tiempo. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo." } : {})} />
     {profile === "rector" && <p className="areas-included"><strong>¿Te presentas a director rural?</strong> Tiene su propia prueba gratis y sus propias carpetas: <Link to="/concursos/director-rural">ir a Director rural</Link>.</p>}
     <ClearAnswers profile={profile} />
     <Fold title="Ejemplos de práctica"><section className="trial-examples" aria-labelledby="trial-ex-title">
@@ -154,7 +154,7 @@ export function ProfileTopPay({ profile, name, note, cargo }: { cargo?: "directo
   if (owned || !product) return null;
   return <>
     <div ref={ref} className="prof-toppay" role="region" aria-label="Preparación completa">
-      <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todos los componentes, pruebas por bloques y simulacro con tiempo. Pago único; el acceso llega a tu correo."}</span></p>
+      <p><strong>Preparación completa · {name ?? CONCURSO_NAME[profile]}</strong><span>{note ?? "Todas las carpetas y el simulacro con tiempo. Al aprobarse tu pago, se activan de inmediato y te llega el acceso al correo."}</span></p>
       <ProfilePayButton profile={profile} cargo={cargo} className="h2-btn h2-btn-gold" />
     </div>
     <div className={`prof-stickypay${away ? " is-on" : ""}`} aria-hidden={!away}>
@@ -174,9 +174,8 @@ function CompetencyLocks({ profile, area, onTrial }: { profile: SimulationProfil
   const areas = mine || (profile !== "ingreso-docente" && profile !== "ascenso-reubicacion") ? [] : areaOutlineOf(profile);
   const actions = <><button type="button" className="h2-btn folder-try" onClick={onTrial}><Play aria-hidden="true" /> Prueba gratis</button><ProfilePayButton profile={profile} className="h2-btn h2-btn-gold" /></>;
   return <section className="comp-locks is-explorer" aria-label="Lo que incluye tu preparación">
-    {!owned && <TrialBanner onStart={onTrial} text={mine ? `5 de ${mine.title} y 5 de lo demás que se evalúa. Sin crear cuenta.` : "Con explicación y norma en cada respuesta. Sin crear cuenta."} />}
     {areas.length > 0 && <p className="areas-included"><strong>{areas.length} áreas incluidas:</strong> {areas.map(a => a.title).join(", ")}. Toca «Elegir mi área» para ver las competencias de la tuya.</p>}
-    <CompetencyMap profile={profile} area={mine} owned={owned} to={SIM_PATH[profile]} actions={actions} />
+    <CompetencyMap profile={profile} area={mine} owned={owned} to={SIM_PATH[profile]} actions={actions} middle={owned ? null : <TrialBanner onStart={onTrial} text={mine ? `5 de ${mine.title} y 5 de lo demás que se evalúa. Sin crear cuenta.` : "Con explicación y norma en cada respuesta. Sin crear cuenta."} />} />
   </section>;
 }
 

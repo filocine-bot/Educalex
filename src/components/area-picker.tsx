@@ -60,9 +60,9 @@ export function AreaSelect({ profile, to }: { profile: SimulationProfile; to: "/
   const navigate = useNavigate();
   const { areas, area } = useMyArea(profile);
   const go = (id: string) => { if (!id) return; saveArea(id); void navigate({ to, hash: "perfil-tabs" }); };
-  return <label className="vt-area"><span>Selecciona tu área</span>
+  return <label className="vt-area"><span><MapPin aria-hidden="true" /> Selecciona tu área</span>
     <select value="" onChange={e => go(e.target.value)}>
-      <option value="">{area ? `Tu área: ${area.title}` : "Elige aquí…"}</option>
+      <option value="">{area ? `Tu área: ${area.title}` : "Elige aquí"}</option>
       {areas.map(a => <option key={a.id} value={a.id}>{a.title}</option>)}
     </select></label>;
 }

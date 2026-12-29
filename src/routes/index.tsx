@@ -72,8 +72,8 @@ function Index() {
           <div className="vt-band"><p.icon aria-hidden="true" /><h3><Link to={p.to} hash="perfil-tabs" className="vt-link">{p.name}</Link>{"sub" in p && p.sub ? <small className="vt-sub">{p.sub}</small> : null}</h3></div>
           <div className="vt-photo"><img src={p.photo} alt={p.alt} width={320} height={320} decoding="async" /></div>
           <div className="vt-body">
-            <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
             {(p.profile === "ingreso-docente" || p.profile === "ascenso-reubicacion") && <AreaSelect profile={p.profile} to={p.to} />}
+            <ul className="vt-list">{p.items.map(i => <li key={i}><CheckCircle2 aria-hidden="true" /> {i}</li>)}</ul>
             <p className="vt-price"><strong>{priceOf(p.profile)}</strong> <span>COP</span></p>
             <p className="vt-mode">Un solo pago · sin suscripción</p>
             <BuyNowButton profile={p.profile} cargo={"id" in p ? "director-rural" : undefined} label="Comprar ahora" showPrice={false} className="vt-buy" />
